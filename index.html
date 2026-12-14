@@ -21,7 +21,7 @@
   --bg:#0b0d0c;--surface:#131614;--surface-raised:#1b1f1c;--line:#272c28;--line-strong:#3a413b;
   --ink:#f2f5f0;--ink-muted:#9aa39c;--ink-faint:#6f7871;
   --lime:#c8f169;--lime-hover:#d6f78a;--lime-soft:rgba(200,241,105,.12);--on-lime:#0b0d0c;
-  --blue:#7cb8ff;--lilac:#b9a3ff;--gold:#f6c453;--gold-deep:#e0912f;--on-gold:#1c1305;--flame:#ff8a3d;
+  --blue:#7cb8ff;--lilac:#b9a3ff;--misc:#ff9ecb;--gold:#f6c453;--gold-deep:#e0912f;--on-gold:#1c1305;--flame:#ff8a3d;
   --danger:#ff6b6b;--overlay:rgba(0,0,0,.6);
   --font-sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;
@@ -106,11 +106,11 @@ button{font:inherit}
 .fm-streak-l{font-size:12px;color:var(--ink-muted);font-weight:500}
 .fm-streak-zero .fm-streak-flame .fm-ico{fill:var(--ink-faint)}
 
-.fm-chart{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-5);align-items:end;height:180px;padding-top:var(--space-3);border-bottom:1px solid var(--line)}
+.fm-chart{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-5);align-items:end;height:180px;padding-top:var(--space-3);border-bottom:1px solid var(--line)}
 .fm-bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .fm-bar{width:56px;max-width:100%;border-radius:var(--radius-sm) var(--radius-sm) 0 0;min-height:4px;transition:height .3s ease-out}
-.fm-bar-strength{background:var(--lime)}.fm-bar-cardio{background:var(--blue)}.fm-bar-flex{background:var(--lilac)}
-.fm-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-5);margin-bottom:var(--space-3)}
+.fm-bar-strength{background:var(--lime)}.fm-bar-cardio{background:var(--blue)}.fm-bar-flex{background:var(--lilac)}.fm-bar-misc{background:var(--misc)}
+.fm-legend{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-5);margin-bottom:var(--space-3)}
 .fm-legend-item{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fm-legend-key{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-muted)}
 .fm-dot{width:8px;height:8px;border-radius:2px}
@@ -149,6 +149,16 @@ button{font:inherit}
 
 .fm-app{display:flex;min-height:100%}
 .fm-main{flex:1;padding:var(--space-6);min-width:0}
+.fm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3)}
+.fm-theme-btn{flex:none;height:40px;padding:0 var(--space-3);border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink-muted);display:inline-flex;align-items:center;gap:var(--space-2);cursor:pointer;font-size:13px;font-weight:500}
+.fm-theme-btn:hover{color:var(--ink);border-color:var(--line-strong)}
+.fm-theme-btn i{width:14px;height:14px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 2px var(--surface-raised)}
+.fm-themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.fm-sw{padding:0;border:2px solid var(--line);border-radius:var(--radius-md);background:none;cursor:pointer;overflow:hidden;text-align:left;color:var(--ink)}
+.fm-sw[aria-pressed="true"]{border-color:var(--lime)}
+.fm-sw-pre{height:64px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.fm-sw-pre span{display:block;height:12px;border-radius:4px}
+.fm-sw-name{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-size:13px;font-weight:600;background:var(--surface-raised)}
 .fm-title{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;margin:0}
 .fm-sub{font-size:12px;color:var(--ink-muted);margin:2px 0 var(--space-5)}
 .fm-log{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-5);align-items:start}
@@ -164,8 +174,10 @@ button{font:inherit}
   .fm-main{padding:calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) calc(88px + env(safe-area-inset-bottom))}
   .fm-history{max-height:none;overflow:visible}
   .fm-chart,.fm-legend{gap:var(--space-3)}
+  .fm-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fm-legend-val{font-size:17px}
 }
+@media (max-width:760px){.framed .fm-main{padding-top:52px}}
 @media (prefers-reduced-motion:reduce){
   .fm-hist-glow,.fm-modal,.fm-scrim{animation:none}
   .fm-bar{transition:none}
@@ -173,12 +185,16 @@ button{font:inherit}
 </style>
 </head>
 <body>
+<script>try{if(window.top!==window)document.documentElement.classList.add('framed')}catch(e){document.documentElement.classList.add('framed')}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-log" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
   <symbol id="i-strength" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></symbol>
   <symbol id="i-cardio" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
   <symbol id="i-flexibility" viewBox="0 0 24 24"><path d="M3 14c3-4 6 4 9 0s6 4 9 0M3 8c3-4 6 4 9 0s6 4 9 0"/></symbol>
+  <symbol id="i-misc" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -199,7 +215,7 @@ button{font:inherit}
   <main class="fm-main">
     <!-- LOG -->
     <section id="page-log">
-      <h1 class="fm-title">Workout log</h1>
+      <div class="fm-head"><h1 class="fm-title">Workout log</h1><button class="fm-theme-btn" type="button" data-theme-open aria-label="Choose colour theme"><svg class="fm-ico"><use href="#i-palette"/></svg><span>Theme</span><i></i></button></div>
       <p class="fm-sub">Record a session in seconds.</p>
       <div class="fm-log">
         <div class="fm-stack" style="gap:16px">
@@ -216,6 +232,7 @@ button{font:inherit}
                 <button type="button" class="fm-pill" data-t="strength" aria-pressed="true"><svg class="fm-ico"><use href="#i-strength"/></svg>Strength</button>
                 <button type="button" class="fm-pill" data-t="cardio" aria-pressed="false"><svg class="fm-ico"><use href="#i-cardio"/></svg>Cardio</button>
                 <button type="button" class="fm-pill" data-t="flexibility" aria-pressed="false"><svg class="fm-ico"><use href="#i-flexibility"/></svg>Flexibility</button>
+                <button type="button" class="fm-pill" data-t="misc" aria-pressed="false"><svg class="fm-ico"><use href="#i-misc"/></svg>Miscellaneous</button>
               </div>
             </div>
             <div class="fm-row" id="fields"></div>
@@ -239,7 +256,7 @@ button{font:inherit}
 
     <!-- DASHBOARD -->
     <section id="page-dashboard" hidden>
-      <h1 class="fm-title">Dashboard</h1>
+      <div class="fm-head"><h1 class="fm-title">Dashboard</h1><button class="fm-theme-btn" type="button" data-theme-open aria-label="Choose colour theme"><svg class="fm-ico"><use href="#i-palette"/></svg><span>Theme</span><i></i></button></div>
       <p class="fm-sub">Your training at a glance.</p>
       <div class="fm-stats" id="stats"></div>
       <section class="fm-card">
@@ -293,7 +310,8 @@ button{font:inherit}
   var FIELDS = {
     strength: [['sets', 'Sets', '', 'numeric'], ['reps', 'Reps', '', 'numeric'], ['weightKg', 'Weight', 'kg', 'decimal']],
     cardio: [['durationMin', 'Duration', 'min', 'decimal'], ['distanceKm', 'Distance', 'km', 'decimal']],
-    flexibility: [['durationMin', 'Duration', 'min', 'decimal']]
+    flexibility: [['durationMin', 'Duration', 'min', 'decimal']],
+    misc: [['durationMin', 'Duration', 'min', 'decimal']]
   };
   var type = 'strength';
   function renderFields() {
@@ -362,8 +380,8 @@ button{font:inherit}
     else { p.push('<span><b>' + fmt(w.durationMin) + '</b> min</span>'); if (w.type === 'cardio') p.push('<span><b>' + (w.distanceKm || 0).toFixed(1) + '</b> km</span>'); }
     return p.join('');
   }
-  var TYPE_COLOR = { strength: 'var(--lime)', cardio: 'var(--blue)', flexibility: 'var(--lilac)' };
-  var TYPE_NAME = { strength: 'Strength', cardio: 'Cardio', flexibility: 'Flexibility' };
+  var TYPE_COLOR = { strength: 'var(--lime)', cardio: 'var(--blue)', flexibility: 'var(--lilac)', misc: 'var(--misc)' };
+  var TYPE_NAME = { strength: 'Strength', cardio: 'Cardio', flexibility: 'Flexibility', misc: 'Miscellaneous' };
   function renderList() {
     var q = norm($('#q').value);
     var items = workouts.filter(function (w) { return inRange(w) && (!q || norm(w.name).indexOf(q) !== -1); });
@@ -417,7 +435,8 @@ button{font:inherit}
     var vols = [
       { t: 'strength', cls: 'strength', unit: 'kg', v: sum(workouts, STATS[2].val) },
       { t: 'cardio', cls: 'cardio', unit: 'min', v: sum(workouts, function (w) { return w.type === 'cardio' ? w.durationMin : 0; }) },
-      { t: 'flexibility', cls: 'flex', unit: 'min', v: sum(workouts, function (w) { return w.type === 'flexibility' ? w.durationMin : 0; }) }
+      { t: 'flexibility', cls: 'flex', unit: 'min', v: sum(workouts, function (w) { return w.type === 'flexibility' ? w.durationMin : 0; }) },
+      { t: 'misc', cls: 'misc', unit: 'min', v: sum(workouts, function (w) { return w.type === 'misc' ? w.durationMin : 0; }) }
     ];
     $('#legend').innerHTML = vols.map(function (x) {
       return '<div class="fm-legend-item"><span class="fm-legend-key"><i class="fm-dot" style="background:' + TYPE_COLOR[x.t] + '"></i>' + TYPE_NAME[x.t] + '</span><span class="fm-legend-val">' + fmt(x.v) + '<small>' + x.unit + '</small></span></div>';
@@ -464,8 +483,57 @@ button{font:inherit}
   document.addEventListener('keydown', function (e) {
     var m = $('.fm-modal'); if (!m) return;
     if (e.key === 'Escape') closeModal();
-    if (e.key === 'Tab') { e.preventDefault(); $('#mclose').focus(); }
+    if (e.key === 'Tab') { var f = $$('.fm-modal button'), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
   });
+
+  // ---------- themes ----------
+  var TKEYS = ['bg','surface','surface-raised','line','line-strong','ink','ink-muted','ink-faint','lime','lime-hover','lime-soft','on-lime','blue','lilac','misc'];
+  var THEMES = [
+    { id: 'lime', name: 'Lime', dark: 1, c: ['#0b0d0c','#131614','#1b1f1c','#272c28','#3a413b','#f2f5f0','#9aa39c','#6f7871','#c8f169','#d6f78a','rgba(200,241,105,.12)','#0b0d0c','#7cb8ff','#b9a3ff','#ff9ecb'] },
+    { id: 'ocean', name: 'Ocean', dark: 1, c: ['#0a0f17','#111823','#18212f','#243041','#34445a','#eef3fa','#97a3b5','#6b788a','#5ad1ff','#85ddff','rgba(90,209,255,.13)','#06121c','#ffb86b','#c4a7ff','#7ee2a8'] },
+    { id: 'sunset', name: 'Sunset', dark: 1, c: ['#140c12','#1d1219','#261822','#3a2633','#4e3545','#fbf0f4','#b8a0ab','#85707b','#ff7a6b','#ff9a8e','rgba(255,122,107,.13)','#1a0805','#ffd166','#c3a6ff','#6fd6c5'] },
+    { id: 'grape', name: 'Grape', dark: 1, c: ['#0f0b17','#171121','#20182d','#2e2440','#423556','#f3effa','#a79cba','#776c8a','#b794ff','#cbb2ff','rgba(183,148,255,.14)','#12091f','#5ad1ff','#ff9ecb','#c8f169'] },
+    { id: 'ember', name: 'Ember', dark: 1, c: ['#0e0e0e','#171717','#202020','#2c2c2c','#404040','#f5f5f5','#a3a3a3','#737373','#ff9a3d','#ffb066','rgba(255,154,61,.13)','#1a0d00','#7cb8ff','#b9a3ff','#6fd6c5'] },
+    { id: 'mono', name: 'Mono', dark: 1, c: ['#0a0a0a','#141414','#1c1c1c','#2a2a2a','#3d3d3d','#f5f5f5','#a1a1a1','#737373','#ffffff','#e5e5e5','rgba(255,255,255,.10)','#0a0a0a','#7cb8ff','#b9a3ff','#ff9ecb'] },
+    { id: 'daylight', name: 'Daylight', dark: 0, c: ['#f4f6f3','#ffffff','#eef1ec','#dde2da','#c3cabe','#151a16','#5b655d','#8a938b','#2f7d1f','#3a9227','rgba(47,125,31,.10)','#ffffff','#2563eb','#7c3aed','#c2410c'] },
+    { id: 'blush', name: 'Blush', dark: 0, c: ['#fbf5f6','#ffffff','#f6eced','#ecdfe1','#d9c4c8','#23171a','#6e5a5f','#9c8a8e','#d6336c','#e04d82','rgba(214,51,108,.10)','#ffffff','#2563eb','#7c3aed','#0f8a7a'] }
+  ];
+  var TH_KEY = 'form.theme.v1', theme = 'lime';
+  try { theme = localStorage.getItem(TH_KEY) || 'lime'; } catch (e) {}
+  function applyTheme(id) {
+    var t = THEMES.filter(function (x) { return x.id === id; })[0] || THEMES[0];
+    theme = t.id;
+    var r = document.documentElement.style;
+    TKEYS.forEach(function (k, i) { r.setProperty('--' + k, t.c[i]); });
+    r.setProperty('color-scheme', t.dark ? 'dark' : 'light');
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t.c[0]);
+    try { localStorage.setItem(TH_KEY, t.id); } catch (e) {}
+    $$('.fm-sw').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.th === t.id)); });
+  }
+  function openThemes(from) {
+    lastFocus = from;
+    $('#modal-root').innerHTML =
+      '<div class="fm-scrim" id="scrim"><div class="fm-modal" role="dialog" aria-modal="true" aria-labelledby="mt">' +
+      '<div class="fm-modal-head"><div><h3 class="fm-card-title" id="mt">Colour theme</h3><div class="fm-modal-sub">Saved on this device</div></div>' +
+      '<button class="fm-btn fm-btn-icon" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
+      '<div class="fm-themes">' + THEMES.map(function (t) {
+        return '<button class="fm-sw" data-th="' + t.id + '" aria-pressed="' + (t.id === theme) + '">' +
+          '<div class="fm-sw-pre" style="background:' + t.c[0] + '"><span style="background:' + t.c[1] + ';border:1px solid ' + t.c[3] + ';width:80%"></span><span style="background:' + t.c[8] + ';width:50%"></span>' +
+          '<span style="display:flex;gap:4px;background:none;height:8px"><i style="flex:1;background:' + t.c[12] + ';border-radius:3px"></i><i style="flex:1;background:' + t.c[13] + ';border-radius:3px"></i><i style="flex:1;background:' + t.c[14] + ';border-radius:3px"></i></span></div>' +
+          '<div class="fm-sw-name"><span>' + t.name + '</span>' + (t.id === theme ? ico('check') : '') + '</div></button>';
+      }).join('') + '</div></div></div>';
+    $('#mclose').focus();
+    $('#mclose').onclick = closeModal;
+    $('#scrim').addEventListener('click', function (e) {
+      if (e.target.id === 'scrim') return closeModal();
+      var b = e.target.closest('.fm-sw'); if (!b) return;
+      applyTheme(b.dataset.th);
+      $$('.fm-sw-name svg').forEach(function (x) { x.remove(); });
+      b.querySelector('.fm-sw-name').insertAdjacentHTML('beforeend', ico('check'));
+    });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-theme-open]'); if (b) openThemes(b); });
+  applyTheme(theme);
 
   // ---------- routing ----------
   function route() {
