@@ -858,7 +858,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       '<input type="file" id="s-file" accept=".json,application/json" hidden><p class="fm-note" id="s-msg">Your workouts live on this phone. Save a backup now and then.</p>' +
       social.accountHTML() +
       '<div class="fm-sec">About</div><div class="fm-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a></div>' +
-      '<p class="fm-note">Form · version 2.1</p></div></div>';
+      '<p class="fm-note">Form · version 2.2</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -1126,7 +1126,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       } else if (act === 'del') {
         if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.innerHTML = 'Tap again to delete'; return; }
         var d = await sb.from('posts').delete().eq('id', id);
-        if (!d.error) { if (p.photo_path) sb.storage.from('photos').remove([p.photo_path]); posts = posts.filter(function (x) { return x.id !== id; }); render(); }
+        if (!d.error) { var rm = (p.media || []).map(function (m) { return m.path; }); if (p.photo_path) rm.push(p.photo_path); if (rm.length) sb.storage.from('photos').remove(rm); posts = posts.filter(function (x) { return x.id !== id; }); render(); }
       } else if (act === 'cdel') {
         var c = await sb.from('comments').delete().eq('id', +b.dataset.c);
         if (!c.error) loadComments(art, id);
@@ -1326,7 +1326,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         var r = await sb.from('profiles').update({ share_log: v }).eq('id', me.id);
         b.disabled = false; if (!r.error) { me.share_log = v; b.querySelector('b').textContent = v ? 'On' : 'Off'; }
       };
-      if ($('#s-out')) $('#s-out').onclick = async function () { await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0); renderMe(); };
+      if ($('#s-out')) $('#s-out').onclick = async function () { try { await sync.flush(); } catch (e) {} await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0); renderMe(); };
       if ($('#s-delacc')) $('#s-delacc').onclick = async function () {
         if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.firstChild.textContent = 'Tap again: deletes your account, posts and photos for good'; return; }
         var l = await sb.storage.from('photos').list(me.id, { limit: 1000 });
@@ -1355,7 +1355,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
 
   // ---------- sync: local log <-> account ----------
   var sync = (function () {
-    var PK = 'form.sync.v1', pend = { w: {}, wd: {}, r: {}, rd: {} }, timer = null, busy = false;
+    var PK = 'form.sync.v1', pend = { w: {}, wd: {}, r: {}, rd: {} }, timer = null, busy = false, doneFor = null;
     try { var saved = JSON.parse(localStorage.getItem(PK)); if (saved) pend = Object.assign(pend, saved); } catch (e) {}
     function keep() { try { localStorage.setItem(PK, JSON.stringify(pend)); } catch (e) {} }
     function on() { return social.client() && social.me(); }
@@ -1394,6 +1394,16 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     async function full() {
       if (!on()) return;
       var sb = social.client(), meId = social.me().id;
+      if (doneFor === meId) return flush();
+      // this phone's log belongs to whoever synced it first; a different person signing in starts from their own account
+      var owner = getS('form.owner.v1', '');
+      if (owner && owner !== meId) {
+        try { localStorage.setItem('form.backup.' + owner, JSON.stringify({ workouts: workouts, routines: routines, pending: pend })); } catch (e) {}
+        workouts = []; routines = []; pend = { w: {}, wd: {}, r: {}, rd: {} };
+        try { var mine = JSON.parse(localStorage.getItem('form.backup.' + meId)); if (mine) { workouts = mine.workouts || []; routines = mine.routines || []; pend = Object.assign(pend, mine.pending || {}); localStorage.removeItem('form.backup.' + meId); } } catch (e) {}
+        keep();
+      }
+      setS('form.owner.v1', meId);
       var a = await sb.from('workouts').select('*').eq('user_id', meId).limit(5000);
       var b = await sb.from('routines').select('*').eq('user_id', meId);
       if (a.error || b.error) return;
@@ -1417,7 +1427,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       routines.forEach(function (r) { if (!rseen[r.id]) pend.r[r.id] = 1; });
       workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
       recomputePBs(); save(); saveRoutines(); renderAll();
-      keep(); flush();
+      doneFor = meId; keep(); flush();
     }
     return {
       w: function (id) { pend.w[id] = 1; delete pend.wd[id]; later(); },
