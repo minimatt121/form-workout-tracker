@@ -870,7 +870,7 @@ a.fm-who{color:inherit;text-decoration:none}
   var social = (function () {
     var SB_URL = 'https://vbzvwvtgdbpndrowrwsh.supabase.co';
     var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZienZ3dnRnZGJwbmRyb3dyd3NoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjA4NjMsImV4cCI6MjExMjg5Njg2M30.d_lbQQyQ7BvGPcURIkdY-vpNiEAylcABBteEVR_GPqU';
-    var APP_URL = 'https://minimatt121.github.io/form-workout-tracker/';
+    var APP_URL = 'https://form-workout-tracker.netlify.app/';
     var sb = null, session = null, me = null, state = 'loading', posts = [], urls = {}, links = [], authMode = 'up', loadingFeed = false;
     try { if (window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'form.auth.v1', detectSessionInUrl: true } }); } catch (e) { sb = null; }
     var root = function () { return $('#feed-root'); };
