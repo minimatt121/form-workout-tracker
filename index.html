@@ -255,15 +255,6 @@ a.fm-who{color:inherit;text-decoration:none}
 .fm-tiles span{font-size:12px;color:var(--ink-muted)}.fm-tiles b{font-size:18px;font-variant-numeric:tabular-nums}
 .fm-cardimg{width:100%;max-height:60vh;object-fit:contain;border-radius:var(--radius-md);background:var(--surface-raised)}
 .fm-streak-x{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.fm-freeze{font-size:12px;color:var(--blue)}
-.fm-rec-done{display:flex;align-items:center;gap:var(--space-3)}
-.fm-rec-done>div:not(.fm-rec-score){flex:1;display:flex;flex-direction:column}
-.fm-rec-score{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--lime) calc(var(--p)*1%),var(--surface-raised) 0)}
-.fm-rec-score b{width:38px;height:38px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:14px}
-.fm-recbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:120px;align-items:end}
-.fm-recbars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
-.fm-recbars i{width:70%;background:var(--lime);border-radius:4px 4px 0 0;min-height:3px}
-.fm-recbars b{font-size:11px}.fm-recbars span{font-size:11px;color:var(--ink-muted)}
 .fm-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .fm-thumbs img,.fm-thumb img,.fm-thumb video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface-raised);display:block}
 .fm-thumb{position:relative}.fm-thumb button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -392,7 +383,6 @@ input[type=range]{width:100%;accent-color:var(--lime)}
             <p class="fm-error" id="err" role="alert"></p>
             <button class="fm-btn fm-btn-primary fm-btn-block" type="submit"><svg class="fm-ico"><use href="#i-plus"/></svg>Log workout</button>
           </form>
-          <section class="fm-card fm-stack" id="recovery" style="gap:12px" hidden aria-label="Recovery check-in"></section>
           <section class="fm-card fm-stack" style="gap:12px" aria-label="Rest timer">
             <div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">Rest timer</h2><span class="fm-muted" style="font-size:12px" id="timer-state">Ready</span></div>
             <div class="fm-timer" id="timer"><div class="fm-timer-n" id="timer-n" aria-live="polite">1:30</div>
@@ -611,13 +601,12 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     return n;
   }
   function renderStreak() {
-    var si = extra.streakInfo(), n = si.n;
+    var n = streak();
     $('#streak-n').textContent = n;
     $('#streak').classList.toggle('fm-streak-zero', n === 0);
     $('#streak-l').textContent = n === 0 ? 'day streak · log a workout to start one' : 'day streak';
     var x = $('#streak-x'); if (!x) { x = document.createElement('div'); x.className = 'fm-streak-x'; x.id = 'streak-x'; $('#streak').appendChild(x); }
-    x.innerHTML = (si.freezes ? '<span class="fm-freeze" title="A freeze saves your streak on a missed day. Earn one for each week you train 3+ days (max 2).">❄️ ' + si.freezes + (si.freezes === 1 ? ' freeze' : ' freezes') + '</span>' : '') +
-      (extra.todays().length ? '<button class="fm-btn fm-btn-sm" type="button" id="share-today">' + ico('share') + 'Share today</button>' : '');
+    x.innerHTML = (extra.todays().length ? '<button class="fm-btn fm-btn-sm" type="button" id="share-today">' + ico('share') + 'Share today</button>' : '');
   }
 
   // ---------- dashboard ----------
@@ -841,7 +830,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       '<input type="file" id="s-file" accept=".json,application/json" hidden><p class="fm-note" id="s-msg">Your workouts live on this phone. Save a backup now and then.</p>' +
       social.accountHTML() +
       '<div class="fm-sec">About</div><div class="fm-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a></div>' +
-      '<p class="fm-note">Form · version 2.0</p></div></div>';
+      '<p class="fm-note">Form · version 2.1</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -1626,9 +1615,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   }
 
   // =====================================================================
-  // FEATURES v2: progress (14), summary card (18), body (15), recovery (26),
-  // streak freeze (9), crews (1), duels (4), spot me (6)
+  // FEATURES v2: progress (14), summary card (18), body (15), crews (1), duels (4), spot me (6)
   // =====================================================================
+  try { localStorage.removeItem('form.recovery.v1'); } catch (e) {}
   var extra = (function () {
     var css = function (v) { return getComputedStyle(document.documentElement).getPropertyValue('--' + v).trim(); };
     function modal(title, sub, body, wide) {
@@ -1735,60 +1724,6 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     }
     document.addEventListener('click', function (e) { if (e.target.closest('#share-today')) openCard(); });
 
-    // ---------- 9 streak with freezes (personal) ----------
-    function streakInfo() {
-      if (!workouts.length) return { n: 0, freezes: 0, used: 0 };
-      var days = {}; workouts.forEach(function (w) { days[dayKey(w.loggedAt)] = 1; });
-      var first = startOfDay(workouts[workouts.length - 1].loggedAt), today = startOfDay(new Date());
-      var d = new Date(first), n = 0, tok = 0, used = 0, weekDays = 0;
-      while (d <= today) {
-        var k = dayKey(d), isToday = +d === +today;
-        if (days[k]) { n++; weekDays++; }
-        else if (!isToday) { if (n > 0 && tok > 0) { tok--; used++; } else { n = 0; used = 0; } }
-        if (d.getDay() === 0) { if (weekDays >= 3) tok = Math.min(2, tok + 1); weekDays = 0; }
-        d.setDate(d.getDate() + 1);
-      }
-      return { n: n, freezes: tok, used: used };
-    }
-
-    // ---------- 26 recovery check-in (private, on this phone) ----------
-    var REC_KEY = 'form.recovery.v1', rec = {};
-    try { rec = JSON.parse(localStorage.getItem(REC_KEY)) || {}; } catch (e) { rec = {}; }
-    function recScore(r) { return Math.round(Math.min(r.sleep, 8) / 8 * 40 + (5 - r.sore) / 4 * 30 + (r.energy - 1) / 4 * 30); }
-    function recHint(s) { return s >= 70 ? 'Good to go hard today' : s >= 40 ? 'Train normally and listen to your body' : 'Go light or take a rest day'; }
-    function renderRecovery() {
-      var el = $('#recovery'); if (!el) return;
-      if (!workouts.length) { el.hidden = true; return; }
-      el.hidden = false;
-      var k = dayKey(new Date()), r = rec[k];
-      if (r === 'skip') { el.hidden = true; return; }
-      if (r && !el.dataset.edit) {
-        var s = recScore(r);
-        el.innerHTML = '<div class="fm-rec-done"><div class="fm-rec-score" style="--p:' + s + '"><b>' + s + '</b></div><div><span class="fm-label">Recovery today</span><b>' + recHint(s) + '</b></div><button class="fm-link" type="button" id="rec-edit">Edit</button></div>';
-        $('#rec-edit').onclick = function () { el.dataset.edit = '1'; renderRecovery(); };
-        return;
-      }
-      if (!r && !el.dataset.edit) {
-        el.innerHTML = '<div class="fm-rec-done"><div><span class="fm-label">Daily check-in · private</span><b>How do you feel today?</b></div><button class="fm-btn fm-btn-primary fm-btn-sm" type="button" id="rec-open">Check in</button><button class="fm-link" type="button" id="rec-skip0">Skip</button></div>';
-        $('#rec-open').onclick = function () { el.dataset.edit = '1'; renderRecovery(); };
-        $('#rec-skip0').onclick = function () { rec[k] = 'skip'; try { localStorage.setItem(REC_KEY, JSON.stringify(rec)); } catch (e) {} renderRecovery(); };
-        return;
-      }
-      var cur = r || { sleep: 7, sore: 2, energy: 3, mood: 3 };
-      var row = function (key, label, opts) { return '<div class="fm-field"><span class="fm-label">' + label + '</span><div class="fm-pills" data-rk="' + key + '">' + opts.map(function (o) { return '<button type="button" class="fm-pill fm-pill-sm fm-pill-solid" data-v="' + o[0] + '" aria-pressed="' + (cur[key] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>'; };
-      el.innerHTML = '<div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">How do you feel today?</h2><button class="fm-link" type="button" id="rec-skip">Skip today</button></div><p class="fm-note" style="margin:0">10 seconds, private to you. It tells you whether to push hard or go easy.</p>' +
-        row('sleep', 'Hours of sleep', [[5, '5 or less'], [6, '6'], [7, '7'], [8, '8'], [9, '9+']]) +
-        row('sore', 'How sore are you?', [[1, '1 none'], [2, '2'], [3, '3'], [4, '4'], [5, '5 very']]) +
-        row('energy', 'Energy', [[1, '1 low'], [2, '2'], [3, '3'], [4, '4'], [5, '5 high']]) +
-        row('mood', 'Mood', [[1, '😫'], [2, '😕'], [3, '😐'], [4, '🙂'], [5, '😄']]) +
-        '<button class="fm-btn fm-btn-primary fm-btn-block fm-btn-sm" type="button" id="rec-save">Save</button>';
-      el.querySelectorAll('[data-rk]').forEach(function (g) {
-        g.addEventListener('click', function (e) { var b = e.target.closest('.fm-pill'); if (!b) return; cur[g.dataset.rk] = +b.dataset.v; g.querySelectorAll('.fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
-      });
-      $('#rec-skip').onclick = function () { rec[k] = 'skip'; try { localStorage.setItem(REC_KEY, JSON.stringify(rec)); } catch (e) {} renderRecovery(); };
-      $('#rec-save').onclick = function () { rec[k] = cur; try { localStorage.setItem(REC_KEY, JSON.stringify(rec)); } catch (e) {} delete el.dataset.edit; renderRecovery(); renderMeExtra(); };
-    }
-
     // ---------- 15 body tracking (private, on this phone) ----------
     var BODY_KEY = 'form.body.v1', body = [];
     try { body = JSON.parse(localStorage.getItem(BODY_KEY)) || []; } catch (e) { body = []; }
@@ -1866,15 +1801,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     document.addEventListener('click', function (e) {
       if (e.target.closest('#b-add')) addBody(); else if (e.target.closest('#b-list')) listBody(); else if (e.target.closest('#b-cmp')) compare();
     });
-    function recoveryHTML() {
-      var days = []; for (var i = 6; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
-      var any = days.some(function (d) { var r = rec[dayKey(d)]; return r && r !== 'skip'; }); if (!any) return '';
-      return '<section class="fm-card fm-stack" style="gap:10px"><h2 class="fm-card-title">Recovery this week</h2><div class="fm-recbars">' + days.map(function (d) {
-        var r = rec[dayKey(d)]; if (r === 'skip') r = null; var s = r ? recScore(r) : 0;
-        return '<div><i style="height:' + Math.max(s, 4) + '%;opacity:' + (r ? 1 : .25) + '"></i><b>' + (r ? s : '–') + '</b><span>' + d.toLocaleDateString('en-NZ', { weekday: 'narrow' }) + '</span></div>';
-      }).join('') + '</div><p class="fm-note" style="margin:0">Scores come from your daily check-in: sleep, soreness and energy. Only you can see this.</p></section>';
-    }
-    function renderMeExtra() { var el = $('#me-private'); if (!el) return; el.innerHTML = bodyHTML() + recoveryHTML(); paintThumbs(); }
+    function renderMeExtra() { var el = $('#me-private'); if (!el) return; el.innerHTML = bodyHTML(); paintThumbs(); }
 
     // ---------- 1 crews, 4 duels, 6 spot me (need an account) ----------
     var crews = [], duels = [], nudgesIn = [], nudgesOut = [], tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Pacific/Auckland');
@@ -2035,7 +1962,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     function friendActions(who) {
       return '<div class="fm-row"><button class="fm-btn fm-btn-primary fm-btn-sm" style="flex:1" type="button" data-spot="' + who.id + '">Spot me 💪</button><button class="fm-btn fm-btn-sm" style="flex:1" type="button" data-duel="' + who.id + '" data-name="' + esc(who.display_name.split(' ')[0]) + '">Challenge</button></div>';
     }
-    return { openProgress: openProgress, streakInfo: streakInfo, renderRecovery: renderRecovery, renderMeExtra: renderMeExtra, loadSocial: loadSocial, paintSocial: paintSocial, logged: logged, friendActions: friendActions, todays: todays };
+    return { openProgress: openProgress, renderMeExtra: renderMeExtra, loadSocial: loadSocial, paintSocial: paintSocial, logged: logged, friendActions: friendActions, todays: todays };
   })();
 
   document.addEventListener('click', function (e) {
@@ -2067,7 +1994,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     $('#names').innerHTML = workouts.filter(function (w) { var k = norm(w.name); if (seen[k]) return false; seen[k] = 1; return true; })
       .slice(0, 30).map(function (w) { return '<option value="' + esc(w.name) + '">'; }).join('');
   }
-  function renderAll() { renderList(); renderStreak(); renderDash(); renderNames(); renderRoutines(); extra.renderRecovery(); renderMe(); }
+  function renderAll() { renderList(); renderStreak(); renderDash(); renderNames(); renderRoutines(); renderMe(); }
   $('#prof-back').onclick = function () { if (history.length > 1) history.back(); else location.hash = '#feed'; };
 
   recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); route(); welcome();

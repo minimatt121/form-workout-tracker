@@ -1,5 +1,5 @@
 // Network first, so every update you push shows up on the next open; cache keeps it working offline.
-const CACHE = 'form-v6';
+const CACHE = 'form-v7';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
