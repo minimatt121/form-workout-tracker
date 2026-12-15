@@ -522,9 +522,60 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     };
   })();
 
+  // ---------- data cleaning: everything from storage, backups and the server passes through here ----------
+  var TYPES = ['strength', 'cardio', 'flexibility', 'misc'];
+  var LIM = { sets: [1, 100, 1], reps: [1, 1000, 1], weightKg: [0, 1000, 0], durationMin: [0.1, 1440, 0], distanceKm: [0, 1000, 0] };
+  function num(v, k) {
+    var n = Number(v); if (!isFinite(n)) return undefined;
+    var L = LIM[k]; if (L[2]) n = Math.round(n);
+    return n < L[0] || n > L[1] ? undefined : n;
+  }
+  function cleanW(w, lenient) {
+    if (!w || typeof w !== 'object') return null;
+    var o = {};
+    o.id = typeof w.id === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(w.id) ? w.id : (lenient ? 'x' + uid().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30) : null);
+    o.name = String(w.name == null ? '' : w.name).trim().slice(0, 80);
+    o.type = TYPES.indexOf(w.type) !== -1 ? w.type : (lenient ? 'misc' : null);
+    var t = new Date(w.loggedAt); o.loggedAt = isNaN(t) ? (lenient ? new Date().toISOString() : null) : t.toISOString();
+    if (!o.id || !o.name || !o.type || !o.loggedAt) return null;
+    ['sets', 'reps', 'weightKg', 'durationMin', 'distanceKm'].forEach(function (k) { var n = num(w[k], k); if (n !== undefined) o[k] = n; });
+    if (o.type === 'strength') { if (!o.sets || !o.reps) { if (!lenient) return null; o.sets = o.sets || 1; o.reps = o.reps || 1; } if (o.weightKg === undefined) o.weightKg = 0; delete o.durationMin; delete o.distanceKm; }
+    else { if (!o.durationMin) { if (!lenient) return null; o.durationMin = 0; } delete o.sets; delete o.reps; delete o.weightKg; if (o.type !== 'cardio') delete o.distanceKm; }
+    o.isPB = !!w.isPB; if (w.hidden) o.hidden = true;
+    var u = Number(w.updatedAt); o.updatedAt = isFinite(u) ? u : 0;
+    return o;
+  }
+  function cleanR(r) {
+    if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(r.id)) return null;
+    var name = String(r.name == null ? '' : r.name).trim().slice(0, 40); if (!name) return null;
+    var days = (Array.isArray(r.days) ? r.days : []).map(Number).filter(function (d, i, a) { return d >= 0 && d <= 6 && d === Math.floor(d) && a.indexOf(d) === i; }).sort();
+    var ex = (Array.isArray(r.exercises) ? r.exercises : []).map(function (x) {
+      if (!x || typeof x !== 'object') return null;
+      var n = String(x.name == null ? '' : x.name).trim().slice(0, 80), t = TYPES.indexOf(x.type) !== -1 ? x.type : 'strength'; if (!n) return null;
+      var o = { name: n, type: t };
+      ['sets', 'reps', 'weightKg', 'durationMin'].forEach(function (k) { var v = num(x[k], k); if (v !== undefined) o[k] = v; });
+      return o;
+    }).filter(Boolean).slice(0, 30);
+    var o = { id: r.id, name: name, days: days, exercises: ex, updatedAt: isFinite(Number(r.updatedAt)) ? Number(r.updatedAt) : 0 };
+    if (r.tpl) o.tpl = true;
+    return o;
+  }
+  // reads one number field from a form; weight may be 0 or blank (bodyweight), distance may be blank
+  function readField(inp) {
+    var k = inp.dataset.k || inp.dataset.f, raw = String(inp.value).trim().replace(',', '.');
+    if (k === 'weightKg' && inp.dataset.kg && raw === inp.dataset.o) return { ok: true, v: +inp.dataset.kg };
+    if (raw === '') return k === 'weightKg' ? { ok: true, v: 0 } : k === 'distanceKm' ? { ok: true, v: undefined } : { ok: false, msg: 'Fill in the highlighted fields.' };
+    var v = Number(raw); if (!isFinite(v)) return { ok: false, msg: 'Use numbers only.' };
+    if (k === 'weightKg') v = toKg(v);
+    var L = LIM[k]; if (!L) return { ok: v > 0, v: v };
+    if (L[2] && v !== Math.round(v)) return { ok: false, msg: 'Sets and reps are whole numbers.' };
+    if (v < L[0] || v > L[1]) return { ok: false, msg: v < L[0] ? 'That number is too small.' : 'That number looks too big. Check it.' };
+    return { ok: true, v: v };
+  }
+
   // ---------- storage ----------
   var workouts = [];
-  try { workouts = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { workouts = []; }
+  try { workouts = (JSON.parse(localStorage.getItem(KEY)) || []).map(function (w) { return cleanW(w); }).filter(Boolean); } catch (e) { workouts = []; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(workouts)); } catch (e) {} }
 
   // ---------- dates ----------
@@ -562,7 +613,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   function renderFields() {
     $('#fields').innerHTML = FIELDS[type].map(function (f) {
       var u = f[0] === 'weightKg' ? U() : f[2];
-      return '<label class="fm-field"><span class="fm-label">' + f[1] + '</span><div class="fm-input-unit"><input class="fm-input fm-num" data-k="' + f[0] + '" inputmode="' + f[3] + '" placeholder="0" autocomplete="off">' + (u ? '<span>' + u + '</span>' : '') + '</div></label>';
+      return '<label class="fm-field"><span class="fm-label">' + f[1] + (f[0] === 'distanceKm' ? ' (optional)' : '') + '</span><div class="fm-input-unit"><input class="fm-input fm-num" data-k="' + f[0] + '" inputmode="' + f[3] + '" placeholder="' + (f[0] === 'weightKg' ? 'Bodyweight' : '0') + '" autocomplete="off">' + (u ? '<span>' + u + '</span>' : '') + '</div></label>';
     }).join('');
   }
   $('#types').addEventListener('click', function (e) {
@@ -593,11 +644,12 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     $$('#form .fm-input').forEach(function (i) { i.classList.remove('fm-bad'); });
     if (!name) { nameEl.classList.add('fm-bad'); ok = false; }
     var w = { id: uid(), name: name, type: type, loggedAt: new Date().toISOString(), updatedAt: Date.now() };
+    var why = 'Fill in the highlighted fields.';
     $$('#fields .fm-input').forEach(function (i) {
-      var v = parseFloat(String(i.value).replace(',', '.'));
-      if (!(v > 0)) { i.classList.add('fm-bad'); ok = false; } else w[i.dataset.k] = i.dataset.k === 'weightKg' ? toKg(v) : v;
+      var r = readField(i);
+      if (!r.ok) { i.classList.add('fm-bad'); ok = false; if (r.msg) why = r.msg; } else if (r.v !== undefined) w[i.dataset.k] = r.v;
     });
-    if (!ok) { $('#err').textContent = 'Fill in the highlighted fields.'; return; }
+    if (!ok) { $('#err').textContent = why; return; }
     $('#err').textContent = '';
     workouts.unshift(w); recomputePBs(); save(); sync.w(w.id); extra.logged(); native.tap(w.isPB ? 'pb' : 'log');
     justLogged = w.id;
@@ -626,8 +678,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   }
   function meta(w) {
     var p = [];
-    if (w.type === 'strength') p.push('<span><b>' + fmt(w.sets) + '</b> sets</span>', '<span><b>' + fmt(w.reps) + '</b> reps</span>', '<span><b>' + fmt(toDisp(w.weightKg)) + '</b> ' + U() + '</span>');
-    else { p.push('<span><b>' + fmt(w.durationMin) + '</b> min</span>'); if (w.type === 'cardio') p.push('<span><b>' + (w.distanceKm || 0).toFixed(1) + '</b> km</span>'); }
+    var N = function (x) { x = Number(x); return isFinite(x) ? x : 0; };
+    if (w.type === 'strength') p.push('<span><b>' + fmt(N(w.sets)) + '</b> sets</span>', '<span><b>' + fmt(N(w.reps)) + '</b> reps</span>', N(w.weightKg) ? '<span><b>' + fmt(toDisp(N(w.weightKg))) + '</b> ' + U() + '</span>' : '<span><b>Bodyweight</b></span>');
+    else { p.push('<span><b>' + fmt(N(w.durationMin)) + '</b> min</span>'); if (w.type === 'cardio' && N(w.distanceKm)) p.push('<span><b>' + N(w.distanceKm).toFixed(1) + '</b> km</span>'); }
     return p.join('');
   }
   var TYPE_COLOR = { strength: 'var(--lime)', cardio: 'var(--blue)', flexibility: 'var(--lilac)', misc: 'var(--misc)' };
@@ -644,7 +697,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     }
     $('#list').innerHTML = items.map(function (w) {
       var glow = w.isPB && w.id === justLogged ? ' fm-hist-glow' : '';
-      return '<article class="fm-hist' + (w.isPB ? ' fm-hist-pb' : '') + glow + '" data-id="' + w.id + '" tabindex="0" role="button" aria-label="Edit ' + esc(w.name) + '">' +
+      return '<article class="fm-hist' + (w.isPB ? ' fm-hist-pb' : '') + glow + '" data-id="' + esc(w.id) + '" tabindex="0" role="button" aria-label="Edit ' + esc(w.name) + '">' +
         '<div class="fm-hist-top"><span class="fm-hist-name">' + esc(w.name) + '</span>' + (w.isPB ? '<span class="fm-pb">' + ico('trophy') + 'Personal best</span>' : '') + '</div>' +
         '<div class="fm-hist-meta">' + meta(w) + '</div>' +
         '<div class="fm-hist-top"><span class="fm-hist-type"><span style="color:' + TYPE_COLOR[w.type] + ';display:inline-flex">' + ico(w.type) + '</span>' + TYPE_NAME[w.type] + '</span><span class="fm-muted" style="font-size:12px">' + relTime(w.loggedAt) + '</span></div>' +
@@ -799,9 +852,11 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     lastFocus = from;
     var fields = FIELDS[w.type].map(function (f) {
       var isW = f[0] === 'weightKg', v = w[f[0]];
+      var kg = isW && v != null ? ' data-kg="' + v + '"' : '';
       v = v == null ? '' : Math.round((isW ? toDisp(v) : v) * 100) / 100;
+      kg += isW ? ' data-o="' + v + '"' : '';
       var u = isW ? U() : f[2];
-      return '<label class="fm-field"><span class="fm-label">' + f[1] + '</span><div class="fm-input-unit"><input class="fm-input fm-num" data-k="' + f[0] + '" inputmode="' + f[3] + '" value="' + v + '">' + (u ? '<span>' + u + '</span>' : '') + '</div></label>';
+      return '<label class="fm-field"><span class="fm-label">' + f[1] + '</span><div class="fm-input-unit"><input class="fm-input fm-num" data-k="' + f[0] + '"' + kg + ' inputmode="' + f[3] + '" value="' + v + '"' + (isW ? ' placeholder="0 = bodyweight"' : '') + '>' + (u ? '<span>' + u + '</span>' : '') + '</div></label>';
     }).join('');
     $('#modal-root').innerHTML =
       '<div class="fm-scrim" id="scrim"><form class="fm-modal fm-stack" style="gap:16px" role="dialog" aria-modal="true" aria-labelledby="mt" id="edit" novalidate>' +
@@ -827,16 +882,16 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     };
     $('#edit').addEventListener('submit', function (e) {
       e.preventDefault();
-      var name = $('#e-name').value.trim(), ok = !!name, vals = {};
+      var name = $('#e-name').value.trim().slice(0, 80), ok = !!name, vals = {}, why = 'Fill in the highlighted fields.';
       $('#e-name').classList.toggle('fm-bad', !name);
       $$('#edit .fm-num').forEach(function (i) {
-        var v = parseFloat(String(i.value).replace(',', '.')), bad = !(v > 0);
-        i.classList.toggle('fm-bad', bad); if (bad) ok = false; else vals[i.dataset.k] = i.dataset.k === 'weightKg' ? toKg(v) : v;
+        var r = readField(i), bad = !r.ok;
+        i.classList.toggle('fm-bad', bad); if (bad) { ok = false; if (r.msg) why = r.msg; } else vals[i.dataset.k] = r.v;
       });
       var when = new Date($('#e-when').value);
       if (isNaN(when)) { ok = false; $('#e-when').classList.add('fm-bad'); }
-      if (!ok) { $('#e-err').textContent = 'Fill in the highlighted fields.'; return; }
-      w.name = name; Object.keys(vals).forEach(function (k) { w[k] = vals[k]; }); w.loggedAt = when.toISOString();
+      if (!ok) { $('#e-err').textContent = why; return; }
+      w.name = name; Object.keys(vals).forEach(function (k) { if (vals[k] === undefined) delete w[k]; else w[k] = vals[k]; }); w.loggedAt = when.toISOString();
       w.hidden = $('#e-hide').checked; w.updatedAt = Date.now(); sync.w(w.id);
       workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
       recomputePBs(); save(); closeModal(); renderAll();
@@ -846,7 +901,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
 
   // ---------- backup ----------
   function exportData() {
-    var data = JSON.stringify({ app: 'form', version: 1, exportedAt: new Date().toISOString(), units: units, workouts: workouts }, null, 1);
+    var data = JSON.stringify({ app: 'form', version: 2, exportedAt: new Date().toISOString(), units: units, workouts: workouts, routines: routines, body: extra.exportBody(), note: 'Body photos stay on the phone and are not in this file.' }, null, 1);
     try {
       var a = document.createElement('a'), d = new Date();
       a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
@@ -859,14 +914,22 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     var r = new FileReader();
     r.onload = function () {
       try {
-        var d = JSON.parse(r.result), list = Array.isArray(d) ? d : d.workouts;
+        var d = JSON.parse(r.result), list = Array.isArray(d) ? d : d && d.workouts;
         if (!Array.isArray(list)) throw 0;
         var have = {}; workouts.forEach(function (w) { have[w.id] = 1; });
-        var added = 0;
-        list.forEach(function (w) { if (w && w.id && w.name && w.type && w.loggedAt && !have[w.id]) { workouts.push(w); have[w.id] = 1; added++; sync.w(w.id); } });
+        var clean = list.slice(0, 20000).map(function (w) { return cleanW(w); }).filter(function (w) { return w && !have[w.id]; });
+        var rs = (d && Array.isArray(d.routines) ? d.routines : []).map(cleanR).filter(Boolean).filter(function (x) { return !routines.some(function (y) { return y.id === x.id; }); });
+        var skipped = list.length - clean.length - list.filter(function (w) { return w && have[w.id]; }).length;
+        clean.forEach(function (w) { w.updatedAt = Date.now(); workouts.push(w); have[w.id] = 1; sync.w(w.id); });
+        rs.forEach(function (x) { x.updatedAt = Date.now(); routines.push(x); sync.r(x.id); });
+        var nb = d && Array.isArray(d.body) ? extra.importBody(d.body) : 0;
         workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
-        recomputePBs(); save(); renderAll();
-        done(added ? 'Restored ' + added + (added === 1 ? ' workout.' : ' workouts.') : 'Nothing new in that file.');
+        recomputePBs(); save(); saveRoutines(); renderAll();
+        var bits = [];
+        if (clean.length) bits.push(clean.length + (clean.length === 1 ? ' workout' : ' workouts'));
+        if (rs.length) bits.push(rs.length + (rs.length === 1 ? ' routine' : ' routines'));
+        if (nb) bits.push(nb + (nb === 1 ? ' body entry' : ' body entries'));
+        done((bits.length ? 'Restored ' + bits.join(', ') + '.' : 'Nothing new in that file.') + (skipped > 0 ? ' Skipped ' + skipped + ' entries that weren\u2019t valid.' : ''));
       } catch (e) { done('That file is not a Form backup.'); }
     };
     r.readAsText(file);
@@ -969,8 +1032,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   function applyTemplate(key, days) {
     var t = TEMPLATES[key]; if (!t || !days.length) return;
     routines.forEach(function (r) { var before = r.days.length; r.days = r.days.filter(function (d) { return days.indexOf(d) === -1; }); if (r.days.length !== before) { r.updatedAt = Date.now(); sync.r(r.id); } });
+    routines = routines.filter(function (r) { if (r.tpl && !r.days.length) { sync.rDel(r.id); return false; } return true; });
     var made = t.days.map(function (d) {
-      return { id: uid(), name: d[0], days: [], updatedAt: Date.now(), exercises: d[1].map(function (x) {
+      return { id: uid(), name: d[0], days: [], tpl: true, updatedAt: Date.now(), exercises: d[1].map(function (x) {
         var type = x[4] || (x[3] ? 'misc' : 'strength');
         return type === 'strength' ? { name: x[0], type: type, sets: x[1], reps: x[2] } : { name: x[0], type: type, durationMin: x[3] };
       }) };
@@ -1003,7 +1067,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
 
   function setup(redo) {
     if (!redo && (getS('form.onboarded.v1', '') || workouts.length)) return;
-    var st = { step: 0, name: userName, units: units, theme: theme, days: [], tpl: null };
+    var cur = []; routines.forEach(function (r) { r.days.forEach(function (d) { if (cur.indexOf(d) === -1) cur.push(d); }); });
+    var st = { step: 0, name: userName, units: units, theme: theme, days: redo ? cur : [], tpl: null };
     var el = document.createElement('div');
     el.className = 'fm-welcome'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'wt');
     document.body.appendChild(el);
@@ -1091,7 +1156,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     var wk = startOfWeek(new Date()), days = {};
     workouts.forEach(function (w) { if (new Date(w.loggedAt) >= wk) days[dayKey(w.loggedAt)] = 1; });
     var n = Object.keys(days).length;
-    return '<span class="fm-goal' + (n >= goal ? ' fm-goal-ok' : '') + '">' + Math.min(n, goal) + ' of ' + goal + ' days this week' + (n >= goal ? ' ✓' : '') + '</span>';
+    return '<span class="fm-goal' + (n >= goal ? ' fm-goal-ok' : '') + '">' + Math.min(n, goal) + ' of ' + goal + (goal === 1 ? ' day' : ' days') + ' this week' + (n >= goal ? ' ✓' : '') + '</span>';
   }
 
   function welcome() { setup(false); }
@@ -1208,7 +1273,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     var EMO = { fire: '🔥', muscle: '💪', trophy: '🏆', clap: '👏' };
     function nameOf(id) { var l = links.filter(function (x) { return x.status === 'accepted' && (x.requester === id || x.addressee === id); })[0]; return l ? (other(l).display_name || '').split(' ')[0] : ''; }
     function postHTML(p) {
-      var w = p.workout || {}, who = p.profiles || {}, mine = p.user_id === me.id;
+      var w = cleanW(Object.assign({}, p.workout, { id: 'post-' + String(p.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), loggedAt: (p.workout && p.workout.loggedAt) || p.created_at }), true) || { name: 'Workout', type: 'misc', durationMin: 0 }, who = p.profiles || {}, mine = p.user_id === me.id;
       var myR = (p.likes || []).filter(function (l) { return l.user_id === me.id; })[0], nl = (p.likes || []).length, cnt = {};
       (p.likes || []).forEach(function (l) { cnt[l.kind || 'fire'] = (cnt[l.kind || 'fire'] || 0) + 1; });
       var media = (p.media || []).slice(); if (p.photo_path) media.unshift({ path: p.photo_path, type: 'image' });
@@ -1252,7 +1317,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       }
       extra.paintSocial();
       el.innerHTML = '<div class="fm-feed"><div class="fm-row"><button class="fm-btn fm-btn-primary" style="flex:1" id="f-share">' + ico('camera') + 'Share a workout</button><button class="fm-btn" id="f-ref" aria-label="Refresh feed">' + ico('refresh') + '</button></div>' +
-        (posts.length ? posts.map(postHTML).join('') :
+        (posts.length ? posts.map(function (p) { try { return postHTML(p); } catch (e) { return ''; } }).join('') :
           '<div class="fm-card fm-empty"><div class="fm-empty-ico">' + ico('feed') + '</div><b>Your feed is empty</b><span>Add friends with People, then share a workout. Posts from you and your friends show here.</span></div>') + '</div>';
       $('#f-share').onclick = function () { share(); };
       $('#f-ref').onclick = function () { loadFeed(); loadLinks(); };
@@ -1335,7 +1400,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       $('#modal-root').innerHTML =
         '<div class="fm-scrim" id="scrim"><form class="fm-modal fm-stack" style="gap:16px" role="dialog" aria-modal="true" aria-labelledby="mt" id="sh" novalidate>' +
         '<div class="fm-modal-head" style="margin:0"><div><h3 class="fm-card-title" id="mt">Share a workout</h3><div class="fm-modal-sub">Only your friends can see it</div></div><button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
-        '<label class="fm-field"><span class="fm-label">Workout</span><select class="fm-input" id="sh-w">' + workouts.slice(0, 40).map(function (w) { return '<option value="' + w.id + '"' + (w.id === preId ? ' selected' : '') + '>' + esc(label(w)) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="fm-field"><span class="fm-label">Workout</span><select class="fm-input" id="sh-w">' + workouts.slice(0, 40).map(function (w) { return '<option value="' + esc(w.id) + '"' + (w.id === preId ? ' selected' : '') + '>' + esc(label(w)) + '</option>'; }).join('') + '</select></label>' +
         '<label class="fm-field"><span class="fm-label">Caption (optional)</span><textarea class="fm-input" id="sh-cap" maxlength="500" placeholder="How did it go?"></textarea></label>' +
         '<div class="fm-field"><span class="fm-label">Photos and videos (optional, up to 6, videos up to 30 seconds)</span><div class="fm-thumbs" id="sh-prev"></div><button class="fm-btn fm-btn-block fm-btn-sm" type="button" id="sh-pick">' + ico('camera') + 'Add photos or videos</button><input type="file" id="sh-file" accept="image/*,video/*" multiple hidden></div>' +
         (fr.length ? '<details class="fm-det"><summary>Who trained with you? (optional)</summary><div class="fm-stack" style="gap:6px;margin-top:8px">' + fr.map(function (f) { return '<label class="fm-check-row"><input type="checkbox" value="' + f.id + '">' + esc(f.display_name) + '</label>'; }).join('') + '</div></details>' : '') +
@@ -1355,7 +1420,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       }
       $('#sh-pick').onclick = function () { $('#sh-file').click(); };
       $('#sh-file').onchange = async function () {
-        var picked = Array.prototype.slice.call(this.files), note = '';
+        var picked = Array.prototype.slice.call(this.files), note = '', room = 6 - files.length;
         for (var i = 0; i < picked.length && files.length < 6; i++) {
           var f = picked[i], vid = /^video\//.test(f.type);
           if (vid) {
@@ -1365,7 +1430,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
           }
           files.push({ file: f, video: vid });
         }
-        if (picked.length + files.length > 6 && !note) note = 'You can add up to 6.';
+        if (picked.length > room && !note) note = 'You can add up to 6. The first ' + room + ' were added.';
         msg('#sh-msg', note, !!note); this.value = ''; paintPrev();
       };
       $('#sh').addEventListener('submit', async function (e) {
@@ -1519,14 +1584,15 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         weight_kg: w.weightKg == null ? null : w.weightKg, duration_min: w.durationMin == null ? null : w.durationMin, distance_km: w.distanceKm == null ? null : w.distanceKm,
         is_pb: !!w.isPB, hidden: !!w.hidden, logged_at: w.loggedAt, updated_at: new Date(w.updatedAt || Date.now()).toISOString() };
     }
-    function fromRow(r) {
+    function fromRow(r) { return cleanW(rawFromRow(r), true); }
+    function rawFromRow(r) {
       var w = { id: r.id, name: r.name, type: r.type, loggedAt: r.logged_at, isPB: r.is_pb, hidden: r.hidden, updatedAt: +new Date(r.updated_at) };
       if (r.sets != null) w.sets = +r.sets; if (r.reps != null) w.reps = +r.reps; if (r.weight_kg != null) w.weightKg = +r.weight_kg;
       if (r.duration_min != null) w.durationMin = +r.duration_min; if (r.distance_km != null) w.distanceKm = +r.distance_km;
       return w;
     }
     function rToRow(r) { return { id: r.id, user_id: social.me().id, name: r.name, days: r.days, exercises: r.exercises, updated_at: new Date(r.updatedAt || Date.now()).toISOString() }; }
-    function rFromRow(r) { return { id: r.id, name: r.name, days: r.days || [], exercises: r.exercises || [], updatedAt: +new Date(r.updated_at) }; }
+    function rFromRow(r) { return cleanR({ id: r.id, name: r.name, days: r.days || [], exercises: r.exercises || [], updatedAt: +new Date(r.updated_at) }) || { id: 'bad-' + String(r.id).slice(0, 20), name: 'Routine', days: [], exercises: [], updatedAt: 0 }; }
     async function flush() {
       if (!on() || busy) return; busy = true;
       var sb = social.client();
@@ -1596,7 +1662,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   // ---------- routines (saved workouts / weekly split) ----------
   var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   var routines = [];
-  try { routines = JSON.parse(localStorage.getItem('form.routines.v1')) || []; } catch (e) { routines = []; }
+  try { routines = (JSON.parse(localStorage.getItem('form.routines.v1')) || []).map(cleanR).filter(Boolean); } catch (e) { routines = []; }
   function saveRoutines() { try { localStorage.setItem('form.routines.v1', JSON.stringify(routines)); } catch (e) {} }
   function todayIdx() { return (new Date().getDay() + 6) % 7; }
   function exLine(x) {
@@ -1644,7 +1710,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     workouts.forEach(function (w) { if (norm(w.name) === k) { var dk = dayKey(w.loggedAt); if (!byDay[dk]) { byDay[dk] = 1; list.push(w); } } });
     return list.slice(0, n || 6).reverse();
   }
-  function stepTxt(w) { return w.type === 'strength' ? fmt(toDisp(w.weightKg || 0)) + '×' + fmt(w.reps || 0) : fmt(w.durationMin || 0) + 'm'; }
+  function stepTxt(w) { return w.type === 'strength' ? (w.weightKg ? fmt(toDisp(w.weightKg)) : 'BW') + '×' + fmt(w.reps || 0) : fmt(w.durationMin || 0) + 'm'; }
   function spark(h) {
     if (h.length < 2) return '';
     var ys = h.map(function (w) { return w.type === 'strength' ? (w.weightKg || 0) : (w.durationMin || 0); }), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
@@ -1784,10 +1850,10 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     var rows = r.exercises.map(function (x, i) {
       var last = lastOf(x.name), src = last && last.type === x.type ? last : x;
       var f = FIELDS[x.type].map(function (fd) {
-        var v = src[fd[0]] != null ? src[fd[0]] : (x[fd[0]] != null ? x[fd[0]] : '');
-        if (fd[0] === 'weightKg' && v !== '') v = Math.round(toDisp(v) * 100) / 100;
+        var v = src[fd[0]] != null ? src[fd[0]] : (x[fd[0]] != null ? x[fd[0]] : ''), kgA = '';
+        if (fd[0] === 'weightKg' && v !== '') { kgA = ' data-kg="' + v + '"'; v = Math.round(toDisp(v) * 100) / 100; kgA += ' data-o="' + v + '"'; }
         var u = fd[0] === 'weightKg' ? U() : fd[2];
-        return '<label class="fm-field"><span class="fm-label">' + fd[1] + '</span><div class="fm-input-unit"><input class="fm-input fm-num" data-k="' + fd[0] + '" inputmode="' + fd[3] + '" value="' + v + '" placeholder="0">' + (u ? '<span>' + u + '</span>' : '') + '</div></label>';
+        return '<label class="fm-field"><span class="fm-label">' + fd[1] + '</span><div class="fm-input-unit"><input class="fm-input fm-num" data-k="' + fd[0] + '"' + kgA + ' inputmode="' + fd[3] + '" value="' + v + '" placeholder="' + (fd[0] === 'weightKg' ? 'Bodyweight' : '0') + '">' + (u ? '<span>' + u + '</span>' : '') + '</div></label>';
       }).join('');
       return '<div class="fm-check" data-i="' + i + '"><div class="fm-hist-top"><span class="fm-hist-name">' + esc(x.name) + '</span><span class="fm-muted" style="font-size:12px">' + (last ? 'Last: ' + exLine(last) : 'First time') + '</span></div>' +
         '<div class="fm-row" style="flex-wrap:nowrap">' + f + '</div><button class="fm-btn fm-btn-primary fm-btn-sm fm-btn-block" type="button" data-log="' + i + '">' + ico('check') + 'Log ' + esc(x.name) + '</button></div>';
@@ -1804,8 +1870,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         var i = +b.dataset.log, x = r.exercises[i], box = b.closest('.fm-check'), ok = true;
         var w = { id: uid(), name: x.name, type: x.type, loggedAt: new Date().toISOString(), updatedAt: Date.now() };
         box.querySelectorAll('.fm-num').forEach(function (inp) {
-          var v = parseFloat(String(inp.value).replace(',', '.')), bad = !(v > 0);
-          inp.classList.toggle('fm-bad', bad); if (bad) ok = false; else w[inp.dataset.k] = inp.dataset.k === 'weightKg' ? toKg(v) : v;
+          var r2 = readField(inp), bad = !r2.ok;
+          inp.classList.toggle('fm-bad', bad); if (bad) ok = false; else if (r2.v !== undefined) w[inp.dataset.k] = r2.v;
         });
         if (!ok) return;
         workouts.unshift(w); recomputePBs(); save(); sync.w(w.id); extra.logged(); native.tap(w.isPB ? 'pb' : 'log'); justLogged = w.id; renderAll();
@@ -2238,7 +2304,19 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     function friendActions(who) {
       return '<div class="fm-row"><button class="fm-btn fm-btn-primary fm-btn-sm" style="flex:1" type="button" data-spot="' + who.id + '">Spot me 💪</button><button class="fm-btn fm-btn-sm" style="flex:1" type="button" data-duel="' + who.id + '" data-name="' + esc(who.display_name.split(' ')[0]) + '">Challenge</button></div>';
     }
-    return { openProgress: openProgress, renderMeExtra: renderMeExtra, loadSocial: loadSocial, paintSocial: paintSocial, logged: logged, friendActions: friendActions, todays: todays };
+    function exportBody() { return body.map(function (e) { var o = Object.assign({}, e); delete o.photo; return o; }); }
+    function importBody(list) {
+      var have = {}, n = 0; body.forEach(function (e) { have[e.id] = 1; });
+      list.slice(0, 5000).forEach(function (e) {
+        if (!e || typeof e.id !== 'string' || have[e.id] || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.date))) return;
+        var o = { id: e.id.slice(0, 64), date: e.date }, w = num(e.weightKg, 'weightKg'); if (w) o.weightKg = w;
+        MEAS.forEach(function (m) { var v = Number(e[m[0]]); if (isFinite(v) && v > 0 && v < 500) o[m[0]] = v; });
+        if (o.weightKg || MEAS.some(function (m) { return o[m[0]]; })) { body.push(o); have[o.id] = 1; n++; }
+      });
+      if (n) saveBody();
+      return n;
+    }
+    return { exportBody: exportBody, importBody: importBody, openProgress: openProgress, renderMeExtra: renderMeExtra, loadSocial: loadSocial, paintSocial: paintSocial, logged: logged, friendActions: friendActions, todays: todays };
   })();
 
   document.addEventListener('click', function (e) {
