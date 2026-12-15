@@ -208,6 +208,43 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
 .fm-auth{max-width:440px}
 .fm-auth-msg{font-size:13px;color:var(--ink-muted);margin:0}
 .fm-auth-msg.fm-bad-t{color:var(--danger)}
+.fm-tip{display:flex;gap:var(--space-2);align-items:flex-start;margin:0;padding:10px var(--space-3);border-radius:var(--radius-md);background:var(--lime-soft);color:var(--ink);font-size:13px;line-height:18px}
+.fm-tip span{flex:1}.fm-tip button{border:0;background:none;color:var(--ink-muted);cursor:pointer;padding:0;width:24px;height:24px;display:grid;place-items:center}
+.fm-tip .fm-ico{width:14px;height:14px}
+.fm-link{border:0;background:none;color:var(--lime);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:6px 0}
+.fm-link .fm-ico{width:16px;height:16px}
+.fm-today-r{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);background:var(--surface-raised);border:1px solid var(--lime)}
+.fm-today-r div{flex:1;display:flex;flex-direction:column}.fm-today-r b{font-size:16px}.fm-today-r .fm-muted{font-size:12px}
+.fm-rlist{display:flex;flex-direction:column;gap:var(--space-2)}
+.fm-rrow{display:flex;align-items:center;gap:var(--space-3)}
+.fm-rname{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);cursor:pointer;padding:6px 0;display:flex;flex-direction:column}
+.fm-rname b{font-weight:600}.fm-rname span{font-size:12px;color:var(--ink-muted)}
+.fm-exrow .fm-row>*{min-width:0}.fm-exrow select{flex:2 1 0}.fm-exrow .fm-num{flex:1 1 0}
+.fm-exrow{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md)}
+.fm-check{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md)}
+.fm-check-done{border-color:var(--lime);opacity:.75}
+.fm-prof{display:flex;align-items:center;gap:var(--space-4)}
+.fm-av-lg{width:56px;height:56px;font-size:22px}
+.fm-prof .fm-who b{font-size:20px;line-height:26px}
+.fm-profstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+.fm-profstats div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-3);display:flex;flex-direction:column}
+.fm-profstats b{font-size:24px;line-height:28px;font-weight:800;font-variant-numeric:tabular-nums}.fm-profstats span{font-size:12px;color:var(--ink-muted)}
+.fm-split{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.fm-split-day{display:flex;flex-direction:column;gap:2px;padding:8px 4px;border-radius:var(--radius-sm);background:var(--surface-raised);text-align:center;min-width:0}
+.fm-split-day span{font-size:11px;color:var(--ink-muted)}.fm-split-day b{font-size:11px;font-weight:600;overflow-wrap:anywhere;line-height:14px}
+.fm-today-d{outline:1px solid var(--lime)}
+.fm-det{border-top:1px solid var(--line);padding-top:var(--space-2)}
+.fm-det summary{cursor:pointer;font-weight:600;padding:4px 0}
+.fm-det ul,.fm-plist{list-style:none;margin:var(--space-2) 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fm-det li,.fm-plist li{display:flex;gap:var(--space-2);align-items:baseline;font-size:14px}
+.fm-det li b,.fm-plist li b{flex:1;font-weight:500;min-width:0;overflow-wrap:anywhere}.fm-det li span,.fm-plist li span{font-variant-numeric:tabular-nums}
+.fm-plist small{font-size:12px;color:var(--ink-muted);min-width:64px;text-align:right}
+.fm-dayh{font-size:12px;font-weight:600;color:var(--ink-muted);margin:var(--space-3) 0 0}
+.fm-hist-ro{cursor:default}
+.fm-back{margin-bottom:var(--space-3)}
+a.fm-who{color:inherit;text-decoration:none}
+.fm-check-row{display:flex;align-items:center;gap:var(--space-2);font-size:14px;cursor:pointer}
+.fm-check-row input{width:20px;height:20px;accent-color:var(--lime)}
 .fm-title{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;margin:0}
 .fm-sub{font-size:12px;color:var(--ink-muted);margin:2px 0 var(--space-5)}
 .fm-log{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-5);align-items:start}
@@ -217,7 +254,8 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
 
 @media (max-width:760px){
   .fm-log{grid-template-columns:1fr}
-  .fm-stats{grid-template-columns:1fr}
+  .fm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fm-stat-value{font-size:24px}
   .fm-side{display:none}
   .fm-tabs{display:grid}
   .fm-main{padding:calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) calc(88px + env(safe-area-inset-bottom))}
@@ -253,6 +291,8 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></symbol>
@@ -268,8 +308,8 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
   <nav class="fm-side" aria-label="Main">
     <div class="fm-brand"><span class="fm-brand-mark">F</span>Form</div>
     <a class="fm-nav" href="#log" data-page="log"><svg class="fm-ico"><use href="#i-log"/></svg>Log</a>
-    <a class="fm-nav" href="#dashboard" data-page="dashboard"><svg class="fm-ico"><use href="#i-dash"/></svg>Dashboard</a>
     <a class="fm-nav" href="#feed" data-page="feed"><svg class="fm-ico"><use href="#i-feed"/></svg>Friends</a>
+    <a class="fm-nav" href="#me" data-page="me"><svg class="fm-ico"><use href="#i-user"/></svg>Me</a>
   </nav>
 
   <main class="fm-main">
@@ -283,6 +323,7 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
             <div class="fm-streak-flame"><svg class="fm-ico"><use href="#i-flame"/></svg></div>
             <div><div class="fm-streak-n" id="streak-n">0</div><div class="fm-streak-l" id="streak-l">day streak</div></div>
           </div>
+          <section class="fm-card fm-stack" id="routines" style="gap:12px" hidden aria-label="Routines"></section>
           <form class="fm-card fm-stack" style="gap:20px" id="form" novalidate>
             <div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">New workout</h2><span class="fm-muted" style="font-size:12px">Today</span></div>
             <label class="fm-field"><span class="fm-label">Exercise name</span><input class="fm-input" id="name" placeholder="e.g. Bench press" autocomplete="off" list="names" enterkeyhint="next"></label>
@@ -327,14 +368,21 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
 
     <!-- DASHBOARD -->
     <section id="page-dashboard" hidden>
-      <div class="fm-head"><h1 class="fm-title">Dashboard</h1><button class="fm-theme-btn" type="button" data-theme-open aria-label="Settings"><svg class="fm-ico"><use href="#i-gear"/></svg><span>Settings</span><i></i></button></div>
-      <p class="fm-sub">Your training at a glance.</p>
+      <div class="fm-head"><h1 class="fm-title">Me</h1><button class="fm-theme-btn" type="button" data-theme-open aria-label="Settings"><svg class="fm-ico"><use href="#i-gear"/></svg><span>Settings</span><i></i></button></div>
+      <p class="fm-sub">Your training at a glance. Friends see this too.</p>
+      <div class="fm-stack" id="me-top" style="margin-bottom:16px"></div>
       <div class="fm-stats" id="stats"></div>
       <section class="fm-card">
         <div class="fm-card-head"><h2 class="fm-card-title">Volume by workout type</h2><span class="fm-muted" style="font-size:12px">All time</span></div>
         <div class="fm-legend" id="legend"></div>
         <div class="fm-chart" id="chart"></div>
       </section>
+      <div class="fm-stack" id="me-more" style="margin-top:16px;gap:16px"></div>
+    </section>
+    <!-- FRIEND PROFILE -->
+    <section id="page-profile" hidden>
+      <button class="fm-link fm-back" type="button" id="prof-back"><svg class="fm-ico"><use href="#i-back"/></svg>Back</button>
+      <div class="fm-stack" id="prof-root" style="gap:16px"></div>
     </section>
     <!-- FRIENDS FEED -->
     <section id="page-feed" hidden>
@@ -349,7 +397,7 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
   <nav class="fm-tabs" aria-label="Main">
     <a class="fm-tab" href="#feed" data-page="feed"><svg class="fm-ico"><use href="#i-feed"/></svg>Friends</a>
     <a class="fm-tab" href="#log" data-page="log"><svg class="fm-ico"><use href="#i-log"/></svg>Log</a>
-    <a class="fm-tab" href="#dashboard" data-page="dashboard"><svg class="fm-ico"><use href="#i-dash"/></svg>Dashboard</a>
+    <a class="fm-tab" href="#me" data-page="me"><svg class="fm-ico"><use href="#i-user"/></svg>Me</a>
   </nav>
 </div>
 
@@ -423,9 +471,11 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
   function recomputePBs() {
     var best = {};
     workouts.slice().sort(function (x, y) { return new Date(x.loggedAt) - new Date(y.loggedAt); }).forEach(function (w) {
-      if (w.type !== 'strength') { w.isPB = false; return; }
+      var was = !!w.isPB;
+      if (w.type !== 'strength') { w.isPB = false; if (was) sync.w(w.id); return; }
       var k = norm(w.name), b = best[k];
       w.isPB = !!b && ((w.weightKg || 0) > b.w + 1e-9 || (w.reps || 0) > b.r);
+      if (was !== w.isPB) sync.w(w.id);
       best[k] = b ? { w: Math.max(b.w, w.weightKg || 0), r: Math.max(b.r, w.reps || 0) } : { w: w.weightKg || 0, r: w.reps || 0 };
     });
   }
@@ -436,14 +486,14 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
     var nameEl = $('#name'), name = nameEl.value.trim(), ok = true;
     $$('#form .fm-input').forEach(function (i) { i.classList.remove('fm-bad'); });
     if (!name) { nameEl.classList.add('fm-bad'); ok = false; }
-    var w = { id: uid(), name: name, type: type, loggedAt: new Date().toISOString() };
+    var w = { id: uid(), name: name, type: type, loggedAt: new Date().toISOString(), updatedAt: Date.now() };
     $$('#fields .fm-input').forEach(function (i) {
       var v = parseFloat(String(i.value).replace(',', '.'));
       if (!(v > 0)) { i.classList.add('fm-bad'); ok = false; } else w[i.dataset.k] = i.dataset.k === 'weightKg' ? toKg(v) : v;
     });
     if (!ok) { $('#err').textContent = 'Fill in the highlighted fields.'; return; }
     $('#err').textContent = '';
-    workouts.unshift(w); recomputePBs(); save();
+    workouts.unshift(w); recomputePBs(); save(); sync.w(w.id);
     justLogged = w.id;
     nameEl.value = ''; $$('#fields .fm-input').forEach(function (i) { i.value = ''; });
     renderAll();
@@ -649,6 +699,7 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
       '<label class="fm-field"><span class="fm-label">Exercise name</span><input class="fm-input" id="e-name" value="' + esc(w.name) + '"></label>' +
       '<div class="fm-row">' + fields + '</div>' +
       '<label class="fm-field"><span class="fm-label">Date and time</span><input class="fm-input" type="datetime-local" id="e-when" value="' + localDT(w.loggedAt) + '"></label>' +
+      '<label class="fm-check-row"><input type="checkbox" id="e-hide"' + (w.hidden ? ' checked' : '') + '>Hide this workout from friends</label>' +
       '<p class="fm-error" id="e-err" role="alert"></p>' +
       '<button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Save changes</button>' +
       '<button class="fm-btn fm-btn-block" type="button" id="e-share">' + ico('share') + 'Share with friends</button>' +
@@ -660,7 +711,7 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
     var armed = false;
     $('#e-del').onclick = function () {
       if (!armed) { armed = true; this.textContent = 'Tap again to delete for good'; return; }
-      workouts = workouts.filter(function (x) { return x.id !== id; }); recomputePBs(); save(); closeModal(); renderAll();
+      workouts = workouts.filter(function (x) { return x.id !== id; }); recomputePBs(); save(); sync.wDel(id); closeModal(); renderAll();
     };
     $('#edit').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -674,6 +725,7 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
       if (isNaN(when)) { ok = false; $('#e-when').classList.add('fm-bad'); }
       if (!ok) { $('#e-err').textContent = 'Fill in the highlighted fields.'; return; }
       w.name = name; Object.keys(vals).forEach(function (k) { w[k] = vals[k]; }); w.loggedAt = when.toISOString();
+      w.hidden = $('#e-hide').checked; w.updatedAt = Date.now(); sync.w(w.id);
       workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
       recomputePBs(); save(); closeModal(); renderAll();
     });
@@ -699,7 +751,7 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
         if (!Array.isArray(list)) throw 0;
         var have = {}; workouts.forEach(function (w) { have[w.id] = 1; });
         var added = 0;
-        list.forEach(function (w) { if (w && w.id && w.name && w.type && w.loggedAt && !have[w.id]) { workouts.push(w); have[w.id] = 1; added++; } });
+        list.forEach(function (w) { if (w && w.id && w.name && w.type && w.loggedAt && !have[w.id]) { workouts.push(w); have[w.id] = 1; added++; sync.w(w.id); } });
         workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
         recomputePBs(); save(); renderAll();
         done(added ? 'Restored ' + added + (added === 1 ? ' workout.' : ' workouts.') : 'Nothing new in that file.');
@@ -730,7 +782,7 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
       '<input type="file" id="s-file" accept=".json,application/json" hidden><p class="fm-note" id="s-msg">Your workouts live on this phone. Save a backup now and then.</p>' +
       social.accountHTML() +
       '<div class="fm-sec">About</div><div class="fm-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a></div>' +
-      '<p class="fm-note">Form · version 1.2</p></div></div>';
+      '<p class="fm-note">Form · version 1.3</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -846,12 +898,13 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
       if (!sb) { state = 'offline'; return render(); }
       var r = await sb.auth.getSession(); session = r.data.session;
       if (!session) { me = null; state = 'out'; render(); return paintBadge(0); }
-      var p = await sb.from('profiles').select('id,username,display_name').eq('id', session.user.id).maybeSingle();
+      var p = await sb.from('profiles').select('id,username,display_name,share_log').eq('id', session.user.id).maybeSingle();
       if (p.error) { state = 'error'; return render(); }
       me = p.data; state = me ? 'in' : 'profile';
       if (!userName && me) { userName = me.display_name.split(' ')[0]; setS('form.name.v1', userName); renderGreeting(); }
       render();
-      if (me) { loadFeed(); loadLinks(); }
+      if (me) { loadFeed(); loadLinks(); sync.full(); }
+      renderMe();
     }
     function authForm() {
       var up = authMode === 'up';
@@ -925,7 +978,7 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
       var liked = (p.likes || []).some(function (l) { return l.user_id === me.id; }), nl = (p.likes || []).length;
       var nc = (p.comments && p.comments[0] && p.comments[0].count) || 0;
       return '<article class="fm-post" data-post="' + p.id + '">' +
-        '<div class="fm-post-head"><span class="fm-av">' + initial(who.display_name) + '</span><div class="fm-who"><b>' + esc(who.display_name || '') + '</b><span>@' + esc(who.username || '') + ' · ' + ago(p.created_at) + '</span></div>' +
+        '<div class="fm-post-head"><span class="fm-av">' + initial(who.display_name) + '</span><a class="fm-who" href="#p-' + esc(who.username || '') + '"><b>' + esc(who.display_name || '') + '</b><span>@' + esc(who.username || '') + ' · ' + ago(p.created_at) + '</span></a>' +
         (mine ? '<button class="fm-act" data-act="del" aria-label="Delete post">' + ico('trash') + '</button>' : '') + '</div>' +
         '<div class="fm-post-body"><div class="fm-post-wk"><div class="fm-hist-top"><span class="fm-hist-name">' + esc(w.name || 'Workout') + '</span>' + (w.isPB ? '<span class="fm-pb">' + ico('trophy') + 'Personal best</span>' : '') + '</div>' +
         '<div class="fm-hist-meta">' + (TYPE_NAME[w.type] ? meta(w) : '') + '</div>' +
@@ -1076,7 +1129,7 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
     }
     function paintBadge(n) { var b = $('#req-badge'); if (!b) return; b.hidden = !n; b.textContent = n; }
     function other(l) { return l.requester === me.id ? l.add : l.req; }
-    function person(p, buttons) { return '<div class="fm-person"><span class="fm-av">' + initial(p.display_name) + '</span><div class="fm-who"><b>' + esc(p.display_name) + '</b><span>@' + esc(p.username) + '</span></div>' + buttons + '</div>'; }
+    function person(p, buttons) { return '<div class="fm-person"><span class="fm-av">' + initial(p.display_name) + '</span><a class="fm-who" href="#p-' + esc(p.username) + '"><b>' + esc(p.display_name) + '</b><span>@' + esc(p.username) + '</span></a>' + buttons + '</div>'; }
     function paintPeople() {
       var inc = links.filter(function (l) { return l.status === 'pending' && l.addressee === me.id; });
       var out = links.filter(function (l) { return l.status === 'pending' && l.requester === me.id; });
@@ -1138,11 +1191,16 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
     function accountHTML() {
       if (!sb) return '';
       return '<div class="fm-sec">Account</div>' + (me
-        ? '<div class="fm-links"><div style="padding:12px 16px;background:var(--surface-raised);font-size:14px">Signed in as ' + esc(me.display_name) + ' (@' + esc(me.username) + ')</div><button type="button" id="s-out">Sign out' + ico('chev') + '</button><button type="button" id="s-delacc" style="color:var(--danger)">Delete my account' + ico('chev') + '</button></div>'
+        ? '<div class="fm-links"><div style="padding:12px 16px;background:var(--surface-raised);font-size:14px">Signed in as ' + esc(me.display_name) + ' (@' + esc(me.username) + ')</div><button type="button" id="s-share">Friends can see my full workout log: <b>' + (me.share_log ? 'On' : 'Off') + '</b>' + ico('chev') + '</button><button type="button" id="s-out">Sign out' + ico('chev') + '</button><button type="button" id="s-delacc" style="color:var(--danger)">Delete my account' + ico('chev') + '</button></div>'
         : '<p class="fm-note" style="margin-top:0">Open the Friends tab to create an account.</p>');
     }
     function bindAccount() {
-      if ($('#s-out')) $('#s-out').onclick = async function () { await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0); };
+      if ($('#s-share')) $('#s-share').onclick = async function () {
+        var v = !me.share_log, b = this; b.disabled = true;
+        var r = await sb.from('profiles').update({ share_log: v }).eq('id', me.id);
+        b.disabled = false; if (!r.error) { me.share_log = v; b.querySelector('b').textContent = v ? 'On' : 'Off'; }
+      };
+      if ($('#s-out')) $('#s-out').onclick = async function () { await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0); renderMe(); };
       if ($('#s-delacc')) $('#s-delacc').onclick = async function () {
         if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.firstChild.textContent = 'Tap again: deletes your account, posts and photos for good'; return; }
         var l = await sb.storage.from('photos').list(me.id, { limit: 1000 });
@@ -1164,19 +1222,313 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
       },
       onShow: function () { if (me) { loadFeed(); loadLinks(); } },
       share: function (id) { if (!me) { location.hash = '#feed'; return; } share(id); },
+      client: function () { return sb; }, me: function () { return me; },
       accountHTML: accountHTML, bindAccount: bindAccount
     };
   })();
 
+  // ---------- sync: local log <-> account ----------
+  var sync = (function () {
+    var PK = 'form.sync.v1', pend = { w: {}, wd: {}, r: {}, rd: {} }, timer = null, busy = false;
+    try { var saved = JSON.parse(localStorage.getItem(PK)); if (saved) pend = Object.assign(pend, saved); } catch (e) {}
+    function keep() { try { localStorage.setItem(PK, JSON.stringify(pend)); } catch (e) {} }
+    function on() { return social.client() && social.me(); }
+    function later() { keep(); clearTimeout(timer); if (on()) timer = setTimeout(flush, 800); }
+    function toRow(w) {
+      return { id: w.id, user_id: social.me().id, name: w.name, type: w.type, sets: w.sets == null ? null : w.sets, reps: w.reps == null ? null : w.reps,
+        weight_kg: w.weightKg == null ? null : w.weightKg, duration_min: w.durationMin == null ? null : w.durationMin, distance_km: w.distanceKm == null ? null : w.distanceKm,
+        is_pb: !!w.isPB, hidden: !!w.hidden, logged_at: w.loggedAt, updated_at: new Date(w.updatedAt || Date.now()).toISOString() };
+    }
+    function fromRow(r) {
+      var w = { id: r.id, name: r.name, type: r.type, loggedAt: r.logged_at, isPB: r.is_pb, hidden: r.hidden, updatedAt: +new Date(r.updated_at) };
+      if (r.sets != null) w.sets = +r.sets; if (r.reps != null) w.reps = +r.reps; if (r.weight_kg != null) w.weightKg = +r.weight_kg;
+      if (r.duration_min != null) w.durationMin = +r.duration_min; if (r.distance_km != null) w.distanceKm = +r.distance_km;
+      return w;
+    }
+    function rToRow(r) { return { id: r.id, user_id: social.me().id, name: r.name, days: r.days, exercises: r.exercises, updated_at: new Date(r.updatedAt || Date.now()).toISOString() }; }
+    function rFromRow(r) { return { id: r.id, name: r.name, days: r.days || [], exercises: r.exercises || [], updatedAt: +new Date(r.updated_at) }; }
+    async function flush() {
+      if (!on() || busy) return; busy = true;
+      var sb = social.client();
+      try {
+        var ids = Object.keys(pend.w), rows = workouts.filter(function (w) { return pend.w[w.id]; }).map(toRow);
+        if (rows.length) { var a = await sb.from('workouts').upsert(rows); if (!a.error) ids.forEach(function (i) { delete pend.w[i]; }); }
+        else ids.forEach(function (i) { delete pend.w[i]; });
+        var del = Object.keys(pend.wd);
+        if (del.length) { var b = await sb.from('workouts').delete().in('id', del); if (!b.error) del.forEach(function (i) { delete pend.wd[i]; }); }
+        var rids = Object.keys(pend.r), rrows = routines.filter(function (r) { return pend.r[r.id]; }).map(rToRow);
+        if (rrows.length) { var c = await sb.from('routines').upsert(rrows); if (!c.error) rids.forEach(function (i) { delete pend.r[i]; }); }
+        else rids.forEach(function (i) { delete pend.r[i]; });
+        var rdel = Object.keys(pend.rd);
+        if (rdel.length) { var d = await sb.from('routines').delete().in('id', rdel); if (!d.error) rdel.forEach(function (i) { delete pend.rd[i]; }); }
+      } catch (e) {}
+      busy = false; keep();
+    }
+    // first sign-in on a device: merge both ways, newest edit wins
+    async function full() {
+      if (!on()) return;
+      var sb = social.client(), meId = social.me().id;
+      var a = await sb.from('workouts').select('*').eq('user_id', meId).limit(5000);
+      var b = await sb.from('routines').select('*').eq('user_id', meId);
+      if (a.error || b.error) return;
+      var byId = {}; workouts.forEach(function (w) { byId[w.id] = w; });
+      var seen = {};
+      a.data.forEach(function (r) {
+        seen[r.id] = 1; if (pend.wd[r.id]) return;
+        var l = byId[r.id], rw = fromRow(r);
+        if (!l) workouts.push(rw);
+        else if ((rw.updatedAt || 0) > (l.updatedAt || 0)) Object.assign(l, rw);
+        else if ((l.updatedAt || 0) > (rw.updatedAt || 0)) pend.w[l.id] = 1;
+      });
+      workouts.forEach(function (w) { if (!seen[w.id]) pend.w[w.id] = 1; });
+      var rById = {}; routines.forEach(function (r) { rById[r.id] = r; });
+      var rseen = {};
+      b.data.forEach(function (r) {
+        rseen[r.id] = 1; if (pend.rd[r.id]) return;
+        var l = rById[r.id], rr = rFromRow(r);
+        if (!l) routines.push(rr); else if (rr.updatedAt > (l.updatedAt || 0)) Object.assign(l, rr); else if ((l.updatedAt || 0) > rr.updatedAt) pend.r[l.id] = 1;
+      });
+      routines.forEach(function (r) { if (!rseen[r.id]) pend.r[r.id] = 1; });
+      workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
+      recomputePBs(); save(); saveRoutines(); renderAll();
+      keep(); flush();
+    }
+    return {
+      w: function (id) { pend.w[id] = 1; delete pend.wd[id]; later(); },
+      wDel: function (id) { delete pend.w[id]; pend.wd[id] = 1; later(); },
+      r: function (id) { pend.r[id] = 1; delete pend.rd[id]; later(); },
+      rDel: function (id) { delete pend.r[id]; pend.rd[id] = 1; later(); },
+      full: full, flush: flush, fromRow: fromRow, rFromRow: rFromRow
+    };
+  })();
+  window.addEventListener('online', function () { sync.flush(); });
+
+  // ---------- routines (saved workouts / weekly split) ----------
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var routines = [];
+  try { routines = JSON.parse(localStorage.getItem('form.routines.v1')) || []; } catch (e) { routines = []; }
+  function saveRoutines() { try { localStorage.setItem('form.routines.v1', JSON.stringify(routines)); } catch (e) {} }
+  function todayIdx() { return (new Date().getDay() + 6) % 7; }
+  function exLine(x) {
+    if (x.type === 'strength') return fmt(x.sets || 0) + ' × ' + fmt(x.reps || 0) + (x.weightKg ? ' · ' + fmt(toDisp(x.weightKg)) + ' ' + U() : '');
+    return fmt(x.durationMin || 0) + ' min';
+  }
+  function lastOf(name) { var k = norm(name); return workouts.filter(function (w) { return norm(w.name) === k; })[0]; }
+  function tipHTML(key, text) {
+    if (getS('form.tip.' + key, '')) return '';
+    return '<p class="fm-tip" data-tip="' + key + '"><span>' + text + '</span><button type="button" aria-label="Dismiss tip">' + ico('x') + '</button></p>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.fm-tip button'); if (!b) return;
+    var t = b.closest('.fm-tip'); setS('form.tip.' + t.dataset.tip, '1'); t.remove();
+  });
+  function renderRoutines() {
+    var el = $('#routines'); if (!el) return;
+    var show = routines.length || workouts.length >= 3;
+    el.hidden = !show; if (!show) return;
+    var t = todayIdx(), today = routines.filter(function (r) { return r.days.indexOf(t) !== -1; });
+    var rest = routines.filter(function (r) { return today.indexOf(r) === -1; });
+    el.innerHTML = '<div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">Routines</h2><button class="fm-link" type="button" id="r-new">' + ico('plus') + 'New</button></div>' +
+      tipHTML('routines', 'Save the workouts you repeat, like "Push day". Then log a whole session in a few taps.') +
+      (today.length ? today.map(function (r) {
+        return '<div class="fm-today-r"><div><span class="fm-label">Today</span><b>' + esc(r.name) + '</b><span class="fm-muted">' + r.exercises.length + ' exercises</span></div><button class="fm-btn fm-btn-primary fm-btn-sm" type="button" data-rs="' + r.id + '">Start</button></div>';
+      }).join('') : '') +
+      (rest.length ? '<div class="fm-rlist">' + rest.map(function (r) {
+        return '<div class="fm-rrow"><button type="button" class="fm-rname" data-re="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + (r.days.length ? r.days.map(function (d) { return DAYS[d]; }).join(', ') : 'Any day') + ' · ' + r.exercises.length + ' exercises</span></button><button class="fm-btn fm-btn-sm" type="button" data-rs="' + r.id + '">Start</button></div>';
+      }).join('') + '</div>' : '') +
+      (!routines.length ? '<p class="fm-note" style="margin:0">No routines yet. Tap New to make your first one.</p>' : '') +
+      (today.length ? '<div class="fm-rlist">' + today.map(function (r) { return '<button type="button" class="fm-link" data-re="' + r.id + '">Edit ' + esc(r.name) + '</button>'; }).join('') + '</div>' : '');
+  }
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest('#routines [data-rs]'), ed = e.target.closest('#routines [data-re]');
+    if (e.target.closest('#r-new')) editRoutine(null, e.target.closest('#r-new'));
+    else if (s) startRoutine(s.dataset.rs, s);
+    else if (ed) editRoutine(ed.dataset.re, ed);
+  });
+  function exRow(x, i) {
+    var str = x.type === 'strength';
+    return '<div class="fm-exrow" data-i="' + i + '">' +
+      '<div class="fm-row" style="flex-wrap:nowrap"><input class="fm-input" data-f="name" placeholder="Exercise, e.g. Bench press" value="' + esc(x.name || '') + '" aria-label="Exercise name" list="names">' +
+      '<button class="fm-btn fm-btn-icon" type="button" data-x="' + i + '" aria-label="Remove exercise">' + ico('x') + '</button></div>' +
+      '<div class="fm-row" style="flex-wrap:nowrap"><select class="fm-input" data-f="type" aria-label="Type">' + ['strength', 'cardio', 'flexibility', 'misc'].map(function (t) { return '<option value="' + t + '"' + (t === x.type ? ' selected' : '') + '>' + TYPE_NAME[t] + '</option>'; }).join('') + '</select>' +
+      (str ? '<input class="fm-input fm-num" data-f="sets" inputmode="numeric" placeholder="Sets" value="' + (x.sets || '') + '" aria-label="Sets"><input class="fm-input fm-num" data-f="reps" inputmode="numeric" placeholder="Reps" value="' + (x.reps || '') + '" aria-label="Reps">'
+        : '<input class="fm-input fm-num" data-f="durationMin" inputmode="decimal" placeholder="Minutes" value="' + (x.durationMin || '') + '" aria-label="Minutes">') +
+      '</div></div>';
+  }
+  function editRoutine(id, from) {
+    lastFocus = from;
+    var r = routines.filter(function (x) { return x.id === id; })[0];
+    var draft = r ? JSON.parse(JSON.stringify(r)) : { id: uid(), name: '', days: [], exercises: [{ name: '', type: 'strength', sets: 3, reps: 10 }] };
+    function read() {
+      draft.name = $('#r-name').value;
+      $$('#r-ex .fm-exrow').forEach(function (row) {
+        var x = draft.exercises[+row.dataset.i];
+        row.querySelectorAll('[data-f]').forEach(function (inp) { var f = inp.dataset.f; x[f] = (f === 'name' || f === 'type') ? inp.value : (parseFloat(inp.value) || undefined); });
+      });
+    }
+    function paint() {
+      $('#r-ex').innerHTML = draft.exercises.map(exRow).join('');
+      $$('#r-days .fm-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(draft.days.indexOf(+b.dataset.d) !== -1)); });
+    }
+    $('#modal-root').innerHTML =
+      '<div class="fm-scrim" id="scrim"><form class="fm-modal fm-stack" style="gap:16px" role="dialog" aria-modal="true" aria-labelledby="mt" id="rf" novalidate>' +
+      '<div class="fm-modal-head" style="margin:0"><div><h3 class="fm-card-title" id="mt">' + (r ? 'Edit routine' : 'New routine') + '</h3><div class="fm-modal-sub">A workout you repeat</div></div><button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
+      '<label class="fm-field"><span class="fm-label">Name</span><input class="fm-input" id="r-name" placeholder="e.g. Push day" maxlength="40" value="' + esc(draft.name) + '"></label>' +
+      '<div class="fm-field"><span class="fm-label">Which days? (optional)</span><div class="fm-pills" id="r-days">' + DAYS.map(function (d, i) { return '<button type="button" class="fm-pill fm-pill-sm fm-pill-solid" data-d="' + i + '" aria-pressed="false">' + d + '</button>'; }).join('') + '</div></div>' +
+      '<div class="fm-field"><span class="fm-label">Exercises</span><div class="fm-stack" id="r-ex"></div><button class="fm-btn fm-btn-block fm-btn-sm" type="button" id="r-add">' + ico('plus') + 'Add exercise</button></div>' +
+      '<p class="fm-error" id="r-err" role="alert"></p>' +
+      '<button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Save routine</button>' +
+      (r ? '<button class="fm-btn fm-btn-danger fm-btn-block" type="button" id="r-del">Delete routine</button>' : '') + '</form></div>';
+    paint(); $('#r-name').focus();
+    $('#mclose').onclick = closeModal;
+    $('#scrim').addEventListener('click', function (e) { if (e.target.id === 'scrim') closeModal(); });
+    $('#r-days').addEventListener('click', function (e) {
+      var b = e.target.closest('.fm-pill'); if (!b) return; read();
+      var d = +b.dataset.d, i = draft.days.indexOf(d); if (i === -1) draft.days.push(d); else draft.days.splice(i, 1);
+      draft.days.sort(); paint();
+    });
+    $('#r-add').onclick = function () { read(); draft.exercises.push({ name: '', type: 'strength', sets: 3, reps: 10 }); paint(); var ins = $$('#r-ex [data-f=name]'); ins[ins.length - 1].focus(); };
+    $('#r-ex').addEventListener('click', function (e) { var x = e.target.closest('[data-x]'); if (!x) return; read(); draft.exercises.splice(+x.dataset.x, 1); paint(); });
+    $('#r-ex').addEventListener('change', function (e) { if (e.target.dataset.f === 'type') { read(); paint(); } });
+    if ($('#r-del')) { var armed = false; $('#r-del').onclick = function () {
+      if (!armed) { armed = true; this.textContent = 'Tap again to delete'; return; }
+      routines = routines.filter(function (x) { return x.id !== id; }); saveRoutines(); sync.rDel(id); closeModal(); renderRoutines();
+    }; }
+    $('#rf').addEventListener('submit', function (e) {
+      e.preventDefault(); read();
+      draft.name = draft.name.trim();
+      draft.exercises = draft.exercises.filter(function (x) { return x.name && x.name.trim(); }).map(function (x) { x.name = x.name.trim(); return x; });
+      if (!draft.name) return ($('#r-err').textContent = 'Give your routine a name.');
+      if (!draft.exercises.length) return ($('#r-err').textContent = 'Add at least one exercise.');
+      draft.updatedAt = Date.now();
+      if (r) Object.assign(r, draft); else routines.push(draft);
+      saveRoutines(); sync.r(draft.id); closeModal(); renderRoutines();
+    });
+  }
+  // start a routine: a checklist pre-filled from last time; tap Log on each exercise
+  function startRoutine(id, from) {
+    var r = routines.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    lastFocus = from;
+    var rows = r.exercises.map(function (x, i) {
+      var last = lastOf(x.name), src = last && last.type === x.type ? last : x;
+      var f = FIELDS[x.type].map(function (fd) {
+        var v = src[fd[0]] != null ? src[fd[0]] : (x[fd[0]] != null ? x[fd[0]] : '');
+        if (fd[0] === 'weightKg' && v !== '') v = Math.round(toDisp(v) * 100) / 100;
+        var u = fd[0] === 'weightKg' ? U() : fd[2];
+        return '<label class="fm-field"><span class="fm-label">' + fd[1] + '</span><div class="fm-input-unit"><input class="fm-input fm-num" data-k="' + fd[0] + '" inputmode="' + fd[3] + '" value="' + v + '" placeholder="0">' + (u ? '<span>' + u + '</span>' : '') + '</div></label>';
+      }).join('');
+      return '<div class="fm-check" data-i="' + i + '"><div class="fm-hist-top"><span class="fm-hist-name">' + esc(x.name) + '</span><span class="fm-muted" style="font-size:12px">' + (last ? 'Last: ' + exLine(last) : 'First time') + '</span></div>' +
+        '<div class="fm-row" style="flex-wrap:nowrap">' + f + '</div><button class="fm-btn fm-btn-primary fm-btn-sm fm-btn-block" type="button" data-log="' + i + '">' + ico('check') + 'Log ' + esc(x.name) + '</button></div>';
+    }).join('');
+    $('#modal-root').innerHTML =
+      '<div class="fm-scrim" id="scrim"><div class="fm-modal fm-stack" style="gap:12px" role="dialog" aria-modal="true" aria-labelledby="mt">' +
+      '<div class="fm-modal-head" style="margin:0"><div><h3 class="fm-card-title" id="mt">' + esc(r.name) + '</h3><div class="fm-modal-sub" id="r-prog">0 of ' + r.exercises.length + ' logged · numbers are from last time</div></div><button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
+      rows + '<button class="fm-btn fm-btn-block" type="button" id="r-done">Finish</button></div></div>';
+    $('#mclose').onclick = closeModal; $('#r-done').onclick = closeModal;
+    $('#scrim').addEventListener('click', function (e) { if (e.target.id === 'scrim') closeModal(); });
+    var done = 0;
+    $$('[data-log]').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.log, x = r.exercises[i], box = b.closest('.fm-check'), ok = true;
+        var w = { id: uid(), name: x.name, type: x.type, loggedAt: new Date().toISOString(), updatedAt: Date.now() };
+        box.querySelectorAll('.fm-num').forEach(function (inp) {
+          var v = parseFloat(String(inp.value).replace(',', '.')), bad = !(v > 0);
+          inp.classList.toggle('fm-bad', bad); if (bad) ok = false; else w[inp.dataset.k] = inp.dataset.k === 'weightKg' ? toKg(v) : v;
+        });
+        if (!ok) return;
+        workouts.unshift(w); recomputePBs(); save(); sync.w(w.id); justLogged = w.id; renderAll();
+        b.disabled = true; b.innerHTML = ico('check') + 'Logged' + (w.isPB ? ' · personal best!' : '');
+        box.classList.add('fm-check-done'); done++;
+        $('#r-prog').textContent = done + ' of ' + r.exercises.length + ' logged';
+        if (done === r.exercises.length) { $('#r-done').textContent = 'Done, nice work'; $('#r-done').classList.add('fm-btn-primary'); }
+      };
+    });
+  }
+
+  // ---------- profiles (Me tab and friends) ----------
+  function streakOf(list) {
+    var days = {}; list.forEach(function (w) { days[dayKey(w.loggedAt)] = 1; });
+    var d = startOfDay(new Date());
+    if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    var n = 0; while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function bestsOf(list) {
+    var best = {};
+    list.forEach(function (w) {
+      if (w.type !== 'strength' || !w.weightKg) return;
+      var k = norm(w.name), b = best[k];
+      if (!b || w.weightKg > b.weightKg || (w.weightKg === b.weightKg && (w.reps || 0) > (b.reps || 0))) best[k] = w;
+    });
+    return Object.keys(best).map(function (k) { return best[k]; }).sort(function (a, b) { return b.weightKg - a.weightKg; });
+  }
+  function profileHead(p) {
+    return '<section class="fm-card fm-prof"><span class="fm-av fm-av-lg">' + esc((p.name || '?').charAt(0)) + '</span><div class="fm-who"><b>' + esc(p.name || 'You') + '</b><span>' + (p.username ? '@' + esc(p.username) : esc(p.sub || '')) + '</span></div></section>' +
+      '<div class="fm-profstats"><div><b>' + streakOf(p.workouts) + '</b><span>day streak</span></div><div><b>' + p.workouts.length + '</b><span>workouts</span></div><div><b>' + p.workouts.filter(function (w) { return w.isPB; }).length + '</b><span>personal bests</span></div></div>';
+  }
+  function splitHTML(list, mine) {
+    if (!list.length) return mine ? '' : '';
+    var t = todayIdx();
+    return '<section class="fm-card fm-stack"><h2 class="fm-card-title">' + (mine ? 'My split' : 'Their split') + '</h2><div class="fm-split">' +
+      DAYS.map(function (d, i) {
+        var rs = list.filter(function (r) { return r.days.indexOf(i) !== -1; });
+        return '<div class="fm-split-day' + (i === t ? ' fm-today-d' : '') + '"><span>' + d + '</span><b>' + (rs.length ? rs.map(function (r) { return esc(r.name); }).join(', ') : 'Rest') + '</b></div>';
+      }).join('') + '</div>' +
+      list.map(function (r) { return '<details class="fm-det"><summary>' + esc(r.name) + ' <span class="fm-muted">· ' + r.exercises.length + ' exercises</span></summary><ul>' + r.exercises.map(function (x) { return '<li><b>' + esc(x.name) + '</b><span>' + exLine(x) + '</span></li>'; }).join('') + '</ul></details>'; }).join('') + '</section>';
+  }
+  function bestsHTML(list) {
+    var b = bestsOf(list).slice(0, 12); if (!b.length) return '';
+    return '<section class="fm-card fm-stack"><h2 class="fm-card-title">Heaviest lifts</h2><ul class="fm-plist">' + b.map(function (w) {
+      return '<li><b>' + esc(w.name) + '</b><span>' + fmt(toDisp(w.weightKg)) + ' ' + U() + ' × ' + fmt(w.reps || 0) + '</span><small>' + relTime(w.loggedAt) + '</small></li>';
+    }).join('') + '</ul></section>';
+  }
+  function historyHTML(list) {
+    if (!list.length) return '<section class="fm-card fm-empty"><b>No workouts to show yet</b></section>';
+    var out = '', day = '';
+    list.slice(0, 120).forEach(function (w) {
+      var k = dayKey(w.loggedAt);
+      if (k !== day) { if (day) out += '</div>'; day = k; out += '<h3 class="fm-dayh">' + new Date(w.loggedAt).toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'short' }) + '</h3><div class="fm-stack">'; }
+      out += '<article class="fm-hist fm-hist-ro' + (w.isPB ? ' fm-hist-pb' : '') + '"><div class="fm-hist-top"><span class="fm-hist-name">' + esc(w.name) + '</span>' + (w.isPB ? '<span class="fm-pb">' + ico('trophy') + 'Personal best</span>' : '') + '</div><div class="fm-hist-meta">' + meta(w) + '</div></article>';
+    });
+    return '<section class="fm-stack"><h2 class="fm-card-title">Workout history</h2>' + out + '</div></section>';
+  }
+  function renderMe() {
+    var el = $('#me-top'); if (!el) return;
+    var m = social.me();
+    el.innerHTML = profileHead({ name: (m && m.display_name) || userName || 'You', username: m && m.username, sub: m ? '' : 'Create an account on Friends to share', workouts: workouts });
+    $('#me-more').innerHTML = splitHTML(routines, true) + bestsHTML(workouts);
+  }
+  // friend profile: #p-username
+  async function showFriend(username) {
+    var el = $('#prof-root'); el.innerHTML = '<div class="fm-empty"><span>Loading…</span></div>';
+    var sb = social.client(), m = social.me();
+    if (!sb || !m) { el.innerHTML = '<div class="fm-card fm-empty"><b>Sign in on the Friends tab to see profiles</b></div>'; return; }
+    var p = await sb.from('profiles').select('id,username,display_name,share_log').eq('username', username).maybeSingle();
+    if (!p.data) { el.innerHTML = '<div class="fm-card fm-empty"><b>Profile not found</b></div>'; return; }
+    var who = p.data, isMe = who.id === m.id;
+    var fr = isMe || (await sb.from('friendships').select('id').eq('status', 'accepted').or('and(requester.eq.' + m.id + ',addressee.eq.' + who.id + '),and(requester.eq.' + who.id + ',addressee.eq.' + m.id + ')')).data.length > 0;
+    if (!fr) { el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: [] }) + '<section class="fm-card fm-empty"><b>Only friends can see ' + esc(who.display_name) + '\'s workouts</b><span>Send a friend request from People.</span></section>'; return; }
+    var ws = await sb.from('workouts').select('*').eq('user_id', who.id).order('logged_at', { ascending: false }).limit(500);
+    var rs = await sb.from('routines').select('*').eq('user_id', who.id);
+    var list = (ws.data || []).map(sync.fromRow), rl = (rs.data || []).map(sync.rFromRow);
+    el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: list }) +
+      (who.share_log || isMe ? splitHTML(rl, false) + bestsHTML(list) + historyHTML(list)
+        : '<section class="fm-card fm-empty"><b>' + esc(who.display_name) + ' keeps their workout log private</b><span>You can still see the workouts they share in the feed.</span></section>');
+  }
+
   // ---------- routing ----------
   function route() {
-    var p = location.hash === '#dashboard' ? 'dashboard' : location.hash === '#feed' ? 'feed' : 'log';
+    var h = location.hash, prof = /^#p-[a-z0-9_]{3,20}$/.test(h);
+    var p = (h === '#me' || h === '#dashboard') ? 'me' : h === '#feed' ? 'feed' : prof ? 'profile' : 'log';
     $('#page-log').hidden = p !== 'log';
-    $('#page-dashboard').hidden = p !== 'dashboard';
+    $('#page-dashboard').hidden = p !== 'me';
     $('#page-feed').hidden = p !== 'feed';
+    $('#page-profile').hidden = p !== 'profile';
+    if (prof) { closeModal(); showFriend(h.slice(3)); }
     if (p === 'feed' && social.ready) social.onShow();
-    $$('[data-page]').forEach(function (a) { if (a.dataset.page === p) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (p === 'dashboard') renderDash();
+    var nav = p === 'profile' ? 'feed' : p;
+    $$('[data-page]').forEach(function (a) { if (a.dataset.page === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (p === 'me') { renderDash(); renderMe(); }
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
@@ -1186,7 +1538,8 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
     $('#names').innerHTML = workouts.filter(function (w) { var k = norm(w.name); if (seen[k]) return false; seen[k] = 1; return true; })
       .slice(0, 30).map(function (w) { return '<option value="' + esc(w.name) + '">'; }).join('');
   }
-  function renderAll() { renderList(); renderStreak(); renderDash(); renderNames(); }
+  function renderAll() { renderList(); renderStreak(); renderDash(); renderNames(); renderRoutines(); renderMe(); }
+  $('#prof-back').onclick = function () { if (history.length > 1) history.back(); else location.hash = '#feed'; };
 
   recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); route(); welcome();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
