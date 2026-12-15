@@ -288,6 +288,29 @@ input[type=range]{width:100%;accent-color:var(--lime)}
 .fm-viewer{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:grid;place-items:center}
 .fm-viewer img{max-width:100%;max-height:100%;object-fit:contain}
 .fm-viewer button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px}
+.fm-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.fm-wd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface-raised);color:var(--ink);cursor:pointer;min-width:0;font:inherit}
+.fm-wd span{font-size:11px;color:var(--ink-muted)}
+.fm-wd b{font-size:11px;font-weight:600;line-height:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-wd i{width:6px;height:6px;border-radius:50%;background:var(--line-strong)}
+.fm-wd.fm-wd-on i{background:var(--lime)}
+.fm-wd.fm-wd-today{border-color:var(--lime)}
+.fm-dayex{display:flex;flex-direction:column;gap:6px;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-raised)}
+.fm-dayex-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-2)}
+.fm-dayex-top b{font-size:15px}
+.fm-plan{font-size:12px;color:var(--ink-muted)}
+.fm-steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.fm-steps span{padding:2px 6px;border-radius:6px;background:var(--surface)}
+.fm-steps span:last-child{background:var(--lime-soft);color:var(--lime);font-weight:600}
+.fm-steps i{color:var(--ink-faint);font-style:normal}
+.fm-trend{font-size:12px;font-weight:600}
+.fm-up{color:var(--lime)}.fm-down{color:var(--danger)}.fm-flat{color:var(--ink-muted)}
+.fm-spark{width:100%;height:36px;display:block}
+.fm-sess{border-top:1px solid var(--line);padding-top:var(--space-2)}
+.fm-sess h4{margin:0 0 4px;font-size:13px}
+.fm-sess p{margin:0;font-size:13px;color:var(--ink-muted);display:flex;justify-content:space-between;gap:8px}
+.fm-sess p b{color:var(--ink);font-weight:500}
+.fm-exrow .fm-mv{display:flex;gap:4px}
 .fm-title{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;margin:0}
 .fm-sub{font-size:12px;color:var(--ink-muted);margin:2px 0 var(--space-5)}
 .fm-log{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-5);align-items:start}
@@ -858,7 +881,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       '<input type="file" id="s-file" accept=".json,application/json" hidden><p class="fm-note" id="s-msg">Your workouts live on this phone. Save a backup now and then.</p>' +
       social.accountHTML() +
       '<div class="fm-sec">About</div><div class="fm-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a></div>' +
-      '<p class="fm-note">Form · version 2.2</p></div></div>';
+      '<p class="fm-note">Form · version 2.3</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -1458,48 +1481,124 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     var b = e.target.closest('.fm-tip button'); if (!b) return;
     var t = b.closest('.fm-tip'); setS('form.tip.' + t.dataset.tip, '1'); t.remove();
   });
+  var DAYS_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  function dayRoutine(d) { return routines.filter(function (r) { return r.days.indexOf(d) !== -1; })[0]; }
+  function exCount(n) { return n + (n === 1 ? ' exercise' : ' exercises'); }
   function renderRoutines() {
     var el = $('#routines'); if (!el) return;
-    var show = routines.length || workouts.length >= 3;
-    el.hidden = !show; if (!show) return;
-    var t = todayIdx(), today = routines.filter(function (r) { return r.days.indexOf(t) !== -1; });
-    var rest = routines.filter(function (r) { return today.indexOf(r) === -1; });
-    el.innerHTML = '<div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">Routines</h2><button class="fm-link" type="button" id="r-new">' + ico('plus') + 'New</button></div>' +
-      tipHTML('routines', 'Save the workouts you repeat, like "Push day". Then log a whole session in a few taps.') +
-      (today.length ? today.map(function (r) {
-        return '<div class="fm-today-r"><div><span class="fm-label">Today</span><b>' + esc(r.name) + '</b><span class="fm-muted">' + r.exercises.length + (r.exercises.length === 1 ? ' exercise' : ' exercises') + '</span></div><button class="fm-btn fm-btn-primary fm-btn-sm" type="button" data-rs="' + r.id + '">Start</button></div>';
-      }).join('') : '') +
-      (rest.length ? '<div class="fm-rlist">' + rest.map(function (r) {
-        return '<div class="fm-rrow"><button type="button" class="fm-rname" data-re="' + r.id + '"><b>' + esc(r.name) + '</b><span>' + (r.days.length ? r.days.map(function (d) { return DAYS[d]; }).join(', ') : 'Any day') + ' · ' + r.exercises.length + (r.exercises.length === 1 ? ' exercise' : ' exercises') + '</span></button><button class="fm-btn fm-btn-sm" type="button" data-rs="' + r.id + '">Start</button></div>';
-      }).join('') + '</div>' : '') +
-      (!routines.length ? '<p class="fm-note" style="margin:0">No routines yet. Tap New to make your first one.</p>' : '') +
-      (today.length ? '<div class="fm-rlist">' + today.map(function (r) { return '<button type="button" class="fm-link" data-re="' + r.id + '">Edit ' + esc(r.name) + '</button>'; }).join('') + '</div>' : '');
+    el.hidden = false;
+    var t = todayIdx(), tr = dayRoutine(t), loose = routines.filter(function (r) { return !r.days.length; });
+    el.innerHTML = '<div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">My week</h2><span class="fm-muted" style="font-size:12px">Tap a day to plan it</span></div>' +
+      tipHTML('week', 'Plan each day once, for example Monday: bench press, incline bench, triceps. When that day comes, tap Start and last time’s numbers are filled in for you.') +
+      '<div class="fm-week">' + DAYS.map(function (d, i) {
+        var r = dayRoutine(i);
+        return '<button type="button" class="fm-wd' + (r ? ' fm-wd-on' : '') + (i === t ? ' fm-wd-today' : '') + '" data-day="' + i + '" aria-label="' + DAYS_FULL[i] + ': ' + (r ? esc(r.name) : 'rest') + '"><span>' + d + '</span><i></i><b>' + (r ? esc(r.name) : 'Rest') + '</b></button>';
+      }).join('') + '</div>' +
+      (tr ? '<div class="fm-today-r"><div><span class="fm-label">Today, ' + DAYS_FULL[t] + '</span><b>' + esc(tr.name) + '</b><span class="fm-muted">' + exCount(tr.exercises.length) + '</span></div><button class="fm-btn fm-btn-sm" type="button" data-day="' + t + '">View</button><button class="fm-btn fm-btn-primary fm-btn-sm" type="button" data-rs="' + tr.id + '">Start</button></div>'
+        : '<p class="fm-note" style="margin:0">Nothing planned for today. Rest, or log anything below.</p>') +
+      (loose.length ? '<div class="fm-rlist"><span class="fm-label">Other routines</span>' + loose.map(function (r) {
+        return '<div class="fm-rrow"><button type="button" class="fm-rname" data-re="' + r.id + '"><b>' + esc(r.name) + '</b><span>Any day · ' + exCount(r.exercises.length) + '</span></button><button class="fm-btn fm-btn-sm" type="button" data-rs="' + r.id + '">Start</button></div>';
+      }).join('') + '</div>' : '');
   }
   document.addEventListener('click', function (e) {
-    var s = e.target.closest('#routines [data-rs]'), ed = e.target.closest('#routines [data-re]');
-    if (e.target.closest('#r-new')) editRoutine(null, e.target.closest('#r-new'));
-    else if (s) startRoutine(s.dataset.rs, s);
-    else if (ed) editRoutine(ed.dataset.re, ed);
+    var s2 = e.target.closest('[data-rs]'), ed = e.target.closest('[data-re]'), day = e.target.closest('[data-day]');
+    if (s2 && (s2.closest('#routines') || s2.closest('.fm-modal'))) { if ($('.fm-modal')) closeModal(); startRoutine(s2.dataset.rs, s2); }
+    else if (ed && (ed.closest('#routines') || ed.closest('.fm-modal'))) { if ($('.fm-modal')) closeModal(); editRoutine(ed.dataset.re, ed); }
+    else if (day && (day.closest('#routines') || day.closest('.fm-modal'))) openDay(+day.dataset.day);
   });
+
+  // progression of one exercise: last few sessions, oldest first
+  function historyOf(name, n) {
+    var k = norm(name), byDay = {}, list = [];
+    workouts.forEach(function (w) { if (norm(w.name) === k) { var dk = dayKey(w.loggedAt); if (!byDay[dk]) { byDay[dk] = 1; list.push(w); } } });
+    return list.slice(0, n || 6).reverse();
+  }
+  function stepTxt(w) { return w.type === 'strength' ? fmt(toDisp(w.weightKg || 0)) + '×' + fmt(w.reps || 0) : fmt(w.durationMin || 0) + 'm'; }
+  function spark(h) {
+    if (h.length < 2) return '';
+    var ys = h.map(function (w) { return w.type === 'strength' ? (w.weightKg || 0) : (w.durationMin || 0); }), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    if (lo === hi) { lo -= 1; hi += 1; }
+    var pts = ys.map(function (v, i) { return (4 + i / (ys.length - 1) * 192).toFixed(1) + ',' + (32 - (v - lo) / (hi - lo) * 28).toFixed(1); }).join(' ');
+    return '<svg class="fm-spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="var(--lime)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+  }
+  function trend(h) {
+    if (h.length < 2) return h.length ? '<span class="fm-trend fm-flat">First session logged</span>' : '<span class="fm-trend fm-flat">Not logged yet</span>';
+    var a = h[0], b = h[h.length - 1], since = new Date(a.loggedAt).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
+    if (b.type === 'strength') {
+      var dw = toDisp((b.weightKg || 0) - (a.weightKg || 0)), dr = (b.reps || 0) - (a.reps || 0);
+      if (Math.abs(dw) > 0.01) return '<span class="fm-trend ' + (dw > 0 ? 'fm-up">▲ +' : 'fm-down">▼ ') + fmt(Math.round(dw * 10) / 10) + ' ' + U() + ' since ' + since + '</span>';
+      if (dr) return '<span class="fm-trend ' + (dr > 0 ? 'fm-up">▲ +' : 'fm-down">▼ ') + dr + ' reps since ' + since + '</span>';
+      return '<span class="fm-trend fm-flat">Same as ' + since + '. Try a little more next time</span>';
+    }
+    var dm = (b.durationMin || 0) - (a.durationMin || 0);
+    return '<span class="fm-trend ' + (dm > 0 ? 'fm-up">▲ +' + fmt(dm) : dm < 0 ? 'fm-down">▼ ' + fmt(dm) : 'fm-flat">±0') + ' min since ' + since + '</span>';
+  }
+  function openDay(d) {
+    var r = dayRoutine(d);
+    lastFocus = document.activeElement;
+    var body;
+    if (!r) {
+      var others = routines.filter(function (x) { return x.days.length; });
+      body = '<p class="fm-note" style="margin:0">Nothing planned for ' + DAYS_FULL[d] + ' yet. Add the exercises you do that day, in order, with your usual sets, reps and weight.</p>' +
+        '<button class="fm-btn fm-btn-primary fm-btn-block" type="button" id="dy-plan">' + ico('plus') + 'Plan ' + DAYS_FULL[d] + '</button>' +
+        (others.length ? '<div class="fm-field"><span class="fm-label">Or repeat a session you already planned</span><div class="fm-pills">' + others.map(function (x) { return '<button type="button" class="fm-pill fm-pill-sm" data-copy="' + x.id + '">' + esc(x.name) + '</button>'; }).join('') + '</div></div>' : '');
+    } else {
+      var names = {}; r.exercises.forEach(function (x) { names[norm(x.name)] = 1; });
+      var sessions = {}, order = [];
+      workouts.forEach(function (w) { if (names[norm(w.name)]) { var k = dayKey(w.loggedAt); if (!sessions[k]) { sessions[k] = []; order.push(k); } sessions[k].push(w); } });
+      var shared = r.days.length > 1 ? '<p class="fm-note" style="margin:0">Also on ' + r.days.filter(function (x) { return x !== d; }).map(function (x) { return DAYS_FULL[x]; }).join(', ') + '. Changes apply to every day it’s on.</p>' : '';
+      body = shared + '<div class="fm-row"><button class="fm-btn fm-btn-primary" style="flex:1" type="button" data-rs="' + r.id + '">Start this session</button><button class="fm-btn" type="button" data-re="' + r.id + '">Edit</button></div>' +
+        r.exercises.map(function (x) {
+          var h = historyOf(x.name, 6), plan = x.type === 'strength' ? 'Plan: ' + fmt(x.sets || 0) + ' × ' + fmt(x.reps || 0) + (x.weightKg ? ' · ' + fmt(toDisp(x.weightKg)) + ' ' + U() : '') : 'Plan: ' + fmt(x.durationMin || 0) + ' min';
+          return '<div class="fm-dayex"><div class="fm-dayex-top"><b>' + esc(x.name) + '</b><span class="fm-plan">' + plan + '</span></div>' +
+            (h.length ? '<div class="fm-steps">' + h.map(function (w, i) { return (i ? '<i>→</i>' : '') + '<span>' + stepTxt(w) + '</span>'; }).join('') + '</div>' + spark(h) : '') +
+            '<div class="fm-dayex-top">' + trend(h) + (h.length ? '<button type="button" class="fm-link" data-prog="' + esc(x.name) + '">Full chart</button>' : '') + '</div></div>';
+        }).join('') +
+        (order.length ? '<div class="fm-stack" style="gap:10px"><h3 class="fm-card-title" style="font-size:14px">Past sessions</h3>' + order.slice(0, 6).map(function (k) {
+          var ws = sessions[k];
+          return '<div class="fm-sess"><h4>' + new Date(ws[0].loggedAt).toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'short' }) + '</h4>' +
+            ws.slice().reverse().map(function (w) { return '<p><b>' + esc(w.name) + '</b><span>' + exLine(w) + '</span></p>'; }).join('') + '</div>';
+        }).join('') + '</div>' : '<p class="fm-note" style="margin:0">Your past sessions will show here after you log this day.</p>') +
+        '<button class="fm-link" type="button" id="dy-unplan">Remove from ' + DAYS_FULL[d] + '</button>';
+    }
+    $('#modal-root').innerHTML = '<div class="fm-scrim" id="scrim"><div class="fm-modal fm-modal-wide fm-stack" style="gap:12px" role="dialog" aria-modal="true" aria-labelledby="mt">' +
+      '<div class="fm-modal-head" style="margin:0"><div><h3 class="fm-card-title" id="mt">' + DAYS_FULL[d] + (r ? ' · ' + esc(r.name) : '') + '</h3><div class="fm-modal-sub">' + (r ? exCount(r.exercises.length) + ' · numbers show your progress' : 'Rest day') + '</div></div>' +
+      '<button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' + body + '</div></div>';
+    $('#mclose').onclick = closeModal; $('#mclose').focus();
+    $('#scrim').addEventListener('click', function (e) {
+      if (e.target.id === 'scrim') return closeModal();
+      var c = e.target.closest('[data-copy]');
+      if (c) { var x = routines.filter(function (q) { return q.id === c.dataset.copy; })[0]; if (x && x.days.indexOf(d) === -1) { x.days.push(d); x.days.sort(); x.updatedAt = Date.now(); saveRoutines(); sync.r(x.id); renderRoutines(); renderMe(); } openDay(d); }
+    });
+    if ($('#dy-plan')) $('#dy-plan').onclick = function () { closeModal(); editRoutine(null, this, d); };
+    if ($('#dy-unplan')) {
+      var armed = false;
+      $('#dy-unplan').onclick = function () {
+        if (!armed) { armed = true; this.textContent = 'Tap again to make ' + DAYS_FULL[d] + ' a rest day'; return; }
+        r.days = r.days.filter(function (x) { return x !== d; }); r.updatedAt = Date.now(); saveRoutines(); sync.r(r.id); renderRoutines(); renderMe(); openDay(d);
+      };
+    }
+  }
   function exRow(x, i) {
     var str = x.type === 'strength';
     return '<div class="fm-exrow" data-i="' + i + '">' +
       '<div class="fm-row" style="flex-wrap:nowrap"><input class="fm-input" data-f="name" placeholder="Exercise, e.g. Bench press" value="' + esc(x.name || '') + '" aria-label="Exercise name" list="names">' +
+      '<button class="fm-btn fm-btn-icon" type="button" data-up="' + i + '" aria-label="Move up">↑</button><button class="fm-btn fm-btn-icon" type="button" data-dn="' + i + '" aria-label="Move down">↓</button>' +
       '<button class="fm-btn fm-btn-icon" type="button" data-x="' + i + '" aria-label="Remove exercise">' + ico('x') + '</button></div>' +
       '<div class="fm-row" style="flex-wrap:nowrap"><select class="fm-input" data-f="type" aria-label="Type">' + ['strength', 'cardio', 'flexibility', 'misc'].map(function (t) { return '<option value="' + t + '"' + (t === x.type ? ' selected' : '') + '>' + TYPE_NAME[t] + '</option>'; }).join('') + '</select>' +
-      (str ? '<input class="fm-input fm-num" data-f="sets" inputmode="numeric" placeholder="Sets" value="' + (x.sets || '') + '" aria-label="Sets"><input class="fm-input fm-num" data-f="reps" inputmode="numeric" placeholder="Reps" value="' + (x.reps || '') + '" aria-label="Reps">'
+      (str ? '<input class="fm-input fm-num" data-f="sets" inputmode="numeric" placeholder="Sets" value="' + (x.sets || '') + '" aria-label="Sets"><input class="fm-input fm-num" data-f="reps" inputmode="numeric" placeholder="Reps" value="' + (x.reps || '') + '" aria-label="Reps"><input class="fm-input fm-num" data-f="weightKg" inputmode="decimal" placeholder="' + U() + '" value="' + (x.weightKg ? Math.round(toDisp(x.weightKg) * 100) / 100 : '') + '" aria-label="Weight in ' + U() + '">'
         : '<input class="fm-input fm-num" data-f="durationMin" inputmode="decimal" placeholder="Minutes" value="' + (x.durationMin || '') + '" aria-label="Minutes">') +
       '</div></div>';
   }
-  function editRoutine(id, from) {
+  function editRoutine(id, from, presetDay) {
     lastFocus = from;
     var r = routines.filter(function (x) { return x.id === id; })[0];
-    var draft = r ? JSON.parse(JSON.stringify(r)) : { id: uid(), name: '', days: [], exercises: [{ name: '', type: 'strength', sets: 3, reps: 10 }] };
+    var draft = r ? JSON.parse(JSON.stringify(r)) : { id: uid(), name: '', days: presetDay != null ? [presetDay] : [], exercises: [{ name: '', type: 'strength', sets: 3, reps: 10 }] };
     function read() {
       draft.name = $('#r-name').value;
       $$('#r-ex .fm-exrow').forEach(function (row) {
         var x = draft.exercises[+row.dataset.i];
-        row.querySelectorAll('[data-f]').forEach(function (inp) { var f = inp.dataset.f; x[f] = (f === 'name' || f === 'type') ? inp.value : (parseFloat(inp.value) || undefined); });
+        row.querySelectorAll('[data-f]').forEach(function (inp) { var f = inp.dataset.f, v = parseFloat(String(inp.value).replace(',', '.')); x[f] = (f === 'name' || f === 'type') ? inp.value : f === 'weightKg' ? (v > 0 ? toKg(v) : undefined) : (v || undefined); });
       });
     }
     function paint() {
@@ -1524,7 +1623,12 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       draft.days.sort(); paint();
     });
     $('#r-add').onclick = function () { read(); draft.exercises.push({ name: '', type: 'strength', sets: 3, reps: 10 }); paint(); var ins = $$('#r-ex [data-f=name]'); ins[ins.length - 1].focus(); };
-    $('#r-ex').addEventListener('click', function (e) { var x = e.target.closest('[data-x]'); if (!x) return; read(); draft.exercises.splice(+x.dataset.x, 1); paint(); });
+    $('#r-ex').addEventListener('click', function (e) {
+      var x = e.target.closest('[data-x]'), up = e.target.closest('[data-up]'), dn = e.target.closest('[data-dn]'), L = draft.exercises;
+      if (x) { read(); L.splice(+x.dataset.x, 1); paint(); }
+      else if (up && +up.dataset.up > 0) { read(); var i = +up.dataset.up; L.splice(i - 1, 0, L.splice(i, 1)[0]); paint(); }
+      else if (dn && +dn.dataset.dn < L.length - 1) { read(); var j = +dn.dataset.dn; L.splice(j + 1, 0, L.splice(j, 1)[0]); paint(); }
+    });
     $('#r-ex').addEventListener('change', function (e) { if (e.target.dataset.f === 'type') { read(); paint(); } });
     if ($('#r-del')) { var armed = false; $('#r-del').onclick = function () {
       if (!armed) { armed = true; this.textContent = 'Tap again to delete'; return; }
@@ -1539,6 +1643,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       draft.updatedAt = Date.now();
       if (r) Object.assign(r, draft); else routines.push(draft);
       saveRoutines(); sync.r(draft.id); closeModal(); renderRoutines();
+      if (presetDay != null) openDay(presetDay);
     });
   }
   // start a routine: a checklist pre-filled from last time; tap Log on each exercise
