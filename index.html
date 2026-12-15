@@ -311,6 +311,17 @@ input[type=range]{width:100%;accent-color:var(--lime)}
 .fm-sess p{margin:0;font-size:13px;color:var(--ink-muted);display:flex;justify-content:space-between;gap:8px}
 .fm-sess p b{color:var(--ink);font-weight:500}
 .fm-exrow .fm-mv{display:flex;gap:4px}
+.fm-has-bg body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--bg-veil),var(--bg-veil)),var(--bg-img) center/cover no-repeat}
+.fm-setup-top{display:flex;justify-content:space-between;align-items:center}
+.fm-setup-p{margin:-8px 0 0;color:var(--ink-muted)}
+.fm-setup-nav{display:flex;gap:var(--space-2);margin-top:var(--space-2)}
+.fm-dots{display:flex;gap:6px}.fm-dots i{height:6px;flex:1;border-radius:3px;background:var(--line)}.fm-dots i.done{background:var(--lime-soft)}.fm-dots i.on{background:var(--lime)}
+.fm-tpl{display:flex;flex-direction:column;gap:2px;text-align:left;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.fm-tpl span{font-size:13px;color:var(--ink-muted)}.fm-tpl[aria-pressed="true"]{border-color:var(--lime);background:var(--lime-soft)}
+.fm-tpl .fm-rec,.fm-rec{font-size:11px;font-weight:700;color:var(--on-lime);background:var(--lime);padding:1px 6px;border-radius:999px;margin-left:4px}
+.fm-bgprev{height:120px;border-radius:var(--radius-md);background-size:cover;background-position:center;margin-bottom:var(--space-2)}
+.fm-goal{font-size:12px;color:var(--ink-muted)}.fm-goal-ok{color:var(--lime);font-weight:600}
+.fm-welcome .fm-week .fm-wd{cursor:pointer}
 .fm-title{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;margin:0}
 .fm-sub{font-size:12px;color:var(--ink-muted);margin:2px 0 var(--space-5)}
 .fm-log{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-5);align-items:start}
@@ -656,7 +667,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     $('#streak').classList.toggle('fm-streak-zero', n === 0);
     $('#streak-l').textContent = n === 0 ? 'day streak · log a workout to start one' : 'day streak';
     var x = $('#streak-x'); if (!x) { x = document.createElement('div'); x.className = 'fm-streak-x'; x.id = 'streak-x'; $('#streak').appendChild(x); }
-    x.innerHTML = (extra.todays().length ? '<button class="fm-btn fm-btn-sm" type="button" id="share-today">' + ico('share') + 'Share today</button>' : '');
+    x.innerHTML = weekProgress() + (extra.todays().length ? '<button class="fm-btn fm-btn-sm" type="button" id="share-today">' + ico('share') + 'Share today</button>' : '');
   }
 
   // ---------- dashboard ----------
@@ -750,6 +761,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     r.setProperty('color-scheme', t.dark ? 'dark' : 'light');
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t.c[0]);
     native.statusBar(t.c[0], !!t.dark);
+    var hx = t.c[0].replace('#', ''); r.setProperty('--bg-veil', 'rgba(' + parseInt(hx.slice(0, 2), 16) + ',' + parseInt(hx.slice(2, 4), 16) + ',' + parseInt(hx.slice(4, 6), 16) + ',.76)');
     try { localStorage.setItem(TH_KEY, t.id); } catch (e) {}
     $$('.fm-sw').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.th === t.id)); });
   }
@@ -777,6 +789,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-theme-open]'); if (b) openSettings(b); });
   applyTheme(theme);
+  try { applyBg(); } catch (e) {}
 
   // ---------- edit / delete ----------
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -877,11 +890,13 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       '<div class="fm-sec">Your name</div><input class="fm-input" id="s-name" placeholder="e.g. Peter" value="' + esc(userName) + '" autocomplete="given-name">' +
       '<div class="fm-sec">Weight units</div><div class="fm-pills" id="s-units"><button type="button" class="fm-pill fm-pill-solid" data-u="kg" aria-pressed="' + (units === 'kg') + '">Kilograms (kg)</button><button type="button" class="fm-pill fm-pill-solid" data-u="lb" aria-pressed="' + (units === 'lb') + '">Pounds (lb)</button></div>' +
       '<div class="fm-sec">Colour theme</div>' + themeGrid() +
+      '<div class="fm-sec">Background photo</div><div class="fm-links"><button type="button" id="s-bg">' + (getS('form.bg.v1', '') ? 'Change background photo' : 'Choose a background photo') + ico('chev') + '</button>' + (getS('form.bg.v1', '') ? '<button type="button" id="s-bgx">Remove background photo' + ico('chev') + '</button>' : '') + '</div><input type="file" id="s-bgf" accept="image/*" hidden>' +
       '<div class="fm-sec">Backup</div><div class="fm-links"><button type="button" id="s-exp">Save a backup file' + ico('chev') + '</button><button type="button" id="s-imp">Restore from a backup file' + ico('chev') + '</button></div>' +
       '<input type="file" id="s-file" accept=".json,application/json" hidden><p class="fm-note" id="s-msg">Your workouts live on this phone. Save a backup now and then.</p>' +
       social.accountHTML() +
+      '<div class="fm-sec">Setup</div><div class="fm-links"><button type="button" id="s-redo">Redo the setup steps' + ico('chev') + '</button></div>' +
       '<div class="fm-sec">About</div><div class="fm-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a></div>' +
-      '<p class="fm-note">Form · version 2.3</p></div></div>';
+      '<p class="fm-note">Form · version 2.4</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -893,6 +908,10 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     });
     $('#s-exp').onclick = function () { $('#s-msg').textContent = exportData(); };
     social.bindAccount();
+    $('#s-bg').onclick = function () { $('#s-bgf').click(); };
+    $('#s-bgf').onchange = function () { var f = this.files[0]; if (f) pickBg(f, function (ok) { $('#s-msg').textContent = ok ? 'Background photo set.' : 'That photo couldn’t be used.'; }); };
+    if ($('#s-bgx')) $('#s-bgx').onclick = function () { try { localStorage.removeItem('form.bg.v1'); } catch (e) {} applyBg(); this.remove(); };
+    $('#s-redo').onclick = function () { closeModal(); setup(true); };
     $('#s-imp').onclick = function () { $('#s-file').click(); };
     $('#s-file').onchange = function () { if (this.files[0]) importData(this.files[0], function (m) { $('#s-msg').textContent = m; }); };
     $('#scrim').addEventListener('click', function (e) {
@@ -939,31 +958,143 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   });
 
   // ---------- welcome (first open only) ----------
-  function welcome() {
-    if (getS('form.onboarded.v1', '') || workouts.length) return;
+  // ---------- first-time setup: name, look, week, done ----------
+  var TEMPLATES = {
+    full: { name: 'Full body', blurb: 'Whole body each session. Best for 2 to 3 days.', days: [['Full body', [['Squat', 3, 8], ['Bench press', 3, 8], ['Seated cable row', 3, 10], ['Shoulder press', 3, 10], ['Plank', 0, 0, 3]]]] },
+    ul: { name: 'Upper / lower', blurb: 'Upper body one day, legs the next. Best for 4 days.', days: [['Upper body', [['Bench press', 3, 8], ['Lat pulldown', 3, 10], ['Shoulder press', 3, 10], ['Bicep curl', 3, 12], ['Tricep pushdown', 3, 12]]], ['Lower body', [['Squat', 3, 8], ['Romanian deadlift', 3, 10], ['Leg press', 3, 10], ['Calf raise', 3, 15]]]] },
+    ppl: { name: 'Push / pull / legs', blurb: 'Chest and arms, back, then legs. Best for 5 to 6 days.', days: [['Push day', [['Bench press', 3, 8], ['Incline dumbbell press', 3, 10], ['Shoulder press', 3, 10], ['Tricep pushdown', 3, 12]]], ['Pull day', [['Lat pulldown', 3, 10], ['Seated cable row', 3, 10], ['Face pull', 3, 15], ['Bicep curl', 3, 12]]], ['Leg day', [['Squat', 3, 8], ['Romanian deadlift', 3, 10], ['Leg press', 3, 10], ['Calf raise', 3, 15]]]] },
+    cardio: { name: 'Cardio', blurb: 'Runs, rides and rowing to build fitness.', days: [['Cardio', [['Treadmill run', 0, 0, 20, 'cardio'], ['Exercise bike', 0, 0, 15, 'cardio']]]] }
+  };
+  function suggestTemplate(n) { return n <= 3 ? 'full' : n === 4 ? 'ul' : 'ppl'; }
+  function applyTemplate(key, days) {
+    var t = TEMPLATES[key]; if (!t || !days.length) return;
+    routines.forEach(function (r) { var before = r.days.length; r.days = r.days.filter(function (d) { return days.indexOf(d) === -1; }); if (r.days.length !== before) { r.updatedAt = Date.now(); sync.r(r.id); } });
+    var made = t.days.map(function (d) {
+      return { id: uid(), name: d[0], days: [], updatedAt: Date.now(), exercises: d[1].map(function (x) {
+        var type = x[4] || (x[3] ? 'misc' : 'strength');
+        return type === 'strength' ? { name: x[0], type: type, sets: x[1], reps: x[2] } : { name: x[0], type: type, durationMin: x[3] };
+      }) };
+    });
+    days.slice().sort().forEach(function (d, i) { made[i % made.length].days.push(d); });
+    made = made.filter(function (r) { return r.days.length; });
+    made.forEach(function (r) { routines.push(r); sync.r(r.id); });
+    saveRoutines();
+    return made.map(function (r) { return r.id; });
+  }
+
+  // background photo behind the app (kept on this phone)
+  function applyBg() {
+    var url = getS('form.bg.v1', ''), root = document.documentElement;
+    root.classList.toggle('fm-has-bg', !!url);
+    if (url) root.style.setProperty('--bg-img', 'url("' + url + '")'); else root.style.removeProperty('--bg-img');
+  }
+  function pickBg(file, done) {
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      try { localStorage.setItem('form.bg.v1', c.toDataURL('image/jpeg', .72)); done(true); } catch (e) { done(false); }
+      applyBg();
+    };
+    img.onerror = function () { URL.revokeObjectURL(u); done(false); };
+    img.src = u;
+  }
+
+  function setup(redo) {
+    if (!redo && (getS('form.onboarded.v1', '') || workouts.length)) return;
+    var st = { step: 0, name: userName, units: units, theme: theme, days: [], tpl: null };
     var el = document.createElement('div');
     el.className = 'fm-welcome'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'wt');
-    el.innerHTML = '<form class="fm-welcome-in" id="wf" novalidate><div class="fm-brand" style="padding:0"><span class="fm-brand-mark">F</span>Form</div>' +
-      '<h2 id="wt">Train, log, repeat.</h2>' +
-      '<ul><li><span>' + ico('plus') + '</span>Log strength, cardio, flexibility or anything else in seconds.</li>' +
-      '<li><span>' + ico('flame') + '</span>Build a streak and earn personal-best badges.</li>' +
-      '<li><span>' + ico('dash') + '</span>See your totals and weekly breakdowns.</li></ul>' +
-      '<label class="fm-field"><span class="fm-label">What should we call you?</span><input class="fm-input" id="w-name" placeholder="Your first name" autocomplete="given-name"></label>' +
-      '<div class="fm-field"><span class="fm-label">Weight units</span><div class="fm-pills" id="w-units"><button type="button" class="fm-pill fm-pill-solid" data-u="kg" aria-pressed="true">kg</button><button type="button" class="fm-pill fm-pill-solid" data-u="lb" aria-pressed="false">lb</button></div></div>' +
-      '<button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Get started</button></form>';
     document.body.appendChild(el);
-    var u = 'kg';
-    el.querySelector('#w-units').addEventListener('click', function (e) {
-      var b = e.target.closest('.fm-pill'); if (!b) return; u = b.dataset.u;
-      el.querySelectorAll('#w-units .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    });
-    el.querySelector('#wf').addEventListener('submit', function (e) {
-      e.preventDefault();
-      userName = el.querySelector('#w-name').value.trim().slice(0, 40); units = u;
-      setS('form.name.v1', userName); setS('form.units.v1', units); setS('form.onboarded.v1', '1');
-      el.remove(); renderGreeting(); renderFields(); renderAll(); $('#name').focus();
-    });
+    var STEPS = 4;
+    function dots() { var h = '<div class="fm-dots" aria-hidden="true">'; for (var i = 0; i < STEPS; i++) h += '<i class="' + (i === st.step ? 'on' : i < st.step ? 'done' : '') + '"></i>'; return h + '</div>'; }
+    function nav(nextLabel) {
+      return '<div class="fm-setup-nav">' + (st.step ? '<button type="button" class="fm-btn" id="s-back">Back</button>' : '') +
+        '<button type="submit" class="fm-btn fm-btn-primary" style="flex:1">' + nextLabel + '</button></div>';
+    }
+    function pills(id, list, cur) { return '<div class="fm-pills" id="' + id + '">' + list.map(function (o) { return '<button type="button" class="fm-pill fm-pill-solid" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
+    function paint() {
+      var h = '<form class="fm-welcome-in" id="wf" novalidate><div class="fm-setup-top"><div class="fm-brand" style="padding:0"><span class="fm-brand-mark">F</span>Form</div>' +
+        '<button type="button" class="fm-link" id="s-skip">' + (st.step === STEPS - 1 ? '' : 'Skip setup') + '</button></div>' + dots();
+      if (st.step === 0) {
+        h += '<h2 id="wt">Welcome! Let’s set things up.</h2><p class="fm-setup-p">Three quick steps, about a minute. You can change everything later in Settings.</p>' +
+          '<label class="fm-field"><span class="fm-label">What should we call you?</span><input class="fm-input" id="w-name" placeholder="Your first name" autocomplete="given-name" value="' + esc(st.name) + '"></label>' +
+          '<div class="fm-field"><span class="fm-label">Weights in</span>' + pills('w-units', [['kg', 'Kilograms (kg)'], ['lb', 'Pounds (lb)']], st.units) + '</div>' + nav('Next');
+      } else if (st.step === 1) {
+        var bg = getS('form.bg.v1', '');
+        h += '<h2 id="wt">Make it yours</h2><p class="fm-setup-p">Pick a colour. Tap one to try it.</p>' + themeGrid() +
+          '<div class="fm-field"><span class="fm-label">Background photo (optional)</span>' +
+          (bg ? '<div class="fm-bgprev" style="background-image:url(\'' + bg + '\')"></div>' : '') +
+          '<div class="fm-row"><button type="button" class="fm-btn fm-btn-sm" style="flex:1" id="w-bg">' + ico('camera') + (bg ? 'Change photo' : 'Choose from your photos') + '</button>' + (bg ? '<button type="button" class="fm-btn fm-btn-sm" id="w-bgx">Remove</button>' : '') + '</div>' +
+          '<input type="file" id="w-bgf" accept="image/*" hidden><p class="fm-note" id="w-bgm">It sits softly behind your screens and stays on this phone.</p></div>' + nav('Next');
+      } else if (st.step === 2) {
+        var n = st.days.length, sug = suggestTemplate(n || 3);
+        h += '<h2 id="wt">Plan your week</h2><p class="fm-setup-p">Which days do you want to train? Tap them.</p>' +
+          '<div class="fm-week" id="w-days">' + DAYS.map(function (d, i) { return '<button type="button" class="fm-wd' + (st.days.indexOf(i) !== -1 ? ' fm-wd-on fm-wd-today' : '') + '" data-d="' + i + '" aria-pressed="' + (st.days.indexOf(i) !== -1) + '"><span>' + d + '</span><i></i><b>' + (st.days.indexOf(i) !== -1 ? 'Train' : 'Rest') + '</b></button>'; }).join('') + '</div>' +
+          (n ? '<p class="fm-note">' + n + (n === 1 ? ' day' : ' days') + ' a week. That’s your weekly goal.</p>' +
+            '<div class="fm-field"><span class="fm-label">Want a starter plan? We’ll fill in the exercises for you.</span><div class="fm-stack" style="gap:8px" id="w-tpl">' +
+            Object.keys(TEMPLATES).map(function (k) { var t = TEMPLATES[k]; return '<button type="button" class="fm-tpl" data-t="' + k + '" aria-pressed="' + (st.tpl === k) + '"><b>' + t.name + (k === sug ? ' <span class="fm-rec">Suggested</span>' : '') + '</b><span>' + t.blurb + '</span></button>'; }).join('') +
+            '<button type="button" class="fm-tpl" data-t="own" aria-pressed="' + (st.tpl === 'own') + '"><b>I’ll make my own</b><span>Start with empty days and add your own exercises.</span></button></div></div>' : '') +
+          nav(n ? 'Next' : 'Skip this step');
+      } else {
+        var planned = st.tpl && st.tpl !== 'own';
+        h += '<h2 id="wt">You’re all set' + (st.name ? ', ' + esc(st.name) : '') + '!</h2>' +
+          (st.days.length ? '<p class="fm-setup-p">Here’s your week. Tap a day on the Log screen any time to change it.</p><div class="fm-week">' + DAYS.map(function (d, i) { var r = routines.filter(function (x) { return x.days.indexOf(i) !== -1; })[0]; return '<div class="fm-wd' + (st.days.indexOf(i) !== -1 ? ' fm-wd-on' : '') + '"><span>' + d + '</span><i></i><b>' + (r ? esc(r.name) : st.days.indexOf(i) !== -1 ? 'Train' : 'Rest') + '</b></div>'; }).join('') + '</div>' : '<p class="fm-setup-p">You can plan your week later from the Log screen.</p>') +
+          '<ul><li><span>' + ico('plus') + '</span>' + (planned ? 'On a training day, tap Start and log each exercise.' : 'Log a workout from the Log screen in seconds.') + '</li>' +
+          '<li><span>' + ico('trophy') + '</span>Beat your best weight or reps to earn a gold badge.</li>' +
+          '<li><span>' + ico('feed') + '</span>Want to train with friends? Open the Friends tab whenever you’re ready.</li></ul>' +
+          nav(st.tpl === 'own' ? 'Plan my first day' : 'Let’s go');
+      }
+      el.innerHTML = h + '</form>';
+      bind();
+    }
+    function finish() {
+      setS('form.onboarded.v1', '1'); el.remove();
+      renderGreeting(); renderFields(); renderAll(); route();
+      if (st.tpl === 'own' && st.days.length) { location.hash = '#log'; editRoutine(null, $('#routines'), st.days.slice().sort()[0]); }
+    }
+    function bind() {
+      var f = el.querySelector('#wf');
+      if (el.querySelector('#s-skip')) el.querySelector('#s-skip').onclick = function () { if (st.step < STEPS - 1) finish(); };
+      if (el.querySelector('#s-back')) el.querySelector('#s-back').onclick = function () { st.step--; paint(); };
+      var g = function (id, fn) { var x = el.querySelector(id); if (x) x.addEventListener('click', function (e) { var b = e.target.closest('[data-v],[data-th],[data-d],[data-t]'); if (b) fn(b); }); };
+      g('#w-units', function (b) { st.units = b.dataset.v; el.querySelectorAll('#w-units .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+      g('.fm-themes', function (b) { st.theme = b.dataset.th; applyTheme(st.theme); el.querySelectorAll('.fm-sw').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+      g('#w-days', function (b) { var d = +b.dataset.d, i = st.days.indexOf(d); if (i === -1) st.days.push(d); else st.days.splice(i, 1); if (st.tpl && st.tpl !== 'own' && !st.days.length) st.tpl = null; paint(); });
+      g('#w-tpl', function (b) { st.tpl = b.dataset.t; el.querySelectorAll('#w-tpl .fm-tpl').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+      var bgb = el.querySelector('#w-bg');
+      if (bgb) {
+        bgb.onclick = function () { el.querySelector('#w-bgf').click(); };
+        el.querySelector('#w-bgf').onchange = function () { var file = this.files[0]; if (!file) return; el.querySelector('#w-bgm').textContent = 'Adding your photo…'; pickBg(file, function (ok) { if (ok) paint(); else el.querySelector('#w-bgm').textContent = 'That photo couldn’t be used. Try another.'; }); };
+        var bx = el.querySelector('#w-bgx'); if (bx) bx.onclick = function () { try { localStorage.removeItem('form.bg.v1'); } catch (e) {} applyBg(); paint(); };
+      }
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (st.step === 0) { st.name = el.querySelector('#w-name').value.trim().slice(0, 40); userName = st.name; units = st.units; setS('form.name.v1', userName); setS('form.units.v1', units); }
+        if (st.step === 2) {
+          setS('form.goal.v1', String(st.days.length || ''));
+          if (st.days.length && !st.tpl) st.tpl = suggestTemplate(st.days.length);
+          if (st.made) { routines = routines.filter(function (r) { return st.made.indexOf(r.id) === -1; }); st.made.forEach(function (id) { sync.rDel(id); }); saveRoutines(); st.made = null; }
+          if (st.tpl && st.tpl !== 'own') st.made = applyTemplate(st.tpl, st.days);
+        }
+        if (st.step === STEPS - 1) return finish();
+        st.step++; paint();
+        var first = el.querySelector('input,button.fm-pill,button.fm-wd'); if (first && st.step === 0) first.focus();
+      });
+    }
+    paint();
   }
+  // weekly goal progress for the streak card
+  function weekProgress() {
+    var goal = +getS('form.goal.v1', '0'); if (!goal) return '';
+    var wk = startOfWeek(new Date()), days = {};
+    workouts.forEach(function (w) { if (new Date(w.loggedAt) >= wk) days[dayKey(w.loggedAt)] = 1; });
+    var n = Object.keys(days).length;
+    return '<span class="fm-goal' + (n >= goal ? ' fm-goal-ok' : '') + '">' + Math.min(n, goal) + ' of ' + goal + ' days this week' + (n >= goal ? ' ✓' : '') + '</span>';
+  }
+
+  function welcome() { setup(false); }
 
   // ---------- friends + feed (Supabase) ----------
   var social = (function () {
