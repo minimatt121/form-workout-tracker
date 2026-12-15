@@ -179,6 +179,35 @@ button{font:inherit}
 .fm-welcome ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-3)}
 .fm-welcome li{display:flex;gap:var(--space-3);align-items:center;color:var(--ink-muted)}
 .fm-welcome li span{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--surface-raised);display:grid;place-items:center;color:var(--lime);flex:none}
+.fm-tabs{grid-template-columns:1fr 1fr 1fr}
+.fm-feed{max-width:620px;display:flex;flex-direction:column;gap:var(--space-4)}
+.fm-post{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
+.fm-post-head{display:flex;gap:var(--space-3);align-items:center;padding:var(--space-4) var(--space-4) 0}
+.fm-av{width:40px;height:40px;border-radius:50%;background:var(--lime-soft);color:var(--lime);display:grid;place-items:center;font-weight:700;flex:none;text-transform:uppercase}
+.fm-who{flex:1;min-width:0}.fm-who b{display:block;font-size:15px;font-weight:600}.fm-who span{font-size:12px;color:var(--ink-muted)}
+.fm-post-body{padding:var(--space-3) var(--space-4) var(--space-4)}
+.fm-post-wk{display:flex;flex-direction:column;gap:6px;background:var(--surface-raised);border-radius:var(--radius-md);padding:var(--space-3)}
+.fm-post-cap{margin:var(--space-3) 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.fm-post-img{display:block;width:100%;max-height:560px;object-fit:cover;background:var(--surface-raised)}
+.fm-post-act{display:flex;gap:var(--space-1);padding:6px var(--space-2);border-top:1px solid var(--line)}
+.fm-act{height:40px;padding:0 var(--space-3);border:0;background:none;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;border-radius:var(--radius-md);cursor:pointer;font-weight:500;font-size:14px}
+.fm-act:hover{background:var(--surface-raised);color:var(--ink)}
+.fm-act[aria-pressed="true"]{color:var(--danger)}.fm-act[aria-pressed="true"] .fm-ico{fill:currentColor}
+.fm-comments{padding:0 var(--space-4) var(--space-4);display:flex;flex-direction:column;gap:var(--space-2)}
+.fm-cmt{font-size:14px;overflow-wrap:anywhere;display:flex;gap:var(--space-2);align-items:baseline}
+.fm-cmt p{margin:0;flex:1}.fm-cmt b{font-weight:600;margin-right:6px}
+.fm-cmt button{border:0;background:none;color:var(--ink-faint);cursor:pointer;font-size:12px;padding:4px}
+.fm-badge{min-width:18px;height:18px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.fm-person{display:flex;align-items:center;gap:var(--space-3);padding:10px 0;border-top:1px solid var(--line)}
+.fm-person:first-child{border-top:0}
+.fm-person .fm-who b{font-size:14px}
+.fm-person .fm-btn{height:36px;font-size:13px;padding:0 var(--space-3)}
+textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize:vertical;line-height:20px}
+.fm-photo-prev{position:relative}.fm-photo-prev img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:var(--radius-md)}
+.fm-photo-prev button{position:absolute;top:8px;right:8px}
+.fm-auth{max-width:440px}
+.fm-auth-msg{font-size:13px;color:var(--ink-muted);margin:0}
+.fm-auth-msg.fm-bad-t{color:var(--danger)}
 .fm-title{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;margin:0}
 .fm-sub{font-size:12px;color:var(--ink-muted);margin:2px 0 var(--space-5)}
 .fm-log{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-5);align-items:start}
@@ -217,6 +246,13 @@ button{font:inherit}
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-feed" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.6 0 4.5 1.5 5 4.5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></symbol>
@@ -233,6 +269,7 @@ button{font:inherit}
     <div class="fm-brand"><span class="fm-brand-mark">F</span>Form</div>
     <a class="fm-nav" href="#log" data-page="log"><svg class="fm-ico"><use href="#i-log"/></svg>Log</a>
     <a class="fm-nav" href="#dashboard" data-page="dashboard"><svg class="fm-ico"><use href="#i-dash"/></svg>Dashboard</a>
+    <a class="fm-nav" href="#feed" data-page="feed"><svg class="fm-ico"><use href="#i-feed"/></svg>Friends</a>
   </nav>
 
   <main class="fm-main">
@@ -299,16 +336,26 @@ button{font:inherit}
         <div class="fm-chart" id="chart"></div>
       </section>
     </section>
+    <!-- FRIENDS FEED -->
+    <section id="page-feed" hidden>
+      <div class="fm-head"><h1 class="fm-title">Friends</h1><div class="fm-row" style="gap:8px;align-items:center">
+        <button class="fm-theme-btn" type="button" id="friends-btn" hidden aria-label="Manage friends"><svg class="fm-ico"><use href="#i-feed"/></svg><span>People</span><b class="fm-badge" id="req-badge" hidden></b></button>
+        <button class="fm-theme-btn" type="button" data-theme-open aria-label="Settings"><svg class="fm-ico"><use href="#i-gear"/></svg><span>Settings</span><i></i></button></div></div>
+      <p class="fm-sub" id="feed-sub">Share workouts and photos with your friends.</p>
+      <div id="feed-root"></div>
+    </section>
   </main>
 
   <nav class="fm-tabs" aria-label="Main">
-    <a class="fm-tab" href="#dashboard" data-page="dashboard"><svg class="fm-ico"><use href="#i-dash"/></svg>Dashboard</a>
+    <a class="fm-tab" href="#feed" data-page="feed"><svg class="fm-ico"><use href="#i-feed"/></svg>Friends</a>
     <a class="fm-tab" href="#log" data-page="log"><svg class="fm-ico"><use href="#i-log"/></svg>Log</a>
+    <a class="fm-tab" href="#dashboard" data-page="dashboard"><svg class="fm-ico"><use href="#i-dash"/></svg>Dashboard</a>
   </nav>
 </div>
 
 <div id="modal-root"></div>
 
+<script src="supabase.js"></script>
 <script>
 (function () {
   'use strict';
@@ -604,10 +651,12 @@ button{font:inherit}
       '<label class="fm-field"><span class="fm-label">Date and time</span><input class="fm-input" type="datetime-local" id="e-when" value="' + localDT(w.loggedAt) + '"></label>' +
       '<p class="fm-error" id="e-err" role="alert"></p>' +
       '<button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Save changes</button>' +
+      '<button class="fm-btn fm-btn-block" type="button" id="e-share">' + ico('share') + 'Share with friends</button>' +
       '<button class="fm-btn fm-btn-danger fm-btn-block" type="button" id="e-del">Delete workout</button></form></div>';
     $('#e-name').focus();
     $('#mclose').onclick = closeModal;
     $('#scrim').addEventListener('click', function (e) { if (e.target.id === 'scrim') closeModal(); });
+    $('#e-share').onclick = function () { closeModal(); social.share(id); };
     var armed = false;
     $('#e-del').onclick = function () {
       if (!armed) { armed = true; this.textContent = 'Tap again to delete for good'; return; }
@@ -679,8 +728,9 @@ button{font:inherit}
       '<div class="fm-sec">Colour theme</div>' + themeGrid() +
       '<div class="fm-sec">Backup</div><div class="fm-links"><button type="button" id="s-exp">Save a backup file' + ico('chev') + '</button><button type="button" id="s-imp">Restore from a backup file' + ico('chev') + '</button></div>' +
       '<input type="file" id="s-file" accept=".json,application/json" hidden><p class="fm-note" id="s-msg">Your workouts live on this phone. Save a backup now and then.</p>' +
+      social.accountHTML() +
       '<div class="fm-sec">About</div><div class="fm-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a></div>' +
-      '<p class="fm-note">Form · version 1.1</p></div></div>';
+      '<p class="fm-note">Form · version 1.2</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -691,6 +741,7 @@ button{font:inherit}
       renderFields(); renderAll();
     });
     $('#s-exp').onclick = function () { $('#s-msg').textContent = exportData(); };
+    social.bindAccount();
     $('#s-imp').onclick = function () { $('#s-file').click(); };
     $('#s-file').onchange = function () { if (this.files[0]) importData(this.files[0], function (m) { $('#s-msg').textContent = m; }); };
     $('#scrim').addEventListener('click', function (e) {
@@ -763,11 +814,367 @@ button{font:inherit}
     });
   }
 
+  // ---------- friends + feed (Supabase) ----------
+  var social = (function () {
+    var SB_URL = 'https://vbzvwvtgdbpndrowrwsh.supabase.co';
+    var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZienZ3dnRnZGJwbmRyb3dyd3NoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjA4NjMsImV4cCI6MjExMjg5Njg2M30.d_lbQQyQ7BvGPcURIkdY-vpNiEAylcABBteEVR_GPqU';
+    var APP_URL = 'https://minimatt121.github.io/form-workout-tracker/';
+    var sb = null, session = null, me = null, state = 'loading', posts = [], urls = {}, links = [], authMode = 'up', loadingFeed = false;
+    try { if (window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'form.auth.v1', detectSessionInUrl: true } }); } catch (e) { sb = null; }
+    var root = function () { return $('#feed-root'); };
+    function initial(n) { return esc((n || '?').trim().charAt(0) || '?'); }
+    function ago(iso) {
+      var m = Math.round((Date.now() - new Date(iso)) / 60000);
+      if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+      var h = Math.round(m / 60); if (h < 24) return h + ' h ago';
+      return relTime(iso);
+    }
+    function msg(sel, text, bad) { var el = $(sel); if (!el) return; el.textContent = text || ''; el.classList.toggle('fm-bad-t', !!bad); }
+    function friendly(err) {
+      var m = (err && (err.message || err.error_description)) || 'Something went wrong. Try again.';
+      if (/Invalid login/i.test(m)) return 'Wrong email or password.';
+      if (/already registered/i.test(m)) return 'That email already has an account. Sign in instead.';
+      if (/not authorized|email_address_not_authorized/i.test(m)) return 'Sign-ups are not open yet. Ask Peter to finish setting up accounts.';
+      if (/rate limit/i.test(m)) return 'Too many attempts. Wait a few minutes and try again.';
+      if (/Failed to fetch|NetworkError/i.test(m)) return 'No connection. Check your internet and try again.';
+      if (/Password should/i.test(m)) return 'Use a password with at least 6 characters.';
+      return m;
+    }
+
+    // --- auth + profile ---
+    async function loadMe() {
+      if (!sb) { state = 'offline'; return render(); }
+      var r = await sb.auth.getSession(); session = r.data.session;
+      if (!session) { me = null; state = 'out'; render(); return paintBadge(0); }
+      var p = await sb.from('profiles').select('id,username,display_name').eq('id', session.user.id).maybeSingle();
+      if (p.error) { state = 'error'; return render(); }
+      me = p.data; state = me ? 'in' : 'profile';
+      if (!userName && me) { userName = me.display_name.split(' ')[0]; setS('form.name.v1', userName); renderGreeting(); }
+      render();
+      if (me) { loadFeed(); loadLinks(); }
+    }
+    function authForm() {
+      var up = authMode === 'up';
+      return '<form class="fm-card fm-stack fm-auth" id="auth" novalidate style="gap:16px">' +
+        '<div class="fm-pills" id="auth-mode"><button type="button" class="fm-pill fm-pill-solid" data-m="up" aria-pressed="' + up + '">Create account</button><button type="button" class="fm-pill fm-pill-solid" data-m="in" aria-pressed="' + !up + '">Sign in</button></div>' +
+        '<p class="fm-auth-msg">' + (up ? 'Make an account to add friends, share workouts and post photos. Your workout log stays on your phone.' : 'Welcome back.') + '</p>' +
+        (up ? '<label class="fm-field"><span class="fm-label">Your name</span><input class="fm-input" id="a-name" autocomplete="name" value="' + esc(userName) + '"></label>' +
+          '<label class="fm-field"><span class="fm-label">Username (friends find you by this)</span><input class="fm-input" id="a-user" autocomplete="username" autocapitalize="none" placeholder="e.g. peter_lifts"></label>' : '') +
+        '<label class="fm-field"><span class="fm-label">Email</span><input class="fm-input" id="a-email" type="email" autocomplete="email" autocapitalize="none"></label>' +
+        '<label class="fm-field"><span class="fm-label">Password</span><input class="fm-input" id="a-pass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" placeholder="' + (up ? 'At least 6 characters' : '') + '"></label>' +
+        '<p class="fm-auth-msg" id="a-msg" role="alert"></p>' +
+        '<button class="fm-btn fm-btn-primary fm-btn-block" type="submit">' + (up ? 'Create account' : 'Sign in') + '</button></form>';
+    }
+    function cleanUser(u) { return (u || '').trim().toLowerCase().replace(/^@/, ''); }
+    function validUser(u) { return /^[a-z0-9_]{3,20}$/.test(u); }
+    async function createProfile(user, display, msgSel) {
+      var ins = await sb.from('profiles').insert({ id: session.user.id, username: user, display_name: display });
+      if (ins.error) { msg(msgSel, /duplicate|unique/i.test(ins.error.message) ? 'That username is taken. Try another.' : friendly(ins.error), true); return false; }
+      return true;
+    }
+    function bindAuth() {
+      $('#auth-mode').addEventListener('click', function (e) { var b = e.target.closest('.fm-pill'); if (b) { authMode = b.dataset.m; render(); } });
+      $('#auth').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var email = $('#a-email').value.trim(), pass = $('#a-pass').value, btn = this.querySelector('[type=submit]');
+        if (!email || !pass) return msg('#a-msg', 'Enter your email and password.', true);
+        if (authMode === 'up') {
+          var name = $('#a-name').value.trim(), user = cleanUser($('#a-user').value);
+          if (!name) return msg('#a-msg', 'Enter your name.', true);
+          if (!validUser(user)) return msg('#a-msg', 'Username: 3 to 20 lowercase letters, numbers or _.', true);
+          btn.disabled = true; msg('#a-msg', 'Creating your account…');
+          var r = await sb.auth.signUp({ email: email, password: pass, options: { data: { username: user, display_name: name }, emailRedirectTo: APP_URL + '#feed' } });
+          btn.disabled = false;
+          if (r.error) return msg('#a-msg', friendly(r.error), true);
+          if (!r.data.session) { authMode = 'in'; render(); return msg('#a-msg', 'Check your email and tap the link to confirm, then sign in here.'); }
+          session = r.data.session;
+          if (await createProfile(user, name, '#a-msg')) loadMe(); else { state = 'profile'; render(); }
+        } else {
+          btn.disabled = true; msg('#a-msg', 'Signing in…');
+          var s = await sb.auth.signInWithPassword({ email: email, password: pass });
+          btn.disabled = false;
+          if (s.error) return msg('#a-msg', friendly(s.error), true);
+          loadMe();
+        }
+      });
+    }
+    function profileForm() {
+      var meta = (session && session.user.user_metadata) || {};
+      return '<form class="fm-card fm-stack fm-auth" id="pf" novalidate style="gap:16px"><h2 class="fm-card-title">Finish your profile</h2>' +
+        '<label class="fm-field"><span class="fm-label">Your name</span><input class="fm-input" id="p-name" value="' + esc(meta.display_name || userName) + '"></label>' +
+        '<label class="fm-field"><span class="fm-label">Username</span><input class="fm-input" id="p-user" autocapitalize="none" value="' + esc(meta.username || '') + '"></label>' +
+        '<p class="fm-auth-msg" id="p-msg" role="alert"></p><button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Save</button></form>';
+    }
+
+    // --- feed ---
+    async function loadFeed() {
+      if (!me || loadingFeed) return; loadingFeed = true;
+      var r = await sb.from('posts').select('id,user_id,workout,caption,photo_path,created_at,profiles(username,display_name),likes(user_id),comments(count)').order('created_at', { ascending: false }).limit(40);
+      loadingFeed = false;
+      if (r.error) { state = 'error'; return render(); }
+      posts = r.data || [];
+      var paths = posts.filter(function (p) { return p.photo_path && !urls[p.photo_path]; }).map(function (p) { return p.photo_path; });
+      if (paths.length) {
+        var u = await sb.storage.from('photos').createSignedUrls(paths, 60 * 60 * 6);
+        (u.data || []).forEach(function (x) { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+      }
+      if (state === 'in') render();
+    }
+    function postHTML(p) {
+      var w = p.workout || {}, who = p.profiles || {}, mine = p.user_id === me.id;
+      var liked = (p.likes || []).some(function (l) { return l.user_id === me.id; }), nl = (p.likes || []).length;
+      var nc = (p.comments && p.comments[0] && p.comments[0].count) || 0;
+      return '<article class="fm-post" data-post="' + p.id + '">' +
+        '<div class="fm-post-head"><span class="fm-av">' + initial(who.display_name) + '</span><div class="fm-who"><b>' + esc(who.display_name || '') + '</b><span>@' + esc(who.username || '') + ' · ' + ago(p.created_at) + '</span></div>' +
+        (mine ? '<button class="fm-act" data-act="del" aria-label="Delete post">' + ico('trash') + '</button>' : '') + '</div>' +
+        '<div class="fm-post-body"><div class="fm-post-wk"><div class="fm-hist-top"><span class="fm-hist-name">' + esc(w.name || 'Workout') + '</span>' + (w.isPB ? '<span class="fm-pb">' + ico('trophy') + 'Personal best</span>' : '') + '</div>' +
+        '<div class="fm-hist-meta">' + (TYPE_NAME[w.type] ? meta(w) : '') + '</div>' +
+        '<span class="fm-hist-type"><span style="color:' + (TYPE_COLOR[w.type] || 'var(--ink-muted)') + ';display:inline-flex">' + ico(TYPE_NAME[w.type] ? w.type : 'misc') + '</span>' + (TYPE_NAME[w.type] || 'Workout') + '</span></div>' +
+        (p.caption ? '<p class="fm-post-cap">' + esc(p.caption) + '</p>' : '') + '</div>' +
+        (p.photo_path ? (urls[p.photo_path] ? '<img class="fm-post-img" alt="Photo from ' + esc(who.display_name || 'a friend') + '" loading="lazy" src="' + esc(urls[p.photo_path]) + '">' : '') : '') +
+        '<div class="fm-post-act"><button class="fm-act" data-act="like" aria-pressed="' + liked + '" aria-label="Like">' + ico('heart') + '<span>' + nl + '</span></button>' +
+        '<button class="fm-act" data-act="cmt" aria-expanded="false" aria-label="Comments">' + ico('chat') + '<span>' + nc + '</span></button></div>' +
+        '<div class="fm-comments" hidden></div></article>';
+    }
+    function render() {
+      var el = root(); if (!el) return;
+      $('#friends-btn').hidden = state !== 'in';
+      $('#feed-sub').textContent = state === 'in' ? 'Signed in as @' + me.username + '.' : 'Share workouts and photos with your friends.';
+      if (state === 'offline') { el.innerHTML = '<div class="fm-card fm-empty"><b>Friends need a connection</b><span>Connect to the internet and reopen the app.</span></div>'; return; }
+      if (state === 'loading') { el.innerHTML = '<div class="fm-empty"><span>Loading…</span></div>'; return; }
+      if (state === 'error') { el.innerHTML = '<div class="fm-card fm-empty"><b>Could not load your feed</b><span>Check your connection.</span><button class="fm-btn fm-btn-sm" id="retry">Try again</button></div>'; $('#retry').onclick = loadMe; return; }
+      if (state === 'out') { el.innerHTML = authForm(); return bindAuth(); }
+      if (state === 'profile') {
+        el.innerHTML = profileForm();
+        $('#pf').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var n = $('#p-name').value.trim(), u = cleanUser($('#p-user').value);
+          if (!n || !validUser(u)) return msg('#p-msg', 'Enter a name and a username of 3 to 20 lowercase letters, numbers or _.', true);
+          if (await createProfile(u, n, '#p-msg')) loadMe();
+        });
+        return;
+      }
+      el.innerHTML = '<div class="fm-feed"><div class="fm-row"><button class="fm-btn fm-btn-primary" style="flex:1" id="f-share">' + ico('camera') + 'Share a workout</button><button class="fm-btn" id="f-ref" aria-label="Refresh feed">' + ico('refresh') + '</button></div>' +
+        (posts.length ? posts.map(postHTML).join('') :
+          '<div class="fm-card fm-empty"><div class="fm-empty-ico">' + ico('feed') + '</div><b>Your feed is empty</b><span>Add friends with People, then share a workout. Posts from you and your friends show here.</span></div>') + '</div>';
+      $('#f-share').onclick = function () { share(); };
+      $('#f-ref').onclick = function () { loadFeed(); loadLinks(); };
+    }
+    // feed actions (delegated once)
+    document.addEventListener('click', async function (e) {
+      var b = e.target.closest('#feed-root [data-act]'); if (!b || !me) return;
+      var art = b.closest('.fm-post'), id = art.dataset.post, p = posts.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+      var act = b.dataset.act;
+      if (act === 'like') {
+        var on = b.getAttribute('aria-pressed') !== 'true', n = +b.querySelector('span').textContent + (on ? 1 : -1);
+        b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = n;
+        var r = on ? await sb.from('likes').insert({ post_id: id, user_id: me.id }) : await sb.from('likes').delete().eq('post_id', id).eq('user_id', me.id);
+        if (r.error) { b.setAttribute('aria-pressed', String(!on)); b.querySelector('span').textContent = n + (on ? -1 : 1); }
+        else { p.likes = on ? (p.likes || []).concat([{ user_id: me.id }]) : (p.likes || []).filter(function (l) { return l.user_id !== me.id; }); }
+      } else if (act === 'cmt') {
+        var box = art.querySelector('.fm-comments'), open = box.hidden;
+        box.hidden = !open; b.setAttribute('aria-expanded', String(open));
+        if (open) loadComments(art, id);
+      } else if (act === 'del') {
+        if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.innerHTML = 'Tap again to delete'; return; }
+        var d = await sb.from('posts').delete().eq('id', id);
+        if (!d.error) { if (p.photo_path) sb.storage.from('photos').remove([p.photo_path]); posts = posts.filter(function (x) { return x.id !== id; }); render(); }
+      } else if (act === 'cdel') {
+        var c = await sb.from('comments').delete().eq('id', +b.dataset.c);
+        if (!c.error) loadComments(art, id);
+      }
+    });
+    async function loadComments(art, id) {
+      var box = art.querySelector('.fm-comments'), p = posts.filter(function (x) { return x.id === id; })[0];
+      var r = await sb.from('comments').select('id,body,user_id,created_at,profiles(username,display_name)').eq('post_id', id).order('created_at');
+      var list = r.data || [];
+      art.querySelector('[data-act=cmt] span').textContent = list.length;
+      box.innerHTML = list.map(function (c) {
+        var can = c.user_id === me.id || (p && p.user_id === me.id);
+        return '<div class="fm-cmt"><p><b>' + esc((c.profiles && c.profiles.display_name) || '') + '</b>' + esc(c.body) + '</p>' + (can ? '<button data-act="cdel" data-c="' + c.id + '" aria-label="Delete comment">Delete</button>' : '') + '</div>';
+      }).join('') + '<form class="fm-row" style="flex-wrap:nowrap" novalidate><input class="fm-input" placeholder="Write a comment" maxlength="500" aria-label="Write a comment"><button class="fm-btn fm-btn-primary fm-btn-sm" type="submit">Send</button></form>';
+      box.querySelector('form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var inp = this.querySelector('input'), body = inp.value.trim(); if (!body) return;
+        inp.disabled = true;
+        var ins = await sb.from('comments').insert({ post_id: id, user_id: me.id, body: body });
+        inp.disabled = false;
+        if (!ins.error) loadComments(art, id);
+      });
+    }
+
+    // --- share a workout ---
+    function label(w) {
+      var bits = [w.name];
+      if (w.type === 'strength') bits.push(fmt(w.sets) + '×' + fmt(w.reps) + ' · ' + fmt(toDisp(w.weightKg)) + ' ' + U());
+      else bits.push(fmt(w.durationMin) + ' min');
+      bits.push(relTime(w.loggedAt));
+      return bits.join(' · ');
+    }
+    function resize(file) {
+      return new Promise(function (ok, bad) {
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () {
+          var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          c.toBlob(function (b) { b ? ok(b) : bad(new Error('Could not read that photo.')); }, 'image/jpeg', .82);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); bad(new Error('Could not read that photo.')); };
+        img.src = url;
+      });
+    }
+    function share(preId) {
+      if (location.hash !== '#feed') location.hash = '#feed';
+      if (!me) return;
+      if (!workouts.length) { location.hash = '#log'; return; }
+      lastFocus = document.activeElement;
+      var photo = null;
+      $('#modal-root').innerHTML =
+        '<div class="fm-scrim" id="scrim"><form class="fm-modal fm-stack" style="gap:16px" role="dialog" aria-modal="true" aria-labelledby="mt" id="sh" novalidate>' +
+        '<div class="fm-modal-head" style="margin:0"><div><h3 class="fm-card-title" id="mt">Share a workout</h3><div class="fm-modal-sub">Only your friends can see it</div></div><button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
+        '<label class="fm-field"><span class="fm-label">Workout</span><select class="fm-input" id="sh-w">' + workouts.slice(0, 40).map(function (w) { return '<option value="' + w.id + '"' + (w.id === preId ? ' selected' : '') + '>' + esc(label(w)) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="fm-field"><span class="fm-label">Caption (optional)</span><textarea class="fm-input" id="sh-cap" maxlength="500" placeholder="How did it go?"></textarea></label>' +
+        '<div class="fm-field"><span class="fm-label">Photo (optional)</span><div id="sh-prev"></div><button class="fm-btn fm-btn-block" type="button" id="sh-pick">' + ico('camera') + 'Add a photo</button><input type="file" id="sh-file" accept="image/*" hidden></div>' +
+        '<p class="fm-auth-msg" id="sh-msg" role="alert"></p><button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Post</button></form></div>';
+      $('#mclose').onclick = closeModal; $('#sh-w').focus();
+      $('#scrim').addEventListener('click', function (e) { if (e.target.id === 'scrim') closeModal(); });
+      $('#sh-pick').onclick = function () { $('#sh-file').click(); };
+      $('#sh-file').onchange = function () {
+        var f = this.files[0]; if (!f) return; photo = f;
+        $('#sh-prev').innerHTML = '<div class="fm-photo-prev"><img alt="Selected photo" src="' + URL.createObjectURL(f) + '"><button class="fm-btn fm-btn-icon" type="button" id="sh-rm" aria-label="Remove photo">' + ico('x') + '</button></div>';
+        $('#sh-pick').hidden = true;
+        $('#sh-rm').onclick = function () { photo = null; $('#sh-prev').innerHTML = ''; $('#sh-pick').hidden = false; $('#sh-file').value = ''; };
+      };
+      $('#sh').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var btn = this.querySelector('[type=submit]'), w = workouts.filter(function (x) { return x.id === $('#sh-w').value; })[0]; if (!w) return;
+        btn.disabled = true; btn.textContent = 'Posting…'; msg('#sh-msg', '');
+        try {
+          var path = null;
+          if (photo) {
+            var blob = await resize(photo);
+            path = me.id + '/' + uid() + '.jpg';
+            var up = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' });
+            if (up.error) throw up.error;
+          }
+          var snap = { name: w.name, type: w.type, sets: w.sets, reps: w.reps, weightKg: w.weightKg, durationMin: w.durationMin, distanceKm: w.distanceKm, isPB: !!w.isPB, loggedAt: w.loggedAt };
+          var ins = await sb.from('posts').insert({ user_id: me.id, workout: snap, caption: $('#sh-cap').value.trim() || null, photo_path: path });
+          if (ins.error) { if (path) sb.storage.from('photos').remove([path]); throw ins.error; }
+          closeModal(); loadFeed();
+        } catch (err) { btn.disabled = false; btn.textContent = 'Post'; msg('#sh-msg', friendly(err), true); }
+      });
+    }
+
+    // --- friends ---
+    async function loadLinks() {
+      if (!me) return;
+      var r = await sb.from('friendships').select('id,requester,addressee,status,req:profiles!friendships_requester_fkey(id,username,display_name),add:profiles!friendships_addressee_fkey(id,username,display_name)');
+      links = r.data || [];
+      paintBadge(links.filter(function (l) { return l.status === 'pending' && l.addressee === me.id; }).length);
+      if ($('#fr')) paintPeople();
+    }
+    function paintBadge(n) { var b = $('#req-badge'); if (!b) return; b.hidden = !n; b.textContent = n; }
+    function other(l) { return l.requester === me.id ? l.add : l.req; }
+    function person(p, buttons) { return '<div class="fm-person"><span class="fm-av">' + initial(p.display_name) + '</span><div class="fm-who"><b>' + esc(p.display_name) + '</b><span>@' + esc(p.username) + '</span></div>' + buttons + '</div>'; }
+    function paintPeople() {
+      var inc = links.filter(function (l) { return l.status === 'pending' && l.addressee === me.id; });
+      var out = links.filter(function (l) { return l.status === 'pending' && l.requester === me.id; });
+      var fr = links.filter(function (l) { return l.status === 'accepted'; });
+      $('#fr-lists').innerHTML =
+        (inc.length ? '<div class="fm-sec">Friend requests</div><div>' + inc.map(function (l) { return person(l.req, '<button class="fm-btn fm-btn-primary" data-fa="acc" data-l="' + l.id + '">Accept</button><button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Decline</button>'); }).join('') + '</div>' : '') +
+        '<div class="fm-sec">Friends (' + fr.length + ')</div>' +
+        (fr.length ? '<div>' + fr.map(function (l) { return person(other(l), '<button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Remove</button>'); }).join('') + '</div>' : '<p class="fm-note">No friends yet. Search for their username above, or invite them.</p>') +
+        (out.length ? '<div class="fm-sec">Sent requests</div><div>' + out.map(function (l) { return person(l.add, '<button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Cancel</button>'); }).join('') + '</div>' : '');
+    }
+    function relation(id) {
+      var l = links.filter(function (x) { return x.requester === id || x.addressee === id; })[0];
+      if (!l) return '<button class="fm-btn fm-btn-primary" data-fa="add" data-u="' + id + '">Add</button>';
+      if (l.status === 'accepted') return '<span class="fm-muted" style="font-size:13px">Friends</span>';
+      if (l.requester === me.id) return '<span class="fm-muted" style="font-size:13px">Requested</span>';
+      return '<button class="fm-btn fm-btn-primary" data-fa="acc" data-l="' + l.id + '">Accept</button>';
+    }
+    var searchT = null;
+    function openPeople() {
+      lastFocus = $('#friends-btn');
+      $('#modal-root').innerHTML =
+        '<div class="fm-scrim" id="scrim"><div class="fm-modal" role="dialog" aria-modal="true" aria-labelledby="mt" id="fr">' +
+        '<div class="fm-modal-head"><div><h3 class="fm-card-title" id="mt">People</h3><div class="fm-modal-sub">Your username is @' + esc(me.username) + '</div></div><button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
+        '<div class="fm-search"><svg class="fm-ico"><use href="#i-search"/></svg><input class="fm-input" type="search" id="fr-q" placeholder="Search by username" autocapitalize="none" aria-label="Search by username"></div>' +
+        '<div id="fr-res"></div>' +
+        '<button class="fm-btn fm-btn-block" type="button" id="fr-inv" style="margin-top:12px">' + ico('share') + 'Invite a friend</button><p class="fm-note" id="fr-msg"></p>' +
+        '<div id="fr-lists"></div></div></div>';
+      $('#mclose').onclick = closeModal; $('#fr-q').focus();
+      paintPeople();
+      $('#scrim').addEventListener('click', async function (e) {
+        if (e.target.id === 'scrim') return closeModal();
+        var b = e.target.closest('[data-fa]'); if (!b) return;
+        b.disabled = true;
+        var r;
+        if (b.dataset.fa === 'add') r = await sb.from('friendships').insert({ requester: me.id, addressee: b.dataset.u });
+        if (b.dataset.fa === 'acc') r = await sb.from('friendships').update({ status: 'accepted' }).eq('id', +b.dataset.l);
+        if (b.dataset.fa === 'rm') r = await sb.from('friendships').delete().eq('id', +b.dataset.l);
+        if (r && r.error) { b.disabled = false; msg('#fr-msg', friendly(r.error), true); return; }
+        await loadLinks(); runSearch(); loadFeed();
+      });
+      $('#fr-q').addEventListener('input', function () { clearTimeout(searchT); searchT = setTimeout(runSearch, 300); });
+      $('#fr-inv').onclick = async function () {
+        var text = 'Train with me on Form. Add me: @' + me.username;
+        try { if (navigator.share) { await navigator.share({ title: 'Form', text: text, url: APP_URL }); return; } } catch (e) { return; }
+        try { await navigator.clipboard.writeText(text + ' ' + APP_URL); msg('#fr-msg', 'Invite copied. Paste it in a message to your friend.'); }
+        catch (e) { msg('#fr-msg', text + ' ' + APP_URL); }
+      };
+    }
+    async function runSearch() {
+      var box = $('#fr-res'); if (!box) return;
+      var q = cleanUser($('#fr-q').value).replace(/[^a-z0-9_]/g, '');
+      if (q.length < 2) { box.innerHTML = ''; return; }
+      var r = await sb.from('profiles').select('id,username,display_name').ilike('username', q + '%').neq('id', me.id).limit(10);
+      var list = r.data || [];
+      box.innerHTML = list.length ? '<div style="margin-top:8px">' + list.map(function (p) { return person(p, relation(p.id)); }).join('') + '</div>' : '<p class="fm-note">No one with that username yet.</p>';
+    }
+
+    // --- account (in Settings) ---
+    function accountHTML() {
+      if (!sb) return '';
+      return '<div class="fm-sec">Account</div>' + (me
+        ? '<div class="fm-links"><div style="padding:12px 16px;background:var(--surface-raised);font-size:14px">Signed in as ' + esc(me.display_name) + ' (@' + esc(me.username) + ')</div><button type="button" id="s-out">Sign out' + ico('chev') + '</button><button type="button" id="s-delacc" style="color:var(--danger)">Delete my account' + ico('chev') + '</button></div>'
+        : '<p class="fm-note" style="margin-top:0">Open the Friends tab to create an account.</p>');
+    }
+    function bindAccount() {
+      if ($('#s-out')) $('#s-out').onclick = async function () { await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0); };
+      if ($('#s-delacc')) $('#s-delacc').onclick = async function () {
+        if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.firstChild.textContent = 'Tap again: deletes your account, posts and photos for good'; return; }
+        var l = await sb.storage.from('photos').list(me.id, { limit: 1000 });
+        var files = (l.data || []).map(function (f) { return me.id + '/' + f.name; });
+        if (files.length) await sb.storage.from('photos').remove(files);
+        var r = await sb.rpc('delete_my_account');
+        if (r.error) { $('#s-msg').textContent = friendly(r.error); return; }
+        await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0);
+      };
+    }
+
+    document.addEventListener('click', function (e) { if (e.target.closest('#friends-btn') && me) openPeople(); });
+    return {
+      ready: false,
+      init: function () {
+        this.ready = true;
+        if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(loadMe, 0); });
+        loadMe();
+      },
+      onShow: function () { if (me) { loadFeed(); loadLinks(); } },
+      share: function (id) { if (!me) { location.hash = '#feed'; return; } share(id); },
+      accountHTML: accountHTML, bindAccount: bindAccount
+    };
+  })();
+
   // ---------- routing ----------
   function route() {
-    var p = location.hash === '#dashboard' ? 'dashboard' : 'log';
+    var p = location.hash === '#dashboard' ? 'dashboard' : location.hash === '#feed' ? 'feed' : 'log';
     $('#page-log').hidden = p !== 'log';
     $('#page-dashboard').hidden = p !== 'dashboard';
+    $('#page-feed').hidden = p !== 'feed';
+    if (p === 'feed' && social.ready) social.onShow();
     $$('[data-page]').forEach(function (a) { if (a.dataset.page === p) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (p === 'dashboard') renderDash();
     window.scrollTo(0, 0);
@@ -781,7 +1188,7 @@ button{font:inherit}
   }
   function renderAll() { renderList(); renderStreak(); renderDash(); renderNames(); }
 
-  recomputePBs(); renderGreeting(); renderFields(); renderAll(); route(); welcome();
+  recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); route(); welcome();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
