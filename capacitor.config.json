@@ -1,0 +1,12 @@
+{
+  "appId": "com.peterdelafuente.form",
+  "appName": "Form",
+  "webDir": "www",
+  "backgroundColor": "#0b0d0c",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#0b0d0c", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#0b0d0c", "overlaysWebView": false }
+  }
+}

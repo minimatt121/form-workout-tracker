@@ -461,6 +461,33 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   var ico = function (id) { return '<svg class="fm-ico"><use href="#i-' + id + '"/></svg>'; };
   var uid = function () { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); };
 
+  // ---------- phone app (Capacitor) extras; does nothing on the website ----------
+  var native = (function () {
+    var C = window.Capacitor, on = !!(C && C.isNativePlatform && C.isNativePlatform()), P = on ? (C.Plugins || {}) : {};
+    function safe(fn) { try { var r = fn(); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+    return {
+      on: on,
+      tap: function (kind) { if (!P.Haptics) return; safe(function () { return kind === 'pb' ? P.Haptics.notification({ type: 'SUCCESS' }) : P.Haptics.impact({ style: 'LIGHT' }); }); },
+      shareText: function (title, text, url) { if (!P.Share) return Promise.reject(); return P.Share.share({ title: title, text: text, url: url, dialogTitle: title }); },
+      shareImage: async function (dataUrl, name) {
+        var w = await P.Filesystem.writeFile({ path: name, data: dataUrl.split(',')[1], directory: 'CACHE' });
+        return P.Share.share({ title: 'My training today', files: [w.uri], dialogTitle: 'Share your card' });
+      },
+      statusBar: function (bg, dark) { if (!P.StatusBar) return; safe(function () { return P.StatusBar.setBackgroundColor({ color: bg }); }); safe(function () { return P.StatusBar.setStyle({ style: dark ? 'DARK' : 'LIGHT' }); }); },
+      init: function () {
+        if (!on) return;
+        document.documentElement.classList.add('native');
+        if (P.App) P.App.addListener('backButton', function () {
+          var v = document.querySelector('.fm-viewer'); if (v) return v.remove();
+          if (document.querySelector('#modal-root .fm-scrim')) return closeModal();
+          if (location.hash && location.hash !== '#log') return history.back();
+          P.App.exitApp();
+        });
+        if (P.SplashScreen) safe(function () { return P.SplashScreen.hide(); });
+      }
+    };
+  })();
+
   // ---------- storage ----------
   var workouts = [];
   try { workouts = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { workouts = []; }
@@ -538,7 +565,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     });
     if (!ok) { $('#err').textContent = 'Fill in the highlighted fields.'; return; }
     $('#err').textContent = '';
-    workouts.unshift(w); recomputePBs(); save(); sync.w(w.id); extra.logged();
+    workouts.unshift(w); recomputePBs(); save(); sync.w(w.id); extra.logged(); native.tap(w.isPB ? 'pb' : 'log');
     justLogged = w.id;
     nameEl.value = ''; $$('#fields .fm-input').forEach(function (i) { i.value = ''; });
     renderAll();
@@ -699,6 +726,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     TKEYS.forEach(function (k, i) { r.setProperty('--' + k, t.c[i]); });
     r.setProperty('color-scheme', t.dark ? 'dark' : 'light');
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t.c[0]);
+    native.statusBar(t.c[0], !!t.dark);
     try { localStorage.setItem(TH_KEY, t.id); } catch (e) {}
     $$('.fm-sw').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.th === t.id)); });
   }
@@ -1270,6 +1298,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       $('#fr-q').addEventListener('input', function () { clearTimeout(searchT); searchT = setTimeout(runSearch, 300); });
       $('#fr-inv').onclick = async function () {
         var text = 'Train with me on Form. Add me: @' + me.username;
+        if (native.on) { try { await native.shareText('Form', text, APP_URL); } catch (e) {} return; }
         try { if (navigator.share) { await navigator.share({ title: 'Form', text: text, url: APP_URL }); return; } } catch (e) { return; }
         try { await navigator.clipboard.writeText(text + ' ' + APP_URL); msg('#fr-msg', 'Invite copied. Paste it in a message to your friend.'); }
         catch (e) { msg('#fr-msg', text + ' ' + APP_URL); }
@@ -1533,7 +1562,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
           inp.classList.toggle('fm-bad', bad); if (bad) ok = false; else w[inp.dataset.k] = inp.dataset.k === 'weightKg' ? toKg(v) : v;
         });
         if (!ok) return;
-        workouts.unshift(w); recomputePBs(); save(); sync.w(w.id); extra.logged(); justLogged = w.id; renderAll();
+        workouts.unshift(w); recomputePBs(); save(); sync.w(w.id); extra.logged(); native.tap(w.isPB ? 'pb' : 'log'); justLogged = w.id; renderAll();
         b.disabled = true; b.innerHTML = ico('check') + 'Logged' + (w.isPB ? ' · personal best!' : '');
         box.classList.add('fm-check-done'); done++;
         $('#r-prog').textContent = done + ' of ' + r.exercises.length + ' logged';
@@ -1713,6 +1742,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       var cv = drawCard(), url = cv.toDataURL('image/png');
       modal('Today’s card', 'Save it or share it to your story', '<img class="fm-cardimg" alt="Summary card of today’s workouts" src="' + url + '">' +
         '<div class="fm-row"><button class="fm-btn fm-btn-primary" style="flex:1" type="button" id="cd-share">' + ico('share') + 'Share</button><button class="fm-btn" style="flex:1" type="button" id="cd-save">Save image</button></div><p class="fm-note" id="cd-msg"></p>');
+      if (native.on) { $('#cd-save').hidden = true; $('#cd-share').onclick = function () { native.shareImage(url, 'form-today.png').catch(function () { $('#cd-msg').textContent = 'Could not open sharing.'; }); }; return; }
       $('#cd-save').onclick = function () { var a = document.createElement('a'); a.href = url; a.download = 'form-today.png'; document.body.appendChild(a); a.click(); a.remove(); $('#cd-msg').textContent = 'Saved to your downloads.'; };
       $('#cd-share').onclick = function () {
         cv.toBlob(async function (b) {
@@ -1998,7 +2028,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   $('#prof-back').onclick = function () { if (history.length > 1) history.back(); else location.hash = '#feed'; };
 
   recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); route(); welcome();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  native.init();
+  if ('serviceWorker' in navigator && !native.on) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
 </body>
