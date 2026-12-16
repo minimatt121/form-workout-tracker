@@ -2298,12 +2298,18 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     workouts.unshift(w); recomputePBs(); save(); sync.w(w.id); extra.logged(); native.tap(w.isPB ? 'pb' : 'log'); justLogged = w.id;
     return w;
   }
+  // numbers typed but not logged yet stay on the phone for today, even if the app closes
+  var DRAFT = 'form.sessdraft.v1';
+  function draftGet(rid) { try { var d = JSON.parse(localStorage.getItem(DRAFT)); return d && d.day === dayKey(new Date()) && d.r === rid ? d.v || {} : {}; } catch (e) { return {}; } }
+  function draftSet(rid, v) { try { localStorage.setItem(DRAFT, JSON.stringify({ day: dayKey(new Date()), r: rid, v: v })); } catch (e) {} }
+  function draftRow(rid, i, k, val) { var v = draftGet(rid); if (k == null) delete v[i]; else (v[i] = v[i] || {})[k] = val; draftSet(rid, v); }
   // today's routine, ready to log on the Log page
   function renderTodaySess(skip) {
     var el = $('#today-sess'); if (!el) return;
     var r = dayRoutine(todayIdx());
     if (!r || !r.exercises.length) { el.hidden = true; el.innerHTML = ''; return; }
-    var keep = {};
+    var keep = {}, dr = draftGet(r.id);
+    Object.keys(dr).forEach(function (i) { if (+i !== skip && !loggedToday(lastOf((r.exercises[+i] || {}).name || ''))) keep[i] = dr[i]; });
     el.querySelectorAll('.fm-check').forEach(function (row) { if (+row.dataset.i === skip) return; row.querySelectorAll('.fm-num[data-dirty]').forEach(function (inp) { (keep[row.dataset.i] = keep[row.dataset.i] || {})[inp.dataset.k] = inp.value; }); });
     var done = r.exercises.filter(function (x) { return loggedToday(lastOf(x.name)); }).length, first = r.exercises.some(function (x) { return !lastOf(x.name); });
     el.hidden = false; el.dataset.r = r.id;
@@ -2330,16 +2336,20 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     rows.forEach(function (row) { row.querySelectorAll('.fm-num').forEach(function (inp) { var ok = readField(inp).ok; inp.classList.toggle('fm-bad', !ok); if (!ok) bad = true; }); });
     if (bad) { $('#sess-all-n').textContent = 'Fill in the highlighted boxes, then tap again.'; var f = $('#today-sess .fm-bad'); if (f) f.focus(); return; }
     var n = 0, pb = 0;
-    rows.forEach(function (row) { var w = logSessRow(r.exercises[+row.dataset.i], row); if (w) { n++; if (w.isPB) pb++; } });
+    rows.forEach(function (row) { var w = logSessRow(r.exercises[+row.dataset.i], row); if (w) { n++; if (w.isPB) pb++; draftRow(r.id, row.dataset.i, null); } });
     renderAll();
     var head = $('#today-sess .fm-card-head span'); if (head) head.textContent = 'Session logged 💪' + (pb ? ' · ' + pb + (pb === 1 ? ' personal best' : ' personal bests') : '');
   });
-  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#today-sess') && e.target.classList.contains('fm-num')) { e.target.dataset.dirty = '1'; e.target.classList.remove('fm-bad'); } });
+  document.addEventListener('input', function (e) {
+    if (!(e.target.closest && e.target.closest('#today-sess') && e.target.classList.contains('fm-num'))) return;
+    e.target.dataset.dirty = '1'; e.target.classList.remove('fm-bad');
+    var row = e.target.closest('.fm-check'); draftRow($('#today-sess').dataset.r, row.dataset.i, e.target.dataset.k, e.target.value);
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('#today-sess [data-log]'); if (!b) return;
     var r = routines.filter(function (x) { return x.id === $('#today-sess').dataset.r; })[0]; if (!r) return;
     var i = +b.dataset.log, w = logSessRow(r.exercises[i], b.closest('.fm-check')); if (!w) return;
-    renderAll(i);
+    draftRow(r.id, i, null); renderAll(i);
     var row = $('#today-sess .fm-check[data-i="' + i + '"]'); if (row) { var bt = row.querySelector('[data-log]'); if (w.isPB) row.querySelector('.fm-muted').textContent = 'Personal best! · ' + exLine(w); row.classList.add('fm-just'); }
   });
   function startRoutine(id, from) {
