@@ -182,7 +182,18 @@ button{font:inherit}
 .fm-welcome ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-3)}
 .fm-welcome li{display:flex;gap:var(--space-3);align-items:center;color:var(--ink-muted)}
 .fm-welcome li span{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--surface-raised);display:grid;place-items:center;color:var(--lime);flex:none}
-.fm-tabs{grid-template-columns:1fr 1fr 1fr}
+.fm-tabs{grid-template-columns:repeat(4,1fr)}
+.fm-week-page{max-width:620px}
+.fm-today-bar{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+.fm-today-bar div{flex:1;min-width:0;display:flex;flex-direction:column}
+.fm-today-bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm-main.fm-in-l>section:not([hidden]){animation:fm-in-l .22s ease-out}
+.fm-main.fm-in-r>section:not([hidden]){animation:fm-in-r .22s ease-out}
+@keyframes fm-in-l{from{opacity:.4;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes fm-in-r{from{opacity:.4;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fm-main.fm-in-l>section,.fm-main.fm-in-r>section{animation:none!important}}
+.fm-swipe-hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:45;background:var(--surface-raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:8px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:fm-fade .2s;white-space:nowrap}
+@media (min-width:761px){.fm-swipe-hint{display:none}}
 .fm-feed{max-width:620px;display:flex;flex-direction:column;gap:var(--space-4)}
 .fm-post{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
 .fm-post-head{display:flex;gap:var(--space-3);align-items:center;padding:var(--space-4) var(--space-4) 0}
@@ -389,6 +400,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   <nav class="fm-side" aria-label="Main">
     <div class="fm-brand"><span class="fm-brand-mark">F</span>Form</div>
     <a class="fm-nav" href="#log" data-page="log"><svg class="fm-ico"><use href="#i-log"/></svg>Log</a>
+    <a class="fm-nav" href="#week" data-page="week"><svg class="fm-ico"><use href="#i-cal"/></svg>My week</a>
     <a class="fm-nav" href="#feed" data-page="feed"><svg class="fm-ico"><use href="#i-feed"/></svg>Friends</a>
     <a class="fm-nav" href="#me" data-page="me"><svg class="fm-ico"><use href="#i-user"/></svg>Me</a>
   </nav>
@@ -404,7 +416,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
             <div class="fm-streak-flame"><svg class="fm-ico"><use href="#i-flame"/></svg></div>
             <div><div class="fm-streak-n" id="streak-n">0</div><div class="fm-streak-l" id="streak-l">day streak</div></div>
           </div>
-          <section class="fm-card fm-stack" id="routines" style="gap:12px" hidden aria-label="Routines"></section>
+          <div id="today-bar"></div>
           <form class="fm-card fm-stack" style="gap:20px" id="form" novalidate>
             <div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">New workout</h2><span class="fm-muted" style="font-size:12px">Today</span></div>
             <label class="fm-field"><span class="fm-label">Exercise name</span><input class="fm-input" id="name" placeholder="e.g. Bench press" autocomplete="off" list="names" enterkeyhint="next"></label>
@@ -447,6 +459,13 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       </div>
     </section>
 
+    <!-- MY WEEK -->
+    <section id="page-week" hidden>
+      <div class="fm-head"><h1 class="fm-title">My week</h1><button class="fm-theme-btn" type="button" data-theme-open aria-label="Settings"><svg class="fm-ico"><use href="#i-gear"/></svg><span>Settings</span><i></i></button></div>
+      <p class="fm-sub">Your training plan, day by day.</p>
+      <section class="fm-card fm-stack fm-week-page" id="routines" style="gap:12px" hidden aria-label="My week"></section>
+    </section>
+
     <!-- DASHBOARD -->
     <section id="page-dashboard" hidden>
       <div class="fm-head"><h1 class="fm-title">Me</h1><button class="fm-theme-btn" type="button" data-theme-open aria-label="Settings"><svg class="fm-ico"><use href="#i-gear"/></svg><span>Settings</span><i></i></button></div>
@@ -480,6 +499,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   <nav class="fm-tabs" aria-label="Main">
     <a class="fm-tab" href="#feed" data-page="feed"><svg class="fm-ico"><use href="#i-feed"/></svg>Friends</a>
     <a class="fm-tab" href="#log" data-page="log"><svg class="fm-ico"><use href="#i-log"/></svg>Log</a>
+    <a class="fm-tab" href="#week" data-page="week"><svg class="fm-ico"><use href="#i-cal"/></svg>My week</a>
     <a class="fm-tab" href="#me" data-page="me"><svg class="fm-ico"><use href="#i-user"/></svg>Me</a>
   </nav>
 </div>
@@ -1138,7 +1158,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     function finish() {
       setS('form.onboarded.v1', '1'); el.remove();
       renderGreeting(); renderFields(); renderAll(); route();
-      if (st.tpl === 'own' && st.days.length) { location.hash = '#log'; editRoutine(null, $('#routines'), st.days.slice().sort()[0]); }
+      if (st.days.length) location.hash = '#week';
+      if (st.tpl === 'own' && st.days.length) editRoutine(null, $('#routines'), st.days.slice().sort()[0]);
     }
     function bind() {
       var f = el.querySelector('#wf');
@@ -1794,25 +1815,32 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   var DAYS_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   function dayRoutine(d) { return routines.filter(function (r) { return r.days.indexOf(d) !== -1; })[0]; }
   function exCount(n) { return n + (n === 1 ? ' exercise' : ' exercises'); }
+  function renderTodayBar() {
+    var el = $('#today-bar'); if (!el) return;
+    var t = todayIdx(), tr = dayRoutine(t);
+    el.innerHTML = tr ? '<div class="fm-today-bar"><div><span class="fm-label">Today · ' + DAYS_FULL[t] + '</span><b>' + esc(tr.name) + '</b></div><button class="fm-btn fm-btn-primary fm-btn-sm" type="button" data-rs="' + tr.id + '">Start</button></div>'
+      : '<a class="fm-today-bar" href="#week" style="text-decoration:none;color:inherit"><div><span class="fm-label">My week</span><b>' + (routines.length ? 'Rest day today' : 'Plan your week') + '</b></div>' + ico('chev') + '</a>';
+  }
   function renderRoutines() {
+    renderTodayBar();
     var el = $('#routines'); if (!el) return;
     el.hidden = false;
     var t = todayIdx(), tr = dayRoutine(t), loose = routines.filter(function (r) { return !r.days.length; });
-    el.innerHTML = '<div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">My week</h2><span class="fm-muted" style="font-size:12px">Tap a day to plan it</span></div>' +
+    el.innerHTML = '<div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">Your plan</h2><span class="fm-muted" style="font-size:12px">Tap a day to plan it</span></div>' +
       tipHTML('week', 'Plan each day once, for example Monday: bench press, incline bench, triceps. When that day comes, tap Start and last time’s numbers are filled in for you.') +
       '<div class="fm-week">' + DAYS.map(function (d, i) {
         var r = dayRoutine(i);
         return '<button type="button" class="fm-wd' + (r ? ' fm-wd-on' : '') + (i === t ? ' fm-wd-today' : '') + '" data-day="' + i + '" aria-label="' + DAYS_FULL[i] + ': ' + (r ? esc(r.name) : 'rest') + '"><span>' + d + '</span><i></i><b>' + (r ? esc(r.name) : 'Rest') + '</b></button>';
       }).join('') + '</div>' +
       (tr ? '<div class="fm-today-r"><div><span class="fm-label">Today, ' + DAYS_FULL[t] + '</span><b>' + esc(tr.name) + '</b><span class="fm-muted">' + exCount(tr.exercises.length) + '</span></div><button class="fm-btn fm-btn-sm" type="button" data-day="' + t + '">View</button><button class="fm-btn fm-btn-primary fm-btn-sm" type="button" data-rs="' + tr.id + '">Start</button></div>'
-        : '<p class="fm-note" style="margin:0">Nothing planned for today. Rest, or log anything below.</p>') +
+        : '<p class="fm-note" style="margin:0">Nothing planned for today. Rest, or log anything on the Log page.</p>') +
       (loose.length ? '<div class="fm-rlist"><span class="fm-label">Other routines</span>' + loose.map(function (r) {
         return '<div class="fm-rrow"><button type="button" class="fm-rname" data-re="' + r.id + '"><b>' + esc(r.name) + '</b><span>Any day · ' + exCount(r.exercises.length) + '</span></button><button class="fm-btn fm-btn-sm" type="button" data-rs="' + r.id + '">Start</button></div>';
       }).join('') + '</div>' : '');
   }
   document.addEventListener('click', function (e) {
     var s2 = e.target.closest('[data-rs]'), ed = e.target.closest('[data-re]'), day = e.target.closest('[data-day]');
-    if (s2 && (s2.closest('#routines') || s2.closest('.fm-modal'))) { if ($('.fm-modal')) closeModal(); startRoutine(s2.dataset.rs, s2); }
+    if (s2 && (s2.closest('#routines,#today-bar') || s2.closest('.fm-modal'))) { if ($('.fm-modal')) closeModal(); startRoutine(s2.dataset.rs, s2); }
     else if (ed && (ed.closest('#routines') || ed.closest('.fm-modal'))) { if ($('.fm-modal')) closeModal(); editRoutine(ed.dataset.re, ed); }
     else if (day && (day.closest('#routines') || day.closest('.fm-modal'))) openDay(+day.dataset.day);
   });
@@ -2471,10 +2499,16 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   });
 
   // ---------- routing ----------
+  var PAGES = ['feed', 'log', 'week', 'me'], curPage = null;
   function route() {
     var h = location.hash, prof = /^#p-[a-z0-9_]{3,20}$/.test(h);
-    var p = (h === '#me' || h === '#dashboard') ? 'me' : h === '#feed' ? 'feed' : prof ? 'profile' : 'log';
+    var p = (h === '#me' || h === '#dashboard') ? 'me' : h === '#feed' ? 'feed' : h === '#week' ? 'week' : prof ? 'profile' : 'log';
+    var main = $('.fm-main'), oi = PAGES.indexOf(curPage), ni = PAGES.indexOf(p);
+    main.classList.remove('fm-in-l', 'fm-in-r');
+    if (oi !== -1 && ni !== -1 && oi !== ni) { void main.offsetWidth; main.classList.add(ni > oi ? 'fm-in-l' : 'fm-in-r'); }
+    curPage = p;
     $('#page-log').hidden = p !== 'log';
+    $('#page-week').hidden = p !== 'week';
     $('#page-dashboard').hidden = p !== 'me';
     $('#page-feed').hidden = p !== 'feed';
     $('#page-profile').hidden = p !== 'profile';
@@ -2486,6 +2520,39 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
+
+  // swipe left or right anywhere on a page to move between Friends, Log, My week and Me
+  (function () {
+    var sx = 0, sy = 0, st = 0, ok = false;
+    function blocked(t) {
+      if ($('.fm-modal') || $('.fm-welcome') || $('.fm-viewer') || $('.fm-scrim')) return true;
+      for (var el = t; el && el !== document.body; el = el.parentElement) {
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+        if (el.scrollWidth > el.clientWidth + 4) { var ox = getComputedStyle(el).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+      }
+      return false;
+    }
+    document.addEventListener('touchstart', function (e) {
+      ok = e.touches.length === 1 && !!e.target.closest('.fm-main') && PAGES.indexOf(curPage) !== -1 && !blocked(e.target);
+      if (ok) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!ok) return; ok = false;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - st > 700) return;
+      var i = PAGES.indexOf(curPage) + (dx < 0 ? 1 : -1);
+      if (i < 0 || i >= PAGES.length) return;
+      if (native.tap) native.tap();
+      location.hash = '#' + PAGES[i];
+      setS('form.swiped.v1', '1');
+    }, { passive: true });
+  })();
+  function swipeHint() {
+    if (getS('form.swiped.v1', '') || !window.matchMedia('(max-width:760px)').matches || $('.fm-welcome')) return;
+    var h = document.createElement('div'); h.className = 'fm-swipe-hint'; h.setAttribute('role', 'status');
+    h.textContent = 'Tip: swipe left or right to change pages'; document.body.appendChild(h);
+    setTimeout(function () { h.remove(); }, 4500);
+  }
 
   function renderNames() {
     var seen = {};
@@ -2499,7 +2566,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   }
   $('#prof-back').onclick = function () { if (history.length > 1) history.back(); else location.hash = '#feed'; };
 
-  recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); route(); welcome();
+  recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); route(); welcome(); setTimeout(swipeHint, 1500);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && social.ready) social.refreshIfStale(); });
   native.init();
   if ('serviceWorker' in navigator && !native.on) navigator.serviceWorker.register('sw.js').catch(function () {});
