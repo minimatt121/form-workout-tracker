@@ -182,7 +182,28 @@ button{font:inherit}
 .fm-welcome ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-3)}
 .fm-welcome li{display:flex;gap:var(--space-3);align-items:center;color:var(--ink-muted)}
 .fm-welcome li span{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--surface-raised);display:grid;place-items:center;color:var(--lime);flex:none}
-.fm-tabs{grid-template-columns:repeat(4,1fr)}
+.fm-tabs{grid-template-columns:repeat(5,1fr)}
+#tm-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tm-modes .fm-pill{justify-content:center;padding:0 4px;white-space:nowrap;font-size:13px}
+.fm-tm-phase{text-align:center;font-weight:600;color:var(--ink-muted);min-height:22px}
+.fm-tm[data-k=work] .fm-tm-phase,.fm-tm[data-k=done] .fm-tm-phase{color:var(--lime)}
+.fm-tm[data-k=ready] .fm-tm-phase{color:var(--flame)}
+.fm-tm-big{text-align:center;font-size:76px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fm-tm[data-k=done] .fm-tm-big{color:var(--lime)}
+.fm-tm-extra{text-align:center;font-size:13px;min-height:18px}
+.fm-tm-bar{height:6px;border-radius:3px;background:var(--surface-raised);overflow:hidden}
+.fm-tm-bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s linear}
+.fm-tm[data-k=rest] .fm-tm-bar i{background:var(--ink-muted)}
+.fm-tm-ctl{display:flex;gap:var(--space-2)}.fm-tm-ctl .fm-btn{flex:1;height:52px;font-size:16px}
+.fm-tm-laps{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto}
+.fm-tm-laps li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.fm-step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fm-step:last-child{border-bottom:0}
+.fm-step>div{display:flex;align-items:center;gap:8px}
+.fm-step b{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.fm-step [aria-pressed=true]{color:var(--lime);border-color:var(--lime)}
+.fm-tm-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:44;background:var(--lime);color:var(--on-lime);border:0;border-radius:var(--radius-pill);padding:9px 16px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
+@media (min-width:761px){.fm-tm-chip{bottom:20px}}
 .fm-week-page{max-width:620px}
 .fm-main{touch-action:pan-y;overflow-x:clip}
 .fm-peek{position:fixed!important;top:0;height:100vh;overflow:hidden;z-index:30;pointer-events:none;box-sizing:border-box;will-change:transform}
@@ -404,6 +425,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     <div class="fm-brand"><span class="fm-brand-mark">F</span>Form</div>
     <a class="fm-nav" href="#log" data-page="log"><svg class="fm-ico"><use href="#i-log"/></svg>Log</a>
     <a class="fm-nav" href="#week" data-page="week"><svg class="fm-ico"><use href="#i-cal"/></svg>My week</a>
+    <a class="fm-nav" href="#timer" data-page="timer"><svg class="fm-ico"><use href="#i-timer"/></svg>Timer</a>
     <a class="fm-nav" href="#feed" data-page="feed"><svg class="fm-ico"><use href="#i-feed"/></svg>Friends</a>
     <a class="fm-nav" href="#me" data-page="me"><svg class="fm-ico"><use href="#i-user"/></svg>Me</a>
   </nav>
@@ -419,7 +441,6 @@ input[type=range]{width:100%;accent-color:var(--lime)}
             <div class="fm-streak-flame"><svg class="fm-ico"><use href="#i-flame"/></svg></div>
             <div><div class="fm-streak-n" id="streak-n">0</div><div class="fm-streak-l" id="streak-l">day streak</div></div>
           </div>
-          <div id="today-bar"></div>
           <form class="fm-card fm-stack" style="gap:20px" id="form" novalidate>
             <div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">New workout</h2><span class="fm-muted" style="font-size:12px">Today</span></div>
             <label class="fm-field"><span class="fm-label">Exercise name</span><input class="fm-input" id="name" placeholder="e.g. Bench press" autocomplete="off" list="names" enterkeyhint="next"></label>
@@ -436,17 +457,6 @@ input[type=range]{width:100%;accent-color:var(--lime)}
             <p class="fm-error" id="err" role="alert"></p>
             <button class="fm-btn fm-btn-primary fm-btn-block" type="submit"><svg class="fm-ico"><use href="#i-plus"/></svg>Log workout</button>
           </form>
-          <section class="fm-card fm-stack" style="gap:12px" aria-label="Rest timer">
-            <div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">Rest timer</h2><span class="fm-muted" style="font-size:12px" id="timer-state">Ready</span></div>
-            <div class="fm-timer" id="timer"><div class="fm-timer-n" id="timer-n" aria-live="polite">1:30</div>
-              <div class="fm-timer-ctl"><button class="fm-btn fm-btn-primary fm-btn-sm" type="button" id="timer-go">Start</button><button class="fm-btn fm-btn-sm" type="button" id="timer-reset">Reset</button></div></div>
-            <div class="fm-pills" id="timer-pre" role="group" aria-label="Rest length">
-              <button class="fm-pill fm-pill-sm fm-pill-solid" data-s="60" aria-pressed="false">1:00</button>
-              <button class="fm-pill fm-pill-sm fm-pill-solid" data-s="90" aria-pressed="true">1:30</button>
-              <button class="fm-pill fm-pill-sm fm-pill-solid" data-s="120" aria-pressed="false">2:00</button>
-              <button class="fm-pill fm-pill-sm fm-pill-solid" data-s="180" aria-pressed="false">3:00</button>
-            </div>
-          </section>
         </div>
         <section class="fm-card fm-stack fm-history" style="gap:12px">
           <div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">Workout history</h2><span class="fm-muted" style="font-size:12px" id="count">0 entries</span></div>
@@ -467,6 +477,30 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       <div class="fm-head"><h1 class="fm-title">My week</h1><button class="fm-theme-btn" type="button" data-theme-open aria-label="Settings"><svg class="fm-ico"><use href="#i-gear"/></svg><span>Settings</span><i></i></button></div>
       <p class="fm-sub">Your training plan, day by day.</p>
       <section class="fm-card fm-stack fm-week-page" id="routines" style="gap:12px" hidden aria-label="My week"></section>
+    </section>
+
+    <!-- TIMER -->
+    <section id="page-timer" hidden>
+      <div class="fm-head"><h1 class="fm-title">Timer</h1><button class="fm-theme-btn" type="button" data-theme-open aria-label="Settings"><svg class="fm-ico"><use href="#i-gear"/></svg><span>Settings</span><i></i></button></div>
+      <p class="fm-sub">Rest, intervals, every minute or a stopwatch.</p>
+      <div class="fm-stack fm-week-page" id="tm-root" style="gap:16px">
+        <div class="fm-pills" id="tm-modes" role="group" aria-label="Timer type">
+          <button type="button" class="fm-pill fm-pill-sm" data-m="rest" aria-pressed="true">Rest</button>
+          <button type="button" class="fm-pill fm-pill-sm" data-m="int" aria-pressed="false">Intervals</button>
+          <button type="button" class="fm-pill fm-pill-sm" data-m="emom" aria-pressed="false">Every min</button>
+          <button type="button" class="fm-pill fm-pill-sm" data-m="stop" aria-pressed="false">Stopwatch</button>
+        </div>
+        <section class="fm-card fm-stack fm-tm" id="tm-card" style="gap:14px" aria-label="Timer">
+          <div class="fm-tm-phase" id="tm-phase" aria-live="polite">Ready</div>
+          <div class="fm-tm-big" id="tm-big" role="timer">1:30</div>
+          <div class="fm-tm-extra fm-muted" id="tm-extra"></div>
+          <div class="fm-tm-bar"><i id="tm-bar"></i></div>
+          <div class="fm-tm-ctl"><button class="fm-btn fm-btn-primary" type="button" id="tm-go">Start</button><button class="fm-btn" type="button" id="tm-side" hidden>Skip</button><button class="fm-btn" type="button" id="tm-reset">Reset</button></div>
+          <ol class="fm-tm-laps" id="tm-laps"></ol>
+        </section>
+        <section class="fm-card fm-stack" style="gap:12px" aria-label="Timer options"><h2 class="fm-card-title">Options</h2><div class="fm-stack" style="gap:8px" id="tm-opts"></div></section>
+        <section class="fm-card fm-stack" style="gap:0" aria-label="Sound and screen"><h2 class="fm-card-title" style="margin-bottom:4px">Sound and screen</h2><div id="tm-sound"></div></section>
+      </div>
     </section>
 
     <!-- DASHBOARD -->
@@ -499,10 +533,12 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     </section>
   </main>
 
+  <button type="button" class="fm-tm-chip" id="tm-chip" hidden></button>
   <nav class="fm-tabs" aria-label="Main">
     <a class="fm-tab" href="#feed" data-page="feed"><svg class="fm-ico"><use href="#i-feed"/></svg>Friends</a>
     <a class="fm-tab" href="#log" data-page="log"><svg class="fm-ico"><use href="#i-log"/></svg>Log</a>
     <a class="fm-tab" href="#week" data-page="week"><svg class="fm-ico"><use href="#i-cal"/></svg>My week</a>
+    <a class="fm-tab" href="#timer" data-page="timer"><svg class="fm-ico"><use href="#i-timer"/></svg>Timer</a>
     <a class="fm-tab" href="#me" data-page="me"><svg class="fm-ico"><use href="#i-user"/></svg>Me</a>
   </nav>
 </div>
@@ -1031,39 +1067,146 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     });
   }
 
-  // ---------- rest timer ----------
-  var tLen = 90, tLeft = 90, tEnd = 0, tInt = null, audio = null;
-  function tShow() {
-    var s = Math.max(0, Math.ceil(tLeft));
-    $('#timer-n').textContent = Math.floor(s / 60) + ':' + pad(s % 60);
-  }
-  function tStop(state) { clearInterval(tInt); tInt = null; $('#timer-go').textContent = 'Start'; $('#timer-state').textContent = state; }
-  function beep() {
-    try {
-      if (!audio) return;
-      var o = audio.createOscillator(), g = audio.createGain();
-      o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
-      g.gain.setValueAtTime(.2, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .6);
-      o.start(); o.stop(audio.currentTime + .6);
-    } catch (e) {}
-  }
-  $('#timer-go').onclick = function () {
-    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
-    if (tInt) { tLeft = (tEnd - Date.now()) / 1000; return tStop('Paused'); }
-    if (tLeft <= 0) tLeft = tLen;
-    $('#timer').classList.remove('fm-done');
-    tEnd = Date.now() + tLeft * 1000; this.textContent = 'Pause'; $('#timer-state').textContent = 'Resting';
-    tInt = setInterval(function () {
-      tLeft = (tEnd - Date.now()) / 1000; tShow();
-      if (tLeft <= 0) { tStop('Time to lift'); $('#timer').classList.add('fm-done'); beep(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
-    }, 250);
-  };
-  $('#timer-reset').onclick = function () { tStop('Ready'); tLeft = tLen; $('#timer').classList.remove('fm-done'); tShow(); };
-  $('#timer-pre').addEventListener('click', function (e) {
-    var b = e.target.closest('.fm-pill'); if (!b) return;
-    $$('#timer-pre .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    tLen = +b.dataset.s; tStop('Ready'); tLeft = tLen; $('#timer').classList.remove('fm-done'); tShow();
-  });
+  // ---------- timer page: rest, intervals, every minute, stopwatch ----------
+  var timer = (function () {
+    var cfg = { mode: 'rest', rest: 90, work: 30, irest: 15, rounds: 8, ready: true, every: 60, emom: 10, sound: true, vib: true, count: true, awake: true };
+    try { Object.assign(cfg, JSON.parse(localStorage.getItem('form.timer.v1')) || {}); } catch (e) {}
+    var MODES = {
+      rest: ['Rest', 'Counts down your rest between sets, then beeps.'],
+      int: ['Intervals', 'Work hard, then rest, for each round. Great for HIIT and circuits.'],
+      emom: ['Every minute', 'Start a set at the top of every minute (or interval). Rest for whatever is left.'],
+      stop: ['Stopwatch', 'Time anything. Tap Lap to mark each one.']
+    };
+    var PRESETS = [['Tabata', 20, 10, 8], ['HIIT 40/20', 40, 20, 10], ['30/30', 30, 30, 10], ['Circuit 45/15', 45, 15, 12]];
+    var segs = [], segI = 0, segEnd = 0, remain = 0, run = false, done = false, iv = null, lastCount = 0, audio = null, lock = null;
+    var swAcc = 0, swStart = 0, laps = [];
+    function keep() { try { localStorage.setItem('form.timer.v1', JSON.stringify(cfg)); } catch (e) {} }
+    function T(sec) { sec = Math.max(0, Math.ceil(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return (h ? h + ':' + pad(m) : m) + ':' + pad(sec % 60); }
+    function build() {
+      var a = [];
+      if (cfg.mode === 'rest') a.push({ l: 'Rest', s: cfg.rest, k: 'rest' });
+      if ((cfg.mode === 'int' || cfg.mode === 'emom') && cfg.ready) a.push({ l: 'Get ready', s: 10, k: 'ready' });
+      if (cfg.mode === 'int') for (var i = 1; i <= cfg.rounds; i++) { a.push({ l: 'Work', s: cfg.work, k: 'work', r: i }); if (cfg.irest && i < cfg.rounds) a.push({ l: 'Rest', s: cfg.irest, k: 'rest', r: i }); }
+      if (cfg.mode === 'emom') for (var j = 1; j <= cfg.emom; j++) a.push({ l: 'Go', s: cfg.every, k: 'work', r: j });
+      return a;
+    }
+    function rounds() { return cfg.mode === 'int' ? cfg.rounds : cfg.emom; }
+    function beep(f, d) {
+      if (!cfg.sound || !audio) return;
+      try { var o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+        g.gain.setValueAtTime(.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d); o.start(); o.stop(audio.currentTime + d); } catch (e) {}
+    }
+    function buzz(p) { if (!cfg.vib) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} if (native.tap) native.tap(); }
+    async function wake(on) {
+      try { if (on && cfg.awake && navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', function () { lock = null; }); } if (!on && lock) { lock.release(); lock = null; } } catch (e) { lock = null; }
+    }
+    function reset() {
+      run = false; done = false; clearInterval(iv); iv = null; wake(false);
+      segs = build(); segI = 0; remain = segs.length ? segs[0].s * 1000 : 0; lastCount = 0;
+      swAcc = 0; swStart = 0; laps = []; paint();
+    }
+    function cue(sg) { if (sg.k === 'work') { beep(1100, .4); buzz([300]); } else { beep(660, .4); buzz([150, 80, 150]); } }
+    function finish() {
+      run = false; done = true; clearInterval(iv); iv = null; wake(false);
+      beep(1320, .25); setTimeout(function () { beep(1320, .5); }, 300); buzz([250, 100, 250, 100, 400]); paint();
+    }
+    function tick() {
+      if (!run) return;
+      var now = Date.now();
+      if (cfg.mode !== 'stop') {
+        while (now >= segEnd) { segI++; if (segI >= segs.length) return finish(); segEnd += segs[segI].s * 1000; lastCount = 0; cue(segs[segI]); }
+        var left = Math.ceil((segEnd - now) / 1000);
+        if (cfg.count && segs[segI].s >= 5 && left <= 3 && left !== lastCount) { lastCount = left; beep(520, .12); }
+      }
+      paint();
+    }
+    function start() {
+      try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
+      if (done) reset();
+      run = true; wake(true);
+      if (cfg.mode === 'stop') swStart = Date.now();
+      else { if (!segs.length) segs = build(); segEnd = Date.now() + remain; if (segI === 0 && remain === segs[0].s * 1000) cue(segs[0]); }
+      clearInterval(iv); iv = setInterval(tick, cfg.mode === 'stop' ? 100 : 200); paint();
+    }
+    function pause() {
+      run = false; clearInterval(iv); iv = null; wake(false);
+      if (cfg.mode === 'stop') swAcc += Date.now() - swStart; else remain = Math.max(0, segEnd - Date.now());
+      paint();
+    }
+    function swNow() { return swAcc + (run ? Date.now() - swStart : 0); }
+    function SW(ms) { var t = Math.floor(ms / 100), d = t % 10, s2 = Math.floor(t / 10); return T(s2) + '.' + d; }
+    function step(key, label, val, d, min, max, fmtFn) {
+      return '<div class="fm-step"><span>' + label + '</span><div><button type="button" class="fm-btn fm-btn-icon fm-btn-sm" data-st="' + key + '" data-d="-' + d + '" data-min="' + min + '" aria-label="Less ' + label + '">−</button><b>' + (fmtFn ? fmtFn(val) : val) + '</b><button type="button" class="fm-btn fm-btn-icon fm-btn-sm" data-st="' + key + '" data-d="' + d + '" data-max="' + max + '" aria-label="More ' + label + '">+</button></div></div>';
+    }
+    function tog(key, label) { return '<div class="fm-step"><span>' + label + '</span><button type="button" class="fm-btn fm-btn-sm" data-tg="' + key + '" aria-pressed="' + !!cfg[key] + '">' + (cfg[key] ? 'On' : 'Off') + '</button></div>'; }
+    function opts() {
+      var m = cfg.mode, h = '<p class="fm-note" style="margin:0">' + MODES[m][1] + '</p>';
+      if (m === 'rest') h += '<div class="fm-pills" role="group" aria-label="Rest length">' + [30, 60, 90, 120, 180, 300].map(function (x) { return '<button type="button" class="fm-pill fm-pill-sm fm-pill-solid" data-rs-len="' + x + '" aria-pressed="' + (cfg.rest === x) + '">' + T(x) + '</button>'; }).join('') + '</div>' + step('rest', 'Rest length', cfg.rest, 15, 15, 1800, T);
+      if (m === 'int') h += '<div class="fm-pills" role="group" aria-label="Interval presets">' + PRESETS.map(function (x, i) { var on = cfg.work === x[1] && cfg.irest === x[2] && cfg.rounds === x[3]; return '<button type="button" class="fm-pill fm-pill-sm fm-pill-solid" data-pre="' + i + '" aria-pressed="' + on + '">' + x[0] + '</button>'; }).join('') + '</div>' +
+        step('work', 'Work', cfg.work, 5, 5, 600, T) + step('irest', 'Rest', cfg.irest, 5, 0, 600, T) + step('rounds', 'Rounds', cfg.rounds, 1, 1, 50) + tog('ready', '10 second get ready');
+      if (m === 'emom') h += step('every', 'Every', cfg.every, 15, 15, 600, T) + step('emom', 'Rounds', cfg.emom, 1, 1, 60) + tog('ready', '10 second get ready');
+      if (m === 'int' || m === 'emom') { var tot = build().reduce(function (a, b) { return a + b.s; }, 0); h += '<p class="fm-muted" style="font-size:13px;margin:0">Total time ' + T(tot) + '</p>'; }
+      return h;
+    }
+    function paint() {
+      var el = $('#tm-root'); if (!el) return;
+      var m = cfg.mode, sg = segs[segI], big, phase = '', k = 'idle', pct = 0, extra = '';
+      if (m === 'stop') { big = SW(swNow()); phase = run ? 'Running' : swAcc ? 'Paused' : 'Ready'; k = run ? 'work' : 'idle'; }
+      else if (done) { big = '0:00'; phase = m === 'rest' ? 'Rest over. Time to lift 💪' : 'All done. Nice work! 🎉'; k = 'done'; pct = 100; }
+      else {
+        var left = run ? (segEnd - Date.now()) / 1000 : remain / 1000; big = T(left);
+        phase = sg ? (sg.k === 'ready' ? 'Get ready' : sg.l + (sg.r && m !== 'rest' ? ' · Round ' + sg.r + ' of ' + rounds() : '')) : '';
+        if (!run && segI === 0 && sg && remain === sg.s * 1000) phase = 'Ready' + (m !== 'rest' ? ' · ' + rounds() + ' rounds' : '');
+        else if (!run) phase = 'Paused · ' + phase;
+        k = run || segI || (sg && remain !== sg.s * 1000) ? (sg ? sg.k : 'idle') : 'idle';
+        pct = sg ? Math.min(100, Math.max(0, 100 - left / sg.s * 100)) : 0;
+        if (m !== 'rest') { var tl = left + segs.slice(segI + 1).reduce(function (a, b) { return a + b.s; }, 0); extra = 'Total left ' + T(tl); }
+      }
+      var card = $('#tm-card'); card.dataset.k = k;
+      $('#tm-phase').textContent = phase; $('#tm-big').textContent = big; $('#tm-extra').textContent = extra;
+      $('#tm-bar').style.width = pct + '%'; $('#tm-bar').parentNode.hidden = m === 'stop';
+      $('#tm-go').innerHTML = run ? 'Pause' : done ? 'Start again' : (m === 'stop' ? swAcc : (segI || (sg && remain !== sg.s * 1000))) ? 'Resume' : 'Start';
+      var side = $('#tm-side');
+      side.hidden = !(m === 'stop' || m === 'int' || m === 'emom');
+      side.textContent = m === 'stop' ? 'Lap' : 'Skip';
+      side.disabled = m === 'stop' ? !run : !(run && !done);
+      $('#tm-laps').innerHTML = m === 'stop' && laps.length ? laps.map(function (l, i) { return '<li><span>Lap ' + (i + 1) + '</span><b>' + SW(l.split) + '</b><span class="fm-muted">' + SW(l.at) + '</span></li>'; }).reverse().join('') : '';
+      var chip = $('#tm-chip'), show = (run || done) && curPage !== 'timer';
+      chip.hidden = !show; if (show) chip.textContent = (done ? '✓ Timer done' : big + ' · ' + (m === 'stop' ? 'Stopwatch' : (sg && sg.k === 'ready' ? 'Get ready' : sg ? sg.l : ''))) + '  ›';
+    }
+    function paintAll() {
+      $$('#tm-modes .fm-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.m === cfg.mode)); });
+      $('#tm-opts').innerHTML = opts();
+      $('#tm-sound').innerHTML = tog('sound', 'Sound') + tog('count', '3, 2, 1 countdown beeps') + tog('vib', 'Vibrate') + tog('awake', 'Keep screen on while running');
+      paint();
+    }
+    function init() {
+      if (!$('#tm-root')) return;
+      $('#tm-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b || b.dataset.m === cfg.mode) return; cfg.mode = b.dataset.m; keep(); reset(); paintAll(); });
+      $('#tm-root').addEventListener('click', function (e) {
+        var b;
+        if ((b = e.target.closest('#tm-go'))) { run ? pause() : start(); return; }
+        if ((b = e.target.closest('#tm-reset'))) { reset(); return; }
+        if ((b = e.target.closest('#tm-side'))) {
+          if (cfg.mode === 'stop') { var now = swNow(), prev = laps.length ? laps[laps.length - 1].at : 0; laps.push({ at: now, split: now - prev }); buzz([40]); paint(); }
+          else if (run) { segEnd = Date.now(); tick(); }
+          return;
+        }
+        if ((b = e.target.closest('[data-st]'))) {
+          var key = b.dataset.st, d = +b.dataset.d, v = cfg[key] + d;
+          if (b.dataset.min != null) v = Math.max(+b.dataset.min, v); if (b.dataset.max != null) v = Math.min(+b.dataset.max, v);
+          cfg[key] = v; keep(); if (!run) reset(); paintAll(); return;
+        }
+        if ((b = e.target.closest('[data-rs-len]'))) { cfg.rest = +b.dataset.rsLen; keep(); reset(); paintAll(); return; }
+        if ((b = e.target.closest('[data-pre]'))) { var pr = PRESETS[+b.dataset.pre]; cfg.work = pr[1]; cfg.irest = pr[2]; cfg.rounds = pr[3]; keep(); reset(); paintAll(); return; }
+        if ((b = e.target.closest('[data-tg]'))) { cfg[b.dataset.tg] = !cfg[b.dataset.tg]; keep(); if (b.dataset.tg === 'ready' && !run) reset(); if (b.dataset.tg === 'awake') wake(run); paintAll(); }
+      });
+      $('#tm-chip').onclick = function () { location.hash = '#timer'; };
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && run) { wake(true); tick(); } });
+      reset(); paintAll();
+    }
+    return { init: init, paint: paint };
+  })();
 
   // ---------- welcome (first open only) ----------
   // ---------- first-time setup: name, look, week, done ----------
@@ -1818,14 +1961,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   var DAYS_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   function dayRoutine(d) { return routines.filter(function (r) { return r.days.indexOf(d) !== -1; })[0]; }
   function exCount(n) { return n + (n === 1 ? ' exercise' : ' exercises'); }
-  function renderTodayBar() {
-    var el = $('#today-bar'); if (!el) return;
-    var t = todayIdx(), tr = dayRoutine(t);
-    el.innerHTML = tr ? '<div class="fm-today-bar"><div><span class="fm-label">Today · ' + DAYS_FULL[t] + '</span><b>' + esc(tr.name) + '</b></div><button class="fm-btn fm-btn-primary fm-btn-sm" type="button" data-rs="' + tr.id + '">Start</button></div>'
-      : '<a class="fm-today-bar" href="#week" style="text-decoration:none;color:inherit"><div><span class="fm-label">My week</span><b>' + (routines.length ? 'Rest day today' : 'Plan your week') + '</b></div>' + ico('chev') + '</a>';
-  }
   function renderRoutines() {
-    renderTodayBar();
     var el = $('#routines'); if (!el) return;
     el.hidden = false;
     var t = todayIdx(), tr = dayRoutine(t), loose = routines.filter(function (r) { return !r.days.length; });
@@ -2502,16 +2638,18 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   });
 
   // ---------- routing ----------
-  var PAGES = ['feed', 'log', 'week', 'me'], curPage = null, skipAnim = false;
+  var PAGES = ['feed', 'log', 'week', 'timer', 'me'], curPage = null, skipAnim = false;
   function route() {
     var h = location.hash, prof = /^#p-[a-z0-9_]{3,20}$/.test(h);
-    var p = (h === '#me' || h === '#dashboard') ? 'me' : h === '#feed' ? 'feed' : h === '#week' ? 'week' : prof ? 'profile' : 'log';
+    var p = (h === '#me' || h === '#dashboard') ? 'me' : h === '#feed' ? 'feed' : h === '#week' ? 'week' : h === '#timer' ? 'timer' : prof ? 'profile' : 'log';
     var main = $('.fm-main'), oi = PAGES.indexOf(curPage), ni = PAGES.indexOf(p);
     main.classList.remove('fm-in-l', 'fm-in-r');
     if (!skipAnim && oi !== -1 && ni !== -1 && oi !== ni) { void main.offsetWidth; main.classList.add(ni > oi ? 'fm-in-l' : 'fm-in-r'); }
     curPage = p; skipAnim = false;
     $('#page-log').hidden = p !== 'log';
     $('#page-week').hidden = p !== 'week';
+    $('#page-timer').hidden = p !== 'timer';
+    timer.paint();
     $('#page-dashboard').hidden = p !== 'me';
     $('#page-feed').hidden = p !== 'feed';
     $('#page-profile').hidden = p !== 'profile';
@@ -2609,7 +2747,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   }
   $('#prof-back').onclick = function () { if (history.length > 1) history.back(); else location.hash = '#feed'; };
 
-  recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); route(); welcome(); setTimeout(swipeHint, 1500);
+  recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); timer.init(); route(); welcome(); setTimeout(swipeHint, 1500);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && social.ready) social.refreshIfStale(); });
   native.init();
   if ('serviceWorker' in navigator && !native.on) navigator.serviceWorker.register('sw.js').catch(function () {});
