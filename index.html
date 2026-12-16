@@ -14,9 +14,12 @@
 <meta name="claude:search" content="Form is a dark, phone-first workout tracker. You log strength, cardio or flexibility sessions, see a day streak, personal-best badges, searchable history and a dashboard of totals with weekly breakdowns. Lime accent on near-black, like a fitness app.">
 <meta name="description" content="Form — a dark, phone-first workout tracker.">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-latin-800-normal.woff2) format("woff2")}
 :root{
   --bg:#0b0d0c;--surface:#131614;--surface-raised:#1b1f1c;--line:#272c28;--line-strong:#3a413b;
   --ink:#f2f5f0;--ink-muted:#9aa39c;--ink-faint:#6f7871;
@@ -219,7 +222,8 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
 .fm-rrow{display:flex;align-items:center;gap:var(--space-3)}
 .fm-rname{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);cursor:pointer;padding:6px 0;display:flex;flex-direction:column}
 .fm-rname b{font-weight:600}.fm-rname span{font-size:12px;color:var(--ink-muted)}
-.fm-exrow .fm-row>*{min-width:0}.fm-exrow select{flex:2 1 0}.fm-exrow .fm-num{flex:1 1 0}
+.fm-exrow .fm-row>*{min-width:0}.fm-exrow select{flex:2 1 0;min-width:108px}.fm-exrow .fm-num{flex:1 1 0}.fm-exrow .fm-btn-icon{width:40px;height:40px;flex:none}
+.fm-exlab{display:flex;gap:var(--space-3);font-size:11px;color:var(--ink-muted)}.fm-exlab span{flex:1 1 0}.fm-exlab span:first-child{flex:2 1 0;min-width:108px}
 .fm-exrow{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md)}
 .fm-check{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md)}
 .fm-check-done{border-color:var(--lime);opacity:.75}
@@ -514,7 +518,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         if (P.App) P.App.addListener('backButton', function () {
           var v = document.querySelector('.fm-viewer'); if (v) return v.remove();
           if (document.querySelector('#modal-root .fm-scrim')) return closeModal();
-          if (location.hash && location.hash !== '#log') return history.back();
+          if (location.hash && location.hash !== '#log') { if (history.length > 1) return history.back(); location.hash = '#log'; return; }
           P.App.exitApp();
         });
         if (P.SplashScreen) safe(function () { return P.SplashScreen.hide(); });
@@ -576,7 +580,13 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   // ---------- storage ----------
   var workouts = [];
   try { workouts = (JSON.parse(localStorage.getItem(KEY)) || []).map(function (w) { return cleanW(w); }).filter(Boolean); } catch (e) { workouts = []; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(workouts)); } catch (e) {} }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(workouts)); }
+    catch (e) {
+      try { Object.keys(localStorage).filter(function (k) { return k.indexOf('form.backup.') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem(KEY, JSON.stringify(workouts)); return; } catch (e2) {}
+      var t = $('#err'); if (t) t.textContent = 'Your phone\u2019s storage for Form is full. Open Settings and save a backup, or remove the background photo.';
+    }
+  }
 
   // ---------- dates ----------
   function startOfDay(d) { d = new Date(d); d.setHours(0, 0, 0, 0); return d; }
@@ -666,7 +676,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     $$('#filters .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     renderList();
   });
-  $('#q').addEventListener('input', renderList);
+  $('#q').addEventListener('input', function () { listLimit = 60; renderList(); });
   $('#list').addEventListener('click', function (e) { var c = e.target.closest('.fm-hist'); if (c) openEdit(c.dataset.id, c); });
 
   function inRange(w) {
@@ -695,16 +705,19 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         : '<div class="fm-empty"><div class="fm-empty-ico">' + ico('log') + '</div><b>No workouts yet</b><span>Log your first workout to start your history.</span></div>';
       return;
     }
-    $('#list').innerHTML = items.map(function (w) {
+    var shown = items.slice(0, listLimit);
+    $('#list').innerHTML = shown.map(function (w) {
       var glow = w.isPB && w.id === justLogged ? ' fm-hist-glow' : '';
       return '<article class="fm-hist' + (w.isPB ? ' fm-hist-pb' : '') + glow + '" data-id="' + esc(w.id) + '" tabindex="0" role="button" aria-label="Edit ' + esc(w.name) + '">' +
         '<div class="fm-hist-top"><span class="fm-hist-name">' + esc(w.name) + '</span>' + (w.isPB ? '<span class="fm-pb">' + ico('trophy') + 'Personal best</span>' : '') + '</div>' +
         '<div class="fm-hist-meta">' + meta(w) + '</div>' +
         '<div class="fm-hist-top"><span class="fm-hist-type"><span style="color:' + TYPE_COLOR[w.type] + ';display:inline-flex">' + ico(w.type) + '</span>' + TYPE_NAME[w.type] + '</span><span class="fm-muted" style="font-size:12px">' + relTime(w.loggedAt) + '</span></div>' +
         '</article>';
-    }).join('');
+    }).join('') + (items.length > shown.length ? '<button class="fm-btn fm-btn-block fm-btn-sm" type="button" id="more-hist">Show more (' + (items.length - shown.length) + ' left)</button>' : '');
     justLogged = null;
   }
+  var listLimit = 60;
+  document.addEventListener('click', function (e) { if (e.target.closest('#more-hist')) { listLimit += 120; renderList(); } });
 
   // ---------- streak ----------
   function streak() {
@@ -787,9 +800,15 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   }
   function closeModal() { $('#modal-root').innerHTML = ''; if (lastFocus) lastFocus.focus(); }
   document.addEventListener('keydown', function (e) {
-    var m = $('.fm-modal'); if (!m) return;
-    if (e.key === 'Escape') closeModal();
-    if (e.key === 'Tab') { var f = $$('.fm-modal button, .fm-modal input, .fm-modal a'), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+    var v = $('.fm-viewer');
+    if (v) { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); if (e.key === 'Escape') v.remove(); else v.querySelector('button').focus(); } return; }
+    var m = $('#modal-root .fm-modal') || $('.fm-welcome'); if (!m) return;
+    if (e.key === 'Escape' && m.classList.contains('fm-modal')) return closeModal();
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.slice.call(m.querySelectorAll('button, input, select, textarea, a[href], summary')).filter(function (x) { return !x.disabled && x.type !== 'file' && x.offsetParent !== null && !x.closest('[hidden]'); });
+    if (!f.length) return;
+    var i = f.indexOf(document.activeElement); e.preventDefault();
+    f[(i === -1 ? 0 : i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
   });
 
   // ---------- themes ----------
@@ -814,6 +833,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     r.setProperty('color-scheme', t.dark ? 'dark' : 'light');
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t.c[0]);
     native.statusBar(t.c[0], !!t.dark);
+    r.setProperty('--danger', t.dark ? '#ff6b6b' : '#c62828'); r.setProperty('--flame', t.dark ? '#ff8a3d' : '#c2410c');
+    if (!t.dark) r.setProperty('--ink-faint', t.id === 'blush' ? '#7a6a6e' : '#68716a');
     var hx = t.c[0].replace('#', ''); r.setProperty('--bg-veil', 'rgba(' + parseInt(hx.slice(0, 2), 16) + ',' + parseInt(hx.slice(2, 4), 16) + ',' + parseInt(hx.slice(4, 6), 16) + ',.76)');
     try { localStorage.setItem(TH_KEY, t.id); } catch (e) {}
     $$('.fm-sw').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.th === t.id)); });
@@ -959,7 +980,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       social.accountHTML() +
       '<div class="fm-sec">Setup</div><div class="fm-links"><button type="button" id="s-redo">Redo the setup steps' + ico('chev') + '</button></div>' +
       '<div class="fm-sec">About</div><div class="fm-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a></div>' +
-      '<p class="fm-note">Form · version 2.4</p></div></div>';
+      '<p class="fm-note">Form · version 2.5</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -1181,7 +1202,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       var m = (err && (err.message || err.error_description)) || 'Something went wrong. Try again.';
       if (/Invalid login/i.test(m)) return 'Wrong email or password.';
       if (/already registered/i.test(m)) return 'That email already has an account. Sign in instead.';
-      if (/not authorized|email_address_not_authorized/i.test(m)) return 'Sign-ups are not open yet. Ask Peter to finish setting up accounts.';
+      if (/not authorized|email_address_not_authorized/i.test(m)) return 'Sign-ups aren\u2019t open yet. Please try again later.';
       if (/rate limit/i.test(m)) return 'Too many attempts. Wait a few minutes and try again.';
       if (/Failed to fetch|NetworkError/i.test(m)) return 'No connection. Check your internet and try again.';
       if (/Password should/i.test(m)) return 'Use a password with at least 6 characters.';
@@ -1210,7 +1231,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       var up = authMode === 'up';
       return '<form class="fm-card fm-stack fm-auth" id="auth" novalidate style="gap:16px">' +
         '<div class="fm-pills" id="auth-mode"><button type="button" class="fm-pill fm-pill-solid" data-m="up" aria-pressed="' + up + '">Create account</button><button type="button" class="fm-pill fm-pill-solid" data-m="in" aria-pressed="' + !up + '">Sign in</button></div>' +
-        '<p class="fm-auth-msg">' + (up ? 'Make an account to add friends, share workouts and post photos. Your workout log stays on your phone.' : 'Welcome back.') + '</p>' +
+        '<p class="fm-auth-msg">' + (up ? 'Make an account to add friends, share workouts and post photos. Your log is backed up to your account, and you choose whether friends can see it.' : 'Welcome back.') + '</p>' +
         (up ? '<label class="fm-field"><span class="fm-label">Your name</span><input class="fm-input" id="a-name" autocomplete="name" value="' + esc(userName) + '"></label>' +
           '<label class="fm-field"><span class="fm-label">Username (friends find you by this)</span><input class="fm-input" id="a-user" autocomplete="username" autocapitalize="none" placeholder="e.g. peter_lifts"></label>' : '') +
         '<label class="fm-field"><span class="fm-label">Email</span><input class="fm-input" id="a-email" type="email" autocomplete="email" autocapitalize="none"></label>' +
@@ -1265,13 +1286,14 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       var r = await sb.from('posts').select('id,user_id,workout,caption,photo_path,media,tagged,created_at,profiles(username,display_name),likes(user_id,kind),comments(count)').order('created_at', { ascending: false }).limit(40);
       loadingFeed = false;
       if (r.error) { state = 'error'; return render(); }
-      posts = r.data || [];
+      await loadBlocks();
+      posts = (r.data || []).filter(function (p) { return !blocked[p.user_id]; });
       var paths = [];
       posts.forEach(function (p) { if (p.photo_path) paths.push(p.photo_path); (p.media || []).forEach(function (m) { paths.push(m.path); }); });
-      paths = paths.filter(function (x) { return !urls[x]; });
+      paths = paths.filter(function (x) { return !urls[x] || urls[x].exp < Date.now() + 600000; });
       if (paths.length) {
         var u = await sb.storage.from('photos').createSignedUrls(paths, 60 * 60 * 6);
-        (u.data || []).forEach(function (x) { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+        (u.data || []).forEach(function (x) { if (x.signedUrl) urls[x.path] = { url: x.signedUrl, exp: Date.now() + 6 * 3600000 }; });
       }
       if (state === 'in') render();
     }
@@ -1286,14 +1308,14 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       var nc = (p.comments && p.comments[0] && p.comments[0].count) || 0;
       return '<article class="fm-post" data-post="' + p.id + '">' +
         '<div class="fm-post-head"><span class="fm-av">' + initial(who.display_name) + '</span><a class="fm-who" href="#p-' + esc(who.username || '') + '"><b>' + esc(who.display_name || '') + '</b><span>@' + esc(who.username || '') + ' · ' + ago(p.created_at) + '</span></a>' +
-        (mine ? '<button class="fm-act" data-act="del" aria-label="Delete post">' + ico('trash') + '</button>' : '') + '</div>' +
+        (mine ? '<button class="fm-act" data-act="del" aria-label="Delete post">' + ico('trash') + '</button>' : '<button class="fm-act" data-act="more" aria-label="Report or block">⋯</button>') + '</div>' +
         '<div class="fm-post-body"><div class="fm-post-wk"><div class="fm-hist-top"><span class="fm-hist-name">' + esc(w.name || 'Workout') + '</span>' + (w.isPB ? '<span class="fm-pb">' + ico('trophy') + 'Personal best</span>' : '') + '</div>' +
         '<div class="fm-hist-meta">' + (TYPE_NAME[w.type] ? meta(w) : '') + '</div>' +
         '<span class="fm-hist-type"><span style="color:' + (TYPE_COLOR[w.type] || 'var(--ink-muted)') + ';display:inline-flex">' + ico(TYPE_NAME[w.type] ? w.type : 'misc') + '</span>' + (TYPE_NAME[w.type] || 'Workout') + '</span></div>' +
         (tags.length ? '<p class="fm-with">Trained with ' + tags.map(esc).join(', ') + '</p>' : '') +
         (p.caption ? '<p class="fm-post-cap">' + esc(p.caption) + '</p>' : '') + '</div>' +
         (media.length ? '<div class="fm-gal">' + media.map(function (m) {
-          var u = urls[m.path]; if (!u) return '';
+          var u = urls[m.path] && urls[m.path].url; if (!u) return '';
           return m.type === 'video' ? '<video controls playsinline preload="metadata" src="' + esc(u) + '"></video>' : '<img alt="Photo from ' + esc(who.display_name || 'a friend') + '" loading="lazy" src="' + esc(u) + '">';
         }).join('') + '</div>' + (media.length > 1 ? '<div class="fm-gal-n">' + media.length + ' items · swipe to see more</div>' : '') : '') +
         '<div class="fm-post-act"><button class="fm-act" data-act="react" aria-expanded="false" aria-label="React">' + (myR ? '<span style="font-size:18px">' + EMO[myR.kind] + '</span>' : ico('heart') + '<span>React</span>') + '</button>' +
@@ -1351,6 +1373,10 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.innerHTML = 'Tap again to delete'; return; }
         var d = await sb.from('posts').delete().eq('id', id);
         if (!d.error) { var rm = (p.media || []).map(function (m) { return m.path; }); if (p.photo_path) rm.push(p.photo_path); if (rm.length) sb.storage.from('photos').remove(rm); posts = posts.filter(function (x) { return x.id !== id; }); render(); }
+      } else if (act === 'more') {
+        reportOrBlock({ user: p.user_id, name: (p.profiles && p.profiles.display_name) || 'this person', post: p.id });
+      } else if (act === 'crep') {
+        reportOrBlock({ user: b.dataset.u, comment: +b.dataset.c, name: 'this person', reportOnly: true });
       } else if (act === 'cdel') {
         var c = await sb.from('comments').delete().eq('id', +b.dataset.c);
         if (!c.error) loadComments(art, id);
@@ -1362,8 +1388,10 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       var list = r.data || [];
       art.querySelector('[data-act=cmt] span').textContent = list.length;
       box.innerHTML = list.map(function (c) {
+        if (blocked[c.user_id]) return '';
         var can = c.user_id === me.id || (p && p.user_id === me.id);
-        return '<div class="fm-cmt"><p><b>' + esc((c.profiles && c.profiles.display_name) || '') + '</b>' + esc(c.body) + '</p>' + (can ? '<button data-act="cdel" data-c="' + c.id + '" aria-label="Delete comment">Delete</button>' : '') + '</div>';
+        return '<div class="fm-cmt"><p><b>' + esc((c.profiles && c.profiles.display_name) || '') + '</b>' + esc(c.body) + '</p>' + (can ? '<button data-act="cdel" data-c="' + c.id + '" aria-label="Delete comment">Delete</button>' : '') +
+          (c.user_id !== me.id ? '<button data-act="crep" data-c="' + c.id + '" data-u="' + esc(c.user_id) + '" aria-label="Report comment">Report</button>' : '') + '</div>';
       }).join('') + '<form class="fm-row" style="flex-wrap:nowrap" novalidate><input class="fm-input" placeholder="Write a comment" maxlength="500" aria-label="Write a comment"><button class="fm-btn fm-btn-primary fm-btn-sm" type="submit">Send</button></form>';
       box.querySelector('form').addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -1414,12 +1442,12 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       $('#scrim').addEventListener('click', function (e) { if (e.target.id === 'scrim') closeModal(); });
       function paintPrev() {
         $('#sh-prev').innerHTML = files.map(function (f, i) {
-          var u = URL.createObjectURL(f.file);
+          var u = f.url || (f.url = URL.createObjectURL(f.file));
           return '<div class="fm-thumb">' + (f.video ? '<video src="' + u + '" muted playsinline></video><span class="fm-vtag">Video</span>' : '<img alt="" src="' + u + '">') + '<button type="button" data-rm="' + i + '" aria-label="Remove">' + ico('x') + '</button></div>';
         }).join('');
         $('#sh-pick').hidden = files.length >= 6;
       }
-      $('#sh-prev').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (b) { files.splice(+b.dataset.rm, 1); paintPrev(); } });
+      $('#sh-prev').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (b) { var gone = files.splice(+b.dataset.rm, 1)[0]; if (gone && gone.url) URL.revokeObjectURL(gone.url); paintPrev(); } });
       function videoLength(f) {
         return new Promise(function (ok) { var v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = function () { ok(v.duration); URL.revokeObjectURL(v.src); }; v.onerror = function () { ok(0); }; v.src = URL.createObjectURL(f); });
       }
@@ -1467,6 +1495,41 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     }
     function friendList() { return links.filter(function (l) { return l.status === 'accepted'; }).map(function (l) { return Object.assign({ id: l.requester === me.id ? l.addressee : l.requester }, other(l)); }); }
 
+    // --- report & block (required by the app stores for shared content) ---
+    var blocked = {};
+    async function loadBlocks() { var r = await sb.from('blocks').select('blocked'); blocked = {}; (r.data || []).forEach(function (x) { blocked[x.blocked] = 1; }); }
+    var REASONS = [['spam', 'Spam'], ['harassment', 'Bullying or harassment'], ['nudity', 'Nudity or sexual content'], ['violence', 'Violence'], ['hate', 'Hate speech'], ['self-harm', 'Self-harm'], ['other', 'Something else']];
+    function reportOrBlock(o) {
+      lastFocus = document.activeElement;
+      var reason = null;
+      $('#modal-root').innerHTML = '<div class="fm-scrim" id="scrim"><div class="fm-modal fm-stack" style="gap:14px" role="dialog" aria-modal="true" aria-labelledby="mt">' +
+        '<div class="fm-modal-head" style="margin:0"><div><h3 class="fm-card-title" id="mt">' + (o.reportOnly ? 'Report comment' : 'Report or block') + '</h3><div class="fm-modal-sub">Reports are private. The person isn\u2019t told who reported them.</div></div><button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
+        '<div class="fm-field"><span class="fm-label">What\u2019s wrong?</span><div class="fm-pills" id="rp-r">' + REASONS.map(function (r) { return '<button type="button" class="fm-pill fm-pill-sm fm-pill-solid" data-v="' + r[0] + '" aria-pressed="false">' + r[1] + '</button>'; }).join('') + '</div></div>' +
+        '<label class="fm-field"><span class="fm-label">More details (optional)</span><textarea class="fm-input" id="rp-d" maxlength="500"></textarea></label>' +
+        '<p class="fm-auth-msg" id="rp-m" role="alert"></p><button class="fm-btn fm-btn-primary fm-btn-block" type="button" id="rp-go">Send report</button>' +
+        (o.reportOnly ? '' : '<button class="fm-btn fm-btn-danger fm-btn-block" type="button" id="rp-block">Block ' + esc(o.name) + '</button><p class="fm-note" style="margin:0">Blocking removes them as a friend, hides their posts and comments, and stops them sending you requests. They aren\u2019t told.</p>') + '</div></div>';
+      $('#mclose').onclick = closeModal; $('#mclose').focus();
+      $('#scrim').addEventListener('click', function (e) { if (e.target.id === 'scrim') closeModal(); });
+      $('#rp-r').addEventListener('click', function (e) { var b = e.target.closest('.fm-pill'); if (!b) return; reason = b.dataset.v; $$('#rp-r .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+      $('#rp-go').onclick = async function () {
+        if (!reason) return msg('#rp-m', 'Pick a reason.', true);
+        this.disabled = true;
+        var r = await sb.from('reports').insert({ reporter: me.id, target_user: o.user || null, post_id: o.post || null, comment_id: o.comment || null, reason: reason, details: $('#rp-d').value.trim() || null });
+        if (r.error) { this.disabled = false; return msg('#rp-m', 'Couldn\u2019t send the report. Try again later.', true); }
+        $('#rp-go').textContent = 'Report sent. Thank you'; msg('#rp-m', 'Thanks. We review reports and remove content that breaks the rules.');
+      };
+      if ($('#rp-block')) { var armed = false; $('#rp-block').onclick = async function () {
+        if (!armed) { armed = true; this.textContent = 'Tap again to block'; return; }
+        this.disabled = true;
+        var r = await sb.from('blocks').insert({ blocker: me.id, blocked: o.user });
+        if (r.error && !/duplicate/i.test(r.error.message)) { this.disabled = false; return msg('#rp-m', 'Couldn\u2019t block right now. Try again later.', true); }
+        var l = links.filter(function (x) { return x.requester === o.user || x.addressee === o.user; });
+        for (var i = 0; i < l.length; i++) await sb.from('friendships').delete().eq('id', l[i].id);
+        blocked[o.user] = 1; closeModal(); loadLinks(); loadFeed();
+      }; }
+    }
+    async function unblock(id) { await sb.from('blocks').delete().eq('blocker', me.id).eq('blocked', id); delete blocked[id]; if ($('#fr')) paintPeople(); loadFeed(); }
+
     // --- friends ---
     async function loadLinks() {
       if (!me) return;
@@ -1487,6 +1550,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         (inc.length ? '<div class="fm-sec">Friend requests</div><div>' + inc.map(function (l) { return person(l.req, '<button class="fm-btn fm-btn-primary" data-fa="acc" data-l="' + l.id + '">Accept</button><button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Decline</button>'); }).join('') + '</div>' : '') +
         '<div class="fm-sec">Friends (' + fr.length + ')</div>' +
         (fr.length ? '<div>' + fr.map(function (l) { return person(other(l), '<button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Remove</button>'); }).join('') + '</div>' : '<p class="fm-note">No friends yet. Search for their username above, or invite them.</p>') +
+        (Object.keys(blocked).length ? '<div class="fm-sec">Blocked</div><p class="fm-note" style="margin:0">' + Object.keys(blocked).length + (Object.keys(blocked).length === 1 ? ' person' : ' people') + ' blocked. <button type="button" class="fm-link" id="fr-unb">Unblock all</button></p>' : '') +
         (out.length ? '<div class="fm-sec">Sent requests</div><div>' + out.map(function (l) { return person(l.add, '<button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Cancel</button>'); }).join('') + '</div>' : '');
     }
     function relation(id) {
@@ -1510,6 +1574,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       paintPeople();
       $('#scrim').addEventListener('click', async function (e) {
         if (e.target.id === 'scrim') return closeModal();
+        if (e.target.closest('#fr-unb')) { var ids = Object.keys(blocked); for (var i = 0; i < ids.length; i++) await unblock(ids[i]); return; }
         var b = e.target.closest('[data-fa]'); if (!b) return;
         b.disabled = true;
         var r;
@@ -1572,7 +1637,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         loadMe();
       },
       onShow: function () { if (me) { loadFeed(); loadLinks(); } },
+      refreshIfStale: function () { if (me && Object.keys(urls).some(function (k) { return urls[k].exp < Date.now() + 600000; })) loadFeed(); },
       share: function (id) { if (!me) { location.hash = '#feed'; return; } share(id); },
+      reportUser: function (id, name) { if (me) reportOrBlock({ user: id, name: name }); },
       client: function () { return sb; }, me: function () { return me; }, friends: function () { return me ? friendList() : []; },
       accountHTML: accountHTML, bindAccount: bindAccount
     };
@@ -1677,6 +1744,10 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         if (!l) routines.push(rr); else if (rr.updatedAt > (l.updatedAt || 0)) Object.assign(l, rr); else if ((l.updatedAt || 0) > rr.updatedAt) pend.r[l.id] = pend.r[l.id] || 1;
       });
       routines.forEach(function (r) { if (!rseen[r.id]) pend.r[r.id] = pend.r[r.id] || 1; });
+      for (var dd = 0; dd < 7; dd++) {
+        var claim = routines.filter(function (r) { return r.days.indexOf(dd) !== -1; }).sort(function (x, y) { return (y.updatedAt || 0) - (x.updatedAt || 0); });
+        claim.slice(1).forEach(function (r) { r.days = r.days.filter(function (x) { return x !== dd; }); r.updatedAt = Date.now(); pend.r[r.id] = Date.now(); });
+      }
       workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
       recomputePBs(); save(); saveRoutines(); renderAll();
       doneFor = meId; keep(); flush();
@@ -1814,6 +1885,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       '<div class="fm-row" style="flex-wrap:nowrap"><input class="fm-input" data-f="name" placeholder="Exercise, e.g. Bench press" value="' + esc(x.name || '') + '" aria-label="Exercise name" list="names">' +
       '<button class="fm-btn fm-btn-icon" type="button" data-up="' + i + '" aria-label="Move up">↑</button><button class="fm-btn fm-btn-icon" type="button" data-dn="' + i + '" aria-label="Move down">↓</button>' +
       '<button class="fm-btn fm-btn-icon" type="button" data-x="' + i + '" aria-label="Remove exercise">' + ico('x') + '</button></div>' +
+      '<div class="fm-exlab" aria-hidden="true"><span>Type</span>' + (str ? '<span>Sets</span><span>Reps</span><span>' + U() + '</span>' : '<span>Minutes</span>') + '</div>' +
       '<div class="fm-row" style="flex-wrap:nowrap"><select class="fm-input" data-f="type" aria-label="Type">' + ['strength', 'cardio', 'flexibility', 'misc'].map(function (t) { return '<option value="' + t + '"' + (t === x.type ? ' selected' : '') + '>' + TYPE_NAME[t] + '</option>'; }).join('') + '</select>' +
       (str ? '<input class="fm-input fm-num" data-f="sets" inputmode="numeric" placeholder="Sets" value="' + (x.sets || '') + '" aria-label="Sets"><input class="fm-input fm-num" data-f="reps" inputmode="numeric" placeholder="Reps" value="' + (x.reps || '') + '" aria-label="Reps"><input class="fm-input fm-num" data-f="weightKg" inputmode="decimal" placeholder="' + U() + '" value="' + (x.weightKg ? Math.round(toDisp(x.weightKg) * 100) / 100 : '') + '" aria-label="Weight in ' + U() + '">'
         : '<input class="fm-input fm-num" data-f="durationMin" inputmode="decimal" placeholder="Minutes" value="' + (x.durationMin || '') + '" aria-label="Minutes">') +
@@ -1870,6 +1942,11 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       if (!draft.name) return ($('#r-err').textContent = 'Give your routine a name.');
       if (!draft.exercises.length) return ($('#r-err').textContent = 'Add at least one exercise.');
       draft.updatedAt = Date.now();
+      routines.forEach(function (o) {
+        if (o.id === draft.id) return;
+        var before = o.days.length; o.days = o.days.filter(function (d) { return draft.days.indexOf(d) === -1; });
+        if (o.days.length !== before) { o.updatedAt = Date.now(); sync.r(o.id); }
+      });
       if (r) Object.assign(r, draft); else routines.push(draft);
       saveRoutines(); sync.r(draft.id); closeModal(); renderRoutines();
       if (presetDay != null) openDay(presetDay);
@@ -2137,7 +2214,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
           (photos.length ? '<div class="fm-thumbs" id="b-thumbs">' + photos.slice(-8).map(function (e) { return '<img data-bp="' + e.id + '" alt="Progress photo ' + e.date + '">'; }).join('') + '</div>' + (photos.length > 1 ? '<button class="fm-btn fm-btn-sm fm-btn-block" type="button" id="b-cmp">Compare first and latest photo</button>' : '') : '') +
           '<button class="fm-link" type="button" id="b-list">See all entries</button>') + '</section>';
     }
-    function paintThumbs() { $$('[data-bp]').forEach(function (img) { getPhoto(img.dataset.bp).then(function (b) { if (b) img.src = URL.createObjectURL(b); }); }); }
+    var thumbURL = {};
+    function paintThumbs() { $$('[data-bp]').forEach(function (img) { var id = img.dataset.bp; if (thumbURL[id]) { img.src = thumbURL[id]; return; } getPhoto(id).then(function (b) { if (b) { thumbURL[id] = URL.createObjectURL(b); img.src = thumbURL[id]; } }); }); }
+    function forgetThumb(id) { if (thumbURL[id]) { URL.revokeObjectURL(thumbURL[id]); delete thumbURL[id]; } }
     function addBody(entry) {
       var e = entry || { id: uid(), date: localDT(new Date()).slice(0, 10) }, file = null;
       modal(entry ? 'Edit body entry' : 'Add body entry', 'Private · stays on this phone',
@@ -2149,13 +2228,13 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         (entry ? '<button class="fm-btn fm-btn-danger fm-btn-block" type="button" id="b-del">Delete entry</button>' : ''));
       $('#b-pick').onclick = function () { $('#b-file').click(); };
       $('#b-file').onchange = function () { file = this.files[0] || null; $('#b-pn').textContent = file ? 'Photo selected.' : ''; };
-      if ($('#b-del')) { var armed = false; $('#b-del').onclick = function () { if (!armed) { armed = true; this.textContent = 'Tap again to delete'; return; } body = body.filter(function (x) { return x.id !== e.id; }); if (e.photo) delPhoto(e.id); saveBody(); closeModal(); renderMeExtra(); }; }
+      if ($('#b-del')) { var armed = false; $('#b-del').onclick = function () { if (!armed) { armed = true; this.textContent = 'Tap again to delete'; return; } body = body.filter(function (x) { return x.id !== e.id; }); if (e.photo) { delPhoto(e.id); forgetThumb(e.id); } saveBody(); closeModal(); renderMeExtra(); }; }
       $('#b-save').onclick = async function () {
         var w = parseFloat(String($('#b-w').value).replace(',', '.'));
         var out = { id: e.id, date: $('#b-date').value || e.date, photo: e.photo };
         if (w > 0) out.weightKg = toKg(w);
         $$('[data-m]').forEach(function (i) { var v = parseFloat(String(i.value).replace(',', '.')); if (v > 0) out[i.dataset.m] = v; });
-        if (file) { try { await putPhoto(e.id, await shrink(file, 1280)); out.photo = true; } catch (er) { $('#b-err').textContent = 'Could not save that photo.'; return; } }
+        if (file) { try { await putPhoto(e.id, await shrink(file, 1280)); forgetThumb(e.id); out.photo = true; } catch (er) { $('#b-err').textContent = 'Could not save that photo.'; return; } }
         if (!out.weightKg && !out.photo && !MEAS.some(function (m) { return out[m[0]]; })) { $('#b-err').textContent = 'Add a weight, a measurement or a photo.'; return; }
         body = body.filter(function (x) { return x.id !== e.id; }).concat([out]); saveBody(); closeModal(); renderMeExtra();
       };
@@ -2171,8 +2250,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     function compare() {
       var ph = body.filter(function (e) { return e.photo; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }), a = ph[0], b = ph[ph.length - 1];
       modal('Before and after', esc(a.date) + ' → ' + esc(b.date), '<div class="fm-ba" id="ba"><img id="ba-b" alt="Latest photo"><div class="fm-ba-top" id="ba-top"><img id="ba-a" alt="First photo"></div><span class="fm-ba-l">Before</span><span class="fm-ba-r">After</span></div><input type="range" min="0" max="100" value="50" id="ba-s" aria-label="Slide between before and after">');
-      getPhoto(a.id).then(function (x) { if (x) $('#ba-a').src = URL.createObjectURL(x); });
-      getPhoto(b.id).then(function (x) { if (x) $('#ba-b').src = URL.createObjectURL(x); });
+      var once = function (img) { img.onload = function () { URL.revokeObjectURL(img.src); }; return img; };
+      getPhoto(a.id).then(function (x) { if (x) once($('#ba-a')).src = URL.createObjectURL(x); });
+      getPhoto(b.id).then(function (x) { if (x) once($('#ba-b')).src = URL.createObjectURL(x); });
       $('#ba-s').oninput = function () { $('#ba-top').style.width = this.value + '%'; };
     }
     document.addEventListener('click', function (e) {
@@ -2346,8 +2426,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       var sb = social.client(), me = social.me(); if (!sb || !me) return;
       if (nudgesIn.some(function (x) { return !x.answered_at; })) sb.from('nudges').update({ answered_at: new Date().toISOString() }).eq('to_user', me.id).is('answered_at', null).then(function () { loadSocial(); });
     }
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-rb]'); if (b) social.reportUser(b.dataset.rb, b.dataset.name); });
     function friendActions(who) {
-      return '<div class="fm-row"><button class="fm-btn fm-btn-primary fm-btn-sm" style="flex:1" type="button" data-spot="' + who.id + '">Spot me 💪</button><button class="fm-btn fm-btn-sm" style="flex:1" type="button" data-duel="' + who.id + '" data-name="' + esc(who.display_name.split(' ')[0]) + '">Challenge</button></div>';
+      return '<button type="button" class="fm-link" data-rb="' + who.id + '" data-name="' + esc(who.display_name) + '" style="align-self:flex-end;color:var(--ink-muted)">Report or block</button><div class="fm-row"><button class="fm-btn fm-btn-primary fm-btn-sm" style="flex:1" type="button" data-spot="' + who.id + '">Spot me 💪</button><button class="fm-btn fm-btn-sm" style="flex:1" type="button" data-duel="' + who.id + '" data-name="' + esc(who.display_name.split(' ')[0]) + '">Challenge</button></div>';
     }
     function exportBody() { return body.map(function (e) { var o = Object.assign({}, e); delete o.photo; return o; }); }
     function importBody(list) {
@@ -2393,10 +2474,15 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     $('#names').innerHTML = workouts.filter(function (w) { var k = norm(w.name); if (seen[k]) return false; seen[k] = 1; return true; })
       .slice(0, 30).map(function (w) { return '<option value="' + esc(w.name) + '">'; }).join('');
   }
-  function renderAll() { renderList(); renderStreak(); renderDash(); renderNames(); renderRoutines(); renderMe(); }
+  function renderAll() {
+    var h = location.hash, onMe = h === '#me' || h === '#dashboard';
+    renderList(); renderStreak(); renderNames(); renderRoutines();
+    if (onMe) { renderDash(); renderMe(); }
+  }
   $('#prof-back').onclick = function () { if (history.length > 1) history.back(); else location.hash = '#feed'; };
 
   recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); route(); welcome();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && social.ready) social.refreshIfStale(); });
   native.init();
   if ('serviceWorker' in navigator && !native.on) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
