@@ -1189,12 +1189,17 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     }
 
     // --- auth + profile ---
-    async function loadMe() {
+    var loadSeq = 0, loadedFor = null;
+    async function loadMe(force) {
       if (!sb) { state = 'offline'; return render(); }
-      var r = await sb.auth.getSession(); session = r.data.session;
-      if (!session) { me = null; state = 'out'; render(); return paintBadge(0); }
+      var seq = ++loadSeq;
+      var r = await sb.auth.getSession(); if (seq !== loadSeq) return; session = r.data.session;
+      if (!session) { me = null; loadedFor = null; state = 'out'; render(); return paintBadge(0); }
+      if (!force && loadedFor === session.user.id && me) return;
       var p = await sb.from('profiles').select('id,username,display_name,share_log').eq('id', session.user.id).maybeSingle();
+      if (seq !== loadSeq) return;
       if (p.error) { state = 'error'; return render(); }
+      if (p.data) loadedFor = session.user.id;
       me = p.data; state = me ? 'in' : 'profile';
       if (!userName && me) { userName = me.display_name.split(' ')[0]; setS('form.name.v1', userName); renderGreeting(); }
       render();
@@ -1236,7 +1241,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
           if (r.error) return msg('#a-msg', friendly(r.error), true);
           if (!r.data.session) { authMode = 'in'; render(); return msg('#a-msg', 'Check your email and tap the link to confirm, then sign in here.'); }
           session = r.data.session;
-          if (await createProfile(user, name, '#a-msg')) loadMe(); else { state = 'profile'; render(); }
+          if (await createProfile(user, name, '#a-msg')) loadMe(true); else { state = 'profile'; render(); }
         } else {
           btn.disabled = true; msg('#a-msg', 'Signing in…');
           var s = await sb.auth.signInWithPassword({ email: email, password: pass });
@@ -1311,7 +1316,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
           e.preventDefault();
           var n = $('#p-name').value.trim(), u = cleanUser($('#p-user').value);
           if (!n || !validUser(u)) return msg('#p-msg', 'Enter a name and a username of 3 to 20 lowercase letters, numbers or _.', true);
-          if (await createProfile(u, n, '#p-msg')) loadMe();
+          if (await createProfile(u, n, '#p-msg')) loadMe(true);
         });
         return;
       }
@@ -1527,7 +1532,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       var box = $('#fr-res'); if (!box) return;
       var q = cleanUser($('#fr-q').value).replace(/[^a-z0-9_]/g, '');
       if (q.length < 2) { box.innerHTML = ''; return; }
-      var r = await sb.from('profiles').select('id,username,display_name').ilike('username', q + '%').neq('id', me.id).limit(10);
+      var r = await sb.rpc('search_profiles', { q: q });
       var list = r.data || [];
       box.innerHTML = list.length ? '<div style="margin-top:8px">' + list.map(function (p) { return person(p, relation(p.id)); }).join('') + '</div>' : '<p class="fm-note">No one with that username yet.</p>';
     }
@@ -1552,6 +1557,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         var files = (l.data || []).map(function (f) { return me.id + '/' + f.name; });
         if (files.length) await sb.storage.from('photos').remove(files);
         var r = await sb.rpc('delete_my_account');
+        if (!r.error) { try { localStorage.removeItem('form.owner.v1'); localStorage.removeItem('form.sync.v1'); } catch (e) {} }
         if (r.error) { $('#s-msg').textContent = friendly(r.error); return; }
         await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0);
       };
@@ -1562,7 +1568,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       ready: false,
       init: function () {
         this.ready = true;
-        if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(loadMe, 0); });
+        if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(function () { loadMe(false); }, 0); });
         loadMe();
       },
       onShow: function () { if (me) { loadFeed(); loadLinks(); } },
@@ -1593,22 +1599,36 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     }
     function rToRow(r) { return { id: r.id, user_id: social.me().id, name: r.name, days: r.days, exercises: r.exercises, updated_at: new Date(r.updatedAt || Date.now()).toISOString() }; }
     function rFromRow(r) { return cleanR({ id: r.id, name: r.name, days: r.days || [], exercises: r.exercises || [], updatedAt: +new Date(r.updated_at) }) || { id: 'bad-' + String(r.id).slice(0, 20), name: 'Routine', days: [], exercises: [], updatedAt: 0 }; }
+    async function upRows(sb, table, rows, keyMap) {
+      for (var i = 0; i < rows.length; i += 200) {
+        var chunk = rows.slice(i, i + 200), stamps = chunk.map(function (x) { return keyMap[x.id]; });
+        var res = await sb.from(table).upsert(chunk);
+        if (!res.error) { chunk.forEach(function (x, j) { if (keyMap[x.id] === stamps[j]) delete keyMap[x.id]; }); continue; }
+        if (!navigator.onLine || /fetch|network/i.test(res.error.message || '')) return false;
+        for (var k = 0; k < chunk.length; k++) {
+          var one = await sb.from(table).upsert([chunk[k]]);
+          if (!one.error || /violates|invalid|check|duplicate|permission|row-level/i.test(one.error.message || '')) { if (keyMap[chunk[k].id] === stamps[k]) delete keyMap[chunk[k].id]; }
+        }
+      }
+      return true;
+    }
     async function flush() {
       if (!on() || busy) return; busy = true;
       var sb = social.client();
       try {
-        var ids = Object.keys(pend.w), rows = workouts.filter(function (w) { return pend.w[w.id]; }).map(toRow);
-        if (rows.length) { var a = await sb.from('workouts').upsert(rows); if (!a.error) ids.forEach(function (i) { delete pend.w[i]; }); }
-        else ids.forEach(function (i) { delete pend.w[i]; });
+        var wl = workouts.filter(function (w) { return pend.w[w.id]; });
+        Object.keys(pend.w).forEach(function (i) { if (!wl.some(function (w) { return w.id === i; })) delete pend.w[i]; });
+        await upRows(sb, 'workouts', wl.map(toRow), pend.w);
         var del = Object.keys(pend.wd);
         if (del.length) { var b = await sb.from('workouts').delete().in('id', del); if (!b.error) del.forEach(function (i) { delete pend.wd[i]; }); }
-        var rids = Object.keys(pend.r), rrows = routines.filter(function (r) { return pend.r[r.id]; }).map(rToRow);
-        if (rrows.length) { var c = await sb.from('routines').upsert(rrows); if (!c.error) rids.forEach(function (i) { delete pend.r[i]; }); }
-        else rids.forEach(function (i) { delete pend.r[i]; });
+        var rl = routines.filter(function (r) { return pend.r[r.id]; });
+        Object.keys(pend.r).forEach(function (i) { if (!rl.some(function (r) { return r.id === i; })) delete pend.r[i]; });
+        await upRows(sb, 'routines', rl.map(rToRow), pend.r);
         var rdel = Object.keys(pend.rd);
         if (rdel.length) { var d = await sb.from('routines').delete().in('id', rdel); if (!d.error) rdel.forEach(function (i) { delete pend.rd[i]; }); }
       } catch (e) {}
       busy = false; keep();
+      if (Object.keys(pend.w).length + Object.keys(pend.r).length && navigator.onLine) { clearTimeout(timer); timer = setTimeout(flush, 30000); }
     }
     // first sign-in on a device: merge both ways, newest edit wins
     async function full() {
@@ -1624,9 +1644,21 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         keep();
       }
       setS('form.owner.v1', meId);
-      var a = await sb.from('workouts').select('*').eq('user_id', meId).limit(5000);
-      var b = await sb.from('routines').select('*').eq('user_id', meId);
-      if (a.error || b.error) return;
+      async function all(table) {
+        var out = [];
+        for (var from = 0; from < 100000; from += 1000) {
+          var r = await sb.from(table).select('*').eq('user_id', meId).order('id').range(from, from + 999);
+          if (r.error) return null; out = out.concat(r.data || []); if (!r.data || r.data.length < 1000) break;
+        }
+        return out;
+      }
+      var aw = await all('workouts'), br = await all('routines');
+      var gone = await sb.from('deleted_items').select('kind,id').eq('user_id', meId);
+      if (!aw || !br || gone.error) return;
+      var a = { data: aw }, b = { data: br }, dead = { workout: {}, routine: {} };
+      (gone.data || []).forEach(function (g) { dead[g.kind][g.id] = 1; });
+      workouts = workouts.filter(function (w) { if (dead.workout[w.id]) { delete pend.w[w.id]; return false; } return true; });
+      routines = routines.filter(function (r) { if (dead.routine[r.id]) { delete pend.r[r.id]; return false; } return true; });
       var byId = {}; workouts.forEach(function (w) { byId[w.id] = w; });
       var seen = {};
       a.data.forEach(function (r) {
@@ -1634,25 +1666,25 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         var l = byId[r.id], rw = fromRow(r);
         if (!l) workouts.push(rw);
         else if ((rw.updatedAt || 0) > (l.updatedAt || 0)) Object.assign(l, rw);
-        else if ((l.updatedAt || 0) > (rw.updatedAt || 0)) pend.w[l.id] = 1;
+        else if ((l.updatedAt || 0) > (rw.updatedAt || 0)) pend.w[l.id] = pend.w[l.id] || 1;
       });
-      workouts.forEach(function (w) { if (!seen[w.id]) pend.w[w.id] = 1; });
+      workouts.forEach(function (w) { if (!seen[w.id]) pend.w[w.id] = pend.w[w.id] || 1; });
       var rById = {}; routines.forEach(function (r) { rById[r.id] = r; });
       var rseen = {};
       b.data.forEach(function (r) {
         rseen[r.id] = 1; if (pend.rd[r.id]) return;
         var l = rById[r.id], rr = rFromRow(r);
-        if (!l) routines.push(rr); else if (rr.updatedAt > (l.updatedAt || 0)) Object.assign(l, rr); else if ((l.updatedAt || 0) > rr.updatedAt) pend.r[l.id] = 1;
+        if (!l) routines.push(rr); else if (rr.updatedAt > (l.updatedAt || 0)) Object.assign(l, rr); else if ((l.updatedAt || 0) > rr.updatedAt) pend.r[l.id] = pend.r[l.id] || 1;
       });
-      routines.forEach(function (r) { if (!rseen[r.id]) pend.r[r.id] = 1; });
+      routines.forEach(function (r) { if (!rseen[r.id]) pend.r[r.id] = pend.r[r.id] || 1; });
       workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
       recomputePBs(); save(); saveRoutines(); renderAll();
       doneFor = meId; keep(); flush();
     }
     return {
-      w: function (id) { pend.w[id] = 1; delete pend.wd[id]; later(); },
+      w: function (id) { pend.w[id] = Date.now() + Math.random(); delete pend.wd[id]; later(); },
       wDel: function (id) { delete pend.w[id]; pend.wd[id] = 1; later(); },
-      r: function (id) { pend.r[id] = 1; delete pend.rd[id]; later(); },
+      r: function (id) { pend.r[id] = Date.now() + Math.random(); delete pend.rd[id]; later(); },
       rDel: function (id) { delete pend.r[id]; pend.rd[id] = 1; later(); },
       full: full, flush: flush, fromRow: fromRow, rFromRow: rFromRow
     };
@@ -1902,7 +1934,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   }
   function profileHead(p) {
     return '<section class="fm-card fm-prof"><span class="fm-av fm-av-lg">' + esc((p.name || '?').charAt(0)) + '</span><div class="fm-who"><b>' + esc(p.name || 'You') + '</b><span>' + (p.username ? '@' + esc(p.username) : esc(p.sub || '')) + '</span></div></section>' +
-      '<div class="fm-profstats"><div><b>' + streakOf(p.workouts) + '</b><span>day streak</span></div><div><b>' + p.workouts.length + '</b><span>workouts</span></div><div><b>' + p.workouts.filter(function (w) { return w.isPB; }).length + '</b><span>personal bests</span></div></div>';
+      (p.private ? '' : '<div class="fm-profstats"><div><b>' + streakOf(p.workouts) + '</b><span>day streak</span></div><div><b>' + p.workouts.length + '</b><span>workouts</span></div><div><b>' + p.workouts.filter(function (w) { return w.isPB; }).length + '</b><span>personal bests</span></div></div>');
   }
   function splitHTML(list, mine) {
     if (!list.length) return mine ? '' : '';
@@ -1946,11 +1978,14 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     if (!p.data) { el.innerHTML = '<div class="fm-card fm-empty"><b>Profile not found</b></div>'; return; }
     var who = p.data, isMe = who.id === m.id;
     var fr = isMe || (await sb.from('friendships').select('id').eq('status', 'accepted').or('and(requester.eq.' + m.id + ',addressee.eq.' + who.id + '),and(requester.eq.' + who.id + ',addressee.eq.' + m.id + ')')).data.length > 0;
-    if (!fr) { el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: [] }) + '<section class="fm-card fm-empty"><b>Only friends can see ' + esc(who.display_name) + '\'s workouts</b><span>Send a friend request from People.</span></section>'; return; }
-    var ws = await sb.from('workouts').select('*').eq('user_id', who.id).order('logged_at', { ascending: false }).limit(500);
-    var rs = await sb.from('routines').select('*').eq('user_id', who.id);
-    var list = (ws.data || []).map(sync.fromRow), rl = (rs.data || []).map(sync.rFromRow);
-    el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: list }) + (isMe ? '' : extra.friendActions(who)) +
+    if (!fr) { el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: [], private: true }) + '<section class="fm-card fm-empty"><b>Only friends can see ' + esc(who.display_name) + '\'s workouts</b><span>Send a friend request from People.</span></section>'; return; }
+    var open = who.share_log || isMe, list = [], rl = [];
+    if (open) {
+      var ws = await sb.from('workouts').select('*').eq('user_id', who.id).eq('hidden', false).order('logged_at', { ascending: false }).limit(500);
+      var rs = await sb.from('routines').select('*').eq('user_id', who.id);
+      list = (ws.data || []).map(sync.fromRow).filter(Boolean); rl = (rs.data || []).map(sync.rFromRow);
+    }
+    el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: list, private: !open }) + (isMe ? '' : extra.friendActions(who)) +
       (who.share_log || isMe ? splitHTML(rl, false) + bestsHTML(list) + historyHTML(list)
         : '<section class="fm-card fm-empty"><b>' + esc(who.display_name) + ' keeps their workout log private</b><span>You can still see the workouts they share in the feed.</span></section>');
   }
@@ -2146,12 +2181,14 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     function renderMeExtra() { var el = $('#me-private'); if (!el) return; el.innerHTML = bodyHTML(); paintThumbs(); }
 
     // ---------- 1 crews, 4 duels, 6 spot me (need an account) ----------
-    var crews = [], duels = [], nudgesIn = [], nudgesOut = [], tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Pacific/Auckland');
+    var crews = [], invites = [], duels = [], nudgesIn = [], nudgesOut = [], tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Pacific/Auckland');
     function weekStart(d) { return dayKey(startOfWeek(d)); }
     async function loadSocial() {
       var sb = social.client(), me = social.me(); if (!sb || !me) return;
-      var c = await sb.from('crews').select('id,name,goal_per_week,created_by,crew_members(user_id,joined_at,profiles(username,display_name))').order('created_at');
-      crews = c.data || [];
+      var c = await sb.from('crews').select('id,name,goal_per_week,created_by,created_at,crew_members(user_id,joined_at,status,profiles(username,display_name))').order('created_at');
+      var allCrews = c.data || [];
+      invites = allCrews.filter(function (cr) { return (cr.crew_members || []).some(function (m) { return m.user_id === me.id && m.status === 'invited'; }); });
+      crews = allCrews.filter(function (cr) { return invites.indexOf(cr) === -1; });
       await Promise.all(crews.map(async function (cr) {
         var p = await sb.rpc('crew_progress', { c: cr.id, tz: tz, weeks: 12 });
         cr.prog = {}; (p.data || []).forEach(function (r) { (cr.prog[r.user_id] = cr.prog[r.user_id] || {})[dayKey(r.week_start + 'T12:00')] = r.days; });
@@ -2161,18 +2198,19 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       await Promise.all(duels.filter(function (x) { return x.status === 'active'; }).map(async function (x) {
         var s = await sb.rpc('duel_scores', { d: x.id }); x.scores = {}; (s.data || []).forEach(function (r) { x.scores[r.user_id] = +r.score; });
       }));
-      var today = new Date().toISOString().slice(0, 10);
+      var today = localDT(new Date()).slice(0, 10);
       var n = await sb.from('nudges').select('id,from_user,to_user,day,answered_at,f:profiles!nudges_from_user_fkey(display_name),t:profiles!nudges_to_user_fkey(display_name)').gte('day', today);
       nudgesIn = (n.data || []).filter(function (x) { return x.to_user === me.id; });
       nudgesOut = (n.data || []).filter(function (x) { return x.from_user === me.id; });
       paintSocial();
     }
     function crewStreak(cr) {
-      var mem = cr.crew_members || [], goal = cr.goal_per_week, wk = startOfWeek(new Date()), n = 0;
-      function met(ws, weekEnd) { return mem.every(function (m) { return new Date(m.joined_at) >= weekEnd || ((cr.prog[m.user_id] || {})[ws] || 0) >= goal; }); }
+      var mem = (cr.crew_members || []).filter(function (m) { return m.status !== 'invited'; }), goal = cr.goal_per_week, wk = startOfWeek(new Date()), n = 0;
+      var born = startOfWeek(new Date(cr.created_at || Date.now()));
+      function met(ws, weekEnd) { return mem.length > 0 && mem.every(function (m) { return new Date(m.joined_at) >= weekEnd || ((cr.prog[m.user_id] || {})[ws] || 0) >= goal; }); }
       var cur = weekStart(wk), curEnd = new Date(wk); curEnd.setDate(curEnd.getDate() + 7);
       var d = new Date(wk); d.setDate(d.getDate() - 7);
-      for (var i = 0; i < 11; i++) { var e = new Date(d); e.setDate(e.getDate() + 7); if (met(weekStart(d), e)) { n++; d.setDate(d.getDate() - 7); } else break; }
+      for (var i = 0; i < 11 && d >= born; i++) { var e = new Date(d); e.setDate(e.getDate() + 7); if (met(weekStart(d), e)) { n++; d.setDate(d.getDate() - 7); } else break; }
       if (met(cur, curEnd)) n++;
       return n;
     }
@@ -2181,6 +2219,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       return '<button type="button" class="fm-crew" data-crew="' + cr.id + '"><div class="fm-hist-top"><b>' + esc(cr.name) + '</b><span class="fm-crew-s">' + ico('flame') + s + (s === 1 ? ' week' : ' weeks') + '</span></div>' +
         '<span class="fm-muted" style="font-size:12px">Goal: ' + cr.goal_per_week + ' workout days each this week</span><div class="fm-chips">' +
         (cr.crew_members || []).map(function (m) {
+          if (m.status === 'invited') return '<span class="fm-chip">' + esc(((m.profiles && m.profiles.display_name) || '').split(' ')[0]) + ' · invited</span>';
           var dn = (cr.prog[m.user_id] || {})[cur] || 0, ok = dn >= cr.goal_per_week;
           return '<span class="fm-chip' + (ok ? ' fm-chip-ok' : '') + '">' + esc(m.user_id === me.id ? 'You' : ((m.profiles && m.profiles.display_name) || '').split(' ')[0]) + ' ' + Math.min(dn, cr.goal_per_week) + '/' + cr.goal_per_week + (ok ? ' ✓' : '') + '</span>';
         }).join('') + '</div></button>';
@@ -2208,6 +2247,10 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         html += '<div class="fm-nudge">' + ico('feed') + '<p><b>' + esc((x.f && x.f.display_name) || 'A friend') + ' spotted you 💪</b><span>Log a workout today to answer.</span></p><button class="fm-btn fm-btn-icon" data-nx="' + x.id + '" aria-label="Dismiss">' + ico('x') + '</button></div>';
       });
       if (nudgesOut.length) html += '<p class="fm-note" style="margin:0">Spotted today: ' + nudgesOut.map(function (x) { return esc(((x.t && x.t.display_name) || '').split(' ')[0]) + (x.answered_at ? ' ✓ answered' : ''); }).join(', ') + '</p>';
+      invites.forEach(function (cr) {
+        var by = (cr.crew_members || []).filter(function (m) { return m.user_id === cr.created_by; })[0];
+        html += '<div class="fm-nudge">' + ico('feed') + '<p><b>' + esc(((by && by.profiles && by.profiles.display_name) || 'A friend').split(' ')[0]) + ' invited you to the crew “' + esc(cr.name) + '”</b><span>Goal: ' + cr.goal_per_week + ' workout days each week</span></p><button class="fm-btn fm-btn-primary fm-btn-sm" data-cj="' + cr.id + '">Join</button><button class="fm-btn fm-btn-sm" data-cn="' + cr.id + '">No thanks</button></div>';
+      });
       var dl = duels.map(duelCard).filter(Boolean);
       if (dl.length) html += '<section class="fm-card fm-stack" style="gap:10px"><h2 class="fm-card-title">Duels</h2>' + dl.join('') + '</section>';
       if (friends.length || crews.length) {
@@ -2232,8 +2275,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         this.disabled = true;
         var sb = social.client(), me = social.me(), id = uid();
         var r = await sb.from('crews').insert({ id: id, name: name, goal_per_week: goal, created_by: me.id });
-        if (!r.error) r = await sb.from('crew_members').insert({ crew_id: id, user_id: me.id });
-        if (!r.error) r = await sb.from('crew_members').insert(picks.map(function (p) { return { crew_id: id, user_id: p }; }));
+        if (!r.error) r = await sb.from('crew_members').insert({ crew_id: id, user_id: me.id, status: 'joined' });
+        if (!r.error) r = await sb.from('crew_members').insert(picks.map(function (p) { return { crew_id: id, user_id: p, status: 'invited' }; }));
         if (r.error) { this.disabled = false; $('#cr-err').textContent = 'Could not create the crew. Check your connection.'; return; }
         closeModal(); loadSocial();
       };
@@ -2251,7 +2294,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         }).join('') + '</div>' +
         (addable.length ? '<div class="fm-field"><span class="fm-label">Add a friend</span><div class="fm-row" style="flex-wrap:nowrap"><select class="fm-input" id="cr-add">' + addable.map(function (f) { return '<option value="' + f.id + '">' + esc(f.display_name) + '</option>'; }).join('') + '</select><button class="fm-btn fm-btn-sm" type="button" id="cr-addb">Add</button></div></div>' : '') +
         '<p class="fm-note" id="cr-msg"></p><button class="fm-btn fm-btn-danger fm-btn-block fm-btn-sm" type="button" id="cr-leave">' + (mine ? 'Delete crew' : 'Leave crew') + '</button>');
-      if ($('#cr-addb')) $('#cr-addb').onclick = async function () { var r = await social.client().from('crew_members').insert({ crew_id: id, user_id: $('#cr-add').value }); if (r.error) $('#cr-msg').textContent = 'Could not add them.'; else { closeModal(); loadSocial(); } };
+      if ($('#cr-addb')) $('#cr-addb').onclick = async function () { var r = await social.client().from('crew_members').insert({ crew_id: id, user_id: $('#cr-add').value, status: 'invited' }); if (r.error) $('#cr-msg').textContent = 'Could not add them.'; else { closeModal(); loadSocial(); } };
       var armed = false;
       $('#cr-leave').onclick = async function () {
         if (!armed) { armed = true; this.textContent = 'Tap again to confirm'; return; }
@@ -2260,7 +2303,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       };
     }
     async function spot(toId, btn) {
-      var r = await social.client().from('nudges').insert({ from_user: social.me().id, to_user: toId });
+      var r = await social.client().from('nudges').insert({ from_user: social.me().id, to_user: toId, day: localDT(new Date()).slice(0, 10) });
       if (btn) { btn.disabled = true; btn.textContent = r.error ? (/duplicate|unique/i.test(r.error.message) ? 'Spotted today' : 'Try later') : 'Spotted 💪'; }
       if (!r.error) loadSocial();
     }
@@ -2294,6 +2337,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         else await sb.from('duels').delete().eq('id', b.dataset.dd);
         return loadSocial();
       }
+      if ((b = t.closest('[data-cj]'))) { b.disabled = true; await sb.from('crew_members').update({ status: 'joined' }).eq('crew_id', b.dataset.cj).eq('user_id', social.me().id); return loadSocial(); }
+      if ((b = t.closest('[data-cn]'))) { b.disabled = true; await sb.from('crew_members').delete().eq('crew_id', b.dataset.cn).eq('user_id', social.me().id); return loadSocial(); }
       if ((b = t.closest('[data-nx]'))) { await sb.from('nudges').delete().eq('id', +b.dataset.nx); return loadSocial(); }
     });
     // when you log a workout, any "spot me" you got today counts as answered
