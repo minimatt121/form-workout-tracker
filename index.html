@@ -184,6 +184,9 @@ button{font:inherit}
 .fm-welcome li span{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--surface-raised);display:grid;place-items:center;color:var(--lime);flex:none}
 .fm-tabs{grid-template-columns:repeat(4,1fr)}
 .fm-week-page{max-width:620px}
+.fm-main{touch-action:pan-y;overflow-x:clip}
+.fm-peek{position:fixed!important;top:0;height:100vh;overflow:hidden;z-index:30;pointer-events:none;box-sizing:border-box;will-change:transform}
+.fm-main>section{will-change:auto}
 .fm-today-bar{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
 .fm-today-bar div{flex:1;min-width:0;display:flex;flex-direction:column}
 .fm-today-bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2499,14 +2502,14 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   });
 
   // ---------- routing ----------
-  var PAGES = ['feed', 'log', 'week', 'me'], curPage = null;
+  var PAGES = ['feed', 'log', 'week', 'me'], curPage = null, skipAnim = false;
   function route() {
     var h = location.hash, prof = /^#p-[a-z0-9_]{3,20}$/.test(h);
     var p = (h === '#me' || h === '#dashboard') ? 'me' : h === '#feed' ? 'feed' : h === '#week' ? 'week' : prof ? 'profile' : 'log';
     var main = $('.fm-main'), oi = PAGES.indexOf(curPage), ni = PAGES.indexOf(p);
     main.classList.remove('fm-in-l', 'fm-in-r');
-    if (oi !== -1 && ni !== -1 && oi !== ni) { void main.offsetWidth; main.classList.add(ni > oi ? 'fm-in-l' : 'fm-in-r'); }
-    curPage = p;
+    if (!skipAnim && oi !== -1 && ni !== -1 && oi !== ni) { void main.offsetWidth; main.classList.add(ni > oi ? 'fm-in-l' : 'fm-in-r'); }
+    curPage = p; skipAnim = false;
     $('#page-log').hidden = p !== 'log';
     $('#page-week').hidden = p !== 'week';
     $('#page-dashboard').hidden = p !== 'me';
@@ -2521,36 +2524,76 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   }
   window.addEventListener('hashchange', route);
 
-  // swipe left or right anywhere on a page to move between Friends, Log, My week and Me
+  // drag left or right: the next page follows your finger; let go past a quarter (or flick) to switch
   (function () {
-    var sx = 0, sy = 0, st = 0, ok = false;
+    var main = $('.fm-main'), ok = false, mode = 0, sx = 0, sy = 0, lx = 0, lt = 0, v = 0, W = 0, cur = null, peek = null, pdir = 0, busy = false;
     function blocked(t) {
-      if ($('.fm-modal') || $('.fm-welcome') || $('.fm-viewer') || $('.fm-scrim')) return true;
+      if (busy || $('.fm-modal') || $('.fm-welcome') || $('.fm-viewer') || $('.fm-scrim')) return true;
       for (var el = t; el && el !== document.body; el = el.parentElement) {
         if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
         if (el.scrollWidth > el.clientWidth + 4) { var ox = getComputedStyle(el).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
       }
       return false;
     }
+    function sec(p) { return $('#page-' + (p === 'me' ? 'dashboard' : p)); }
+    function clearPeek() { if (peek) { peek.hidden = true; peek.classList.remove('fm-peek'); peek.removeAttribute('style'); } peek = null; pdir = 0; }
+    function setPeek(dir) {
+      if (pdir === dir) return; clearPeek(); pdir = dir;
+      var i = PAGES.indexOf(curPage) + dir; if (i < 0 || i >= PAGES.length) return;
+      var p = PAGES[i]; if (p === 'me') { renderDash(); renderMe(); }
+      var cs = getComputedStyle(main), r = main.getBoundingClientRect();
+      peek = sec(p); peek.hidden = false; peek.classList.add('fm-peek');
+      peek.style.padding = cs.paddingTop + ' ' + cs.paddingRight + ' ' + cs.paddingBottom + ' ' + cs.paddingLeft;
+      peek.style.left = r.left + 'px'; peek.style.width = r.width + 'px';
+    }
+    function place(dx, anim) {
+      var tr = anim ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none';
+      cur.style.transition = tr; cur.style.transform = 'translateX(' + dx + 'px)';
+      if (peek) { peek.style.transition = tr; peek.style.transform = 'translateX(' + (dx + (pdir > 0 ? W : -W)) + 'px)'; }
+    }
+    function reset() { if (cur) { cur.style.transition = ''; cur.style.transform = ''; } clearPeek(); busy = false; }
     document.addEventListener('touchstart', function (e) {
+      if (!busy && (peek || (cur && cur.style.transform))) reset();
       ok = e.touches.length === 1 && !!e.target.closest('.fm-main') && PAGES.indexOf(curPage) !== -1 && !blocked(e.target);
-      if (ok) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }
+      if (!ok) return;
+      mode = 0; cur = sec(curPage); W = main.getBoundingClientRect().width;
+      sx = lx = e.touches[0].clientX; sy = e.touches[0].clientY; lt = Date.now(); v = 0;
     }, { passive: true });
-    document.addEventListener('touchend', function (e) {
-      if (!ok) return; ok = false;
-      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - st > 700) return;
-      var i = PAGES.indexOf(curPage) + (dx < 0 ? 1 : -1);
-      if (i < 0 || i >= PAGES.length) return;
-      if (native.tap) native.tap();
-      location.hash = '#' + PAGES[i];
-      setS('form.swiped.v1', '1');
-    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!ok) return;
+      var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (mode === 0) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.2) { mode = 1; main.classList.remove('fm-in-l', 'fm-in-r'); } else { ok = false; return; }
+      }
+      if (e.cancelable) e.preventDefault();
+      setPeek(dx < 0 ? 1 : -1);
+      var now = Date.now(); if (now > lt) v = (t.clientX - lx) / (now - lt); lx = t.clientX; lt = now;
+      place(peek ? dx : dx * 0.3);
+    }, { passive: false });
+    function end(e) {
+      if (!ok || mode !== 1) { ok = false; return; } ok = false;
+      var dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : lx) - sx;
+      var go = e.type === 'touchend' && peek && (Math.abs(dx) > W * 0.25 || (Math.abs(v) > 0.4 && Math.abs(dx) > 40 && (v < 0) === (dx < 0)));
+      busy = true;
+      if (!go) { place(0, true); setTimeout(reset, 260); return; }
+      var target = PAGES[PAGES.indexOf(curPage) + pdir];
+      place(pdir > 0 ? -W : W, true);
+      setTimeout(function () {
+        var pk = peek; peek = null; pdir = 0;
+        cur.style.transition = ''; cur.style.transform = '';
+        skipAnim = true; history.pushState(null, '', '#' + target); route();
+        if (pk) { pk.classList.remove('fm-peek'); pk.removeAttribute('style'); }
+        busy = false; if (native.tap) native.tap(); setS('form.swiped.v1', '1');
+      }, 260);
+    }
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', end, { passive: true });
   })();
   function swipeHint() {
     if (getS('form.swiped.v1', '') || !window.matchMedia('(max-width:760px)').matches || $('.fm-welcome')) return;
     var h = document.createElement('div'); h.className = 'fm-swipe-hint'; h.setAttribute('role', 'status');
-    h.textContent = 'Tip: swipe left or right to change pages'; document.body.appendChild(h);
+    h.textContent = 'Tip: drag left or right to change pages'; document.body.appendChild(h);
     setTimeout(function () { h.remove(); }, 4500);
   }
 
