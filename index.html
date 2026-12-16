@@ -530,9 +530,10 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   var TYPES = ['strength', 'cardio', 'flexibility', 'misc'];
   var LIM = { sets: [1, 100, 1], reps: [1, 1000, 1], weightKg: [0, 1000, 0], durationMin: [0.1, 1440, 0], distanceKm: [0, 1000, 0] };
   function num(v, k) {
+    if (v === null || v === '' || typeof v === 'boolean') return undefined;
     var n = Number(v); if (!isFinite(n)) return undefined;
-    var L = LIM[k]; if (L[2]) n = Math.round(n);
-    return n < L[0] || n > L[1] ? undefined : n;
+    if (k === 'weightKg' || k === 'distanceKm') return n >= 0 && n < 1e6 ? n : undefined;
+    return n > 0 && n < 1e7 ? n : undefined;
   }
   function cleanW(w, lenient) {
     if (!w || typeof w !== 'object') return null;
@@ -583,7 +584,6 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(workouts)); }
     catch (e) {
-      try { Object.keys(localStorage).filter(function (k) { return k.indexOf('form.backup.') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem(KEY, JSON.stringify(workouts)); return; } catch (e2) {}
       var t = $('#err'); if (t) t.textContent = 'Your phone\u2019s storage for Form is full. Open Settings and save a backup, or remove the background photo.';
     }
   }
@@ -938,11 +938,12 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         var d = JSON.parse(r.result), list = Array.isArray(d) ? d : d && d.workouts;
         if (!Array.isArray(list)) throw 0;
         var have = {}; workouts.forEach(function (w) { have[w.id] = 1; });
-        var clean = list.slice(0, 20000).map(function (w) { return cleanW(w); }).filter(function (w) { return w && !have[w.id]; });
-        var rs = (d && Array.isArray(d.routines) ? d.routines : []).map(cleanR).filter(Boolean).filter(function (x) { return !routines.some(function (y) { return y.id === x.id; }); });
-        var skipped = list.length - clean.length - list.filter(function (w) { return w && have[w.id]; }).length;
-        clean.forEach(function (w) { w.updatedAt = Date.now(); workouts.push(w); have[w.id] = 1; sync.w(w.id); });
-        rs.forEach(function (x) { x.updatedAt = Date.now(); routines.push(x); sync.r(x.id); });
+        var skipped = 0, clean = [];
+        list.slice(0, 20000).forEach(function (w) { var c = cleanW(w); if (!c) { skipped++; return; } if (have[c.id]) return; have[c.id] = 1; clean.push(c); });
+        var rhave = {}, used = {}; routines.forEach(function (y) { rhave[y.id] = 1; y.days.forEach(function (dd) { used[dd] = 1; }); });
+        var rs = (d && Array.isArray(d.routines) ? d.routines : []).map(cleanR).filter(function (x) { if (!x || rhave[x.id]) return false; rhave[x.id] = 1; return true; });
+        clean.forEach(function (w) { w.updatedAt = Date.now(); workouts.push(w); sync.w(w.id); });
+        rs.forEach(function (x) { x.days = x.days.filter(function (dd) { if (used[dd]) return false; used[dd] = 1; return true; }); x.updatedAt = Date.now(); routines.push(x); sync.r(x.id); });
         var nb = d && Array.isArray(d.body) ? extra.importBody(d.body) : 0;
         workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
         recomputePBs(); save(); saveRoutines(); renderAll();
@@ -1053,7 +1054,6 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   function applyTemplate(key, days) {
     var t = TEMPLATES[key]; if (!t || !days.length) return;
     routines.forEach(function (r) { var before = r.days.length; r.days = r.days.filter(function (d) { return days.indexOf(d) === -1; }); if (r.days.length !== before) { r.updatedAt = Date.now(); sync.r(r.id); } });
-    routines = routines.filter(function (r) { if (r.tpl && !r.days.length) { sync.rDel(r.id); return false; } return true; });
     var made = t.days.map(function (d) {
       return { id: uid(), name: d[0], days: [], tpl: true, updatedAt: Date.now(), exercises: d[1].map(function (x) {
         var type = x[4] || (x[3] ? 'misc' : 'strength');
@@ -1160,9 +1160,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         if (st.step === 0) { st.name = el.querySelector('#w-name').value.trim().slice(0, 40); userName = st.name; units = st.units; setS('form.name.v1', userName); setS('form.units.v1', units); }
         if (st.step === 2) {
           setS('form.goal.v1', String(st.days.length || ''));
-          if (st.days.length && !st.tpl) st.tpl = suggestTemplate(st.days.length);
-          if (st.made) { routines = routines.filter(function (r) { return st.made.indexOf(r.id) === -1; }); st.made.forEach(function (id) { sync.rDel(id); }); saveRoutines(); st.made = null; }
-          if (st.tpl && st.tpl !== 'own') st.made = applyTemplate(st.tpl, st.days);
+          if (st.days.length && !st.tpl && !redo) st.tpl = suggestTemplate(st.days.length);
+          if (st.made) { st.made.forEach(function (id) { sync.rDel(id); }); routines = JSON.parse(JSON.stringify(st.orig)); routines.forEach(function (r) { r.updatedAt = Date.now(); sync.r(r.id); }); saveRoutines(); st.made = null; }
+          if (st.tpl && st.tpl !== 'own') { st.orig = JSON.parse(JSON.stringify(routines)); st.made = applyTemplate(st.tpl, st.days); }
         }
         if (st.step === STEPS - 1) return finish();
         st.step++; paint();
@@ -1287,10 +1287,15 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       loadingFeed = false;
       if (r.error) { state = 'error'; return render(); }
       await loadBlocks();
-      posts = (r.data || []).filter(function (p) { return !blocked[p.user_id]; });
-      var paths = [];
-      posts.forEach(function (p) { if (p.photo_path) paths.push(p.photo_path); (p.media || []).forEach(function (m) { paths.push(m.path); }); });
-      paths = paths.filter(function (x) { return !urls[x] || urls[x].exp < Date.now() + 600000; });
+      posts = (r.data || []).filter(function (p) { return p && !blocked[p.user_id]; });
+      var paths = [], fresh = {};
+      posts.forEach(function (p) {
+        if (typeof p.photo_path !== 'string') p.photo_path = null;
+        p.media = (Array.isArray(p.media) ? p.media : []).filter(function (m) { return m && typeof m.path === 'string'; });
+        if (p.photo_path) paths.push(p.photo_path); p.media.forEach(function (m) { paths.push(m.path); });
+      });
+      paths.forEach(function (x) { if (urls[x]) fresh[x] = urls[x]; }); urls = fresh;
+      paths = paths.filter(function (x, i) { return paths.indexOf(x) === i && (!urls[x] || urls[x].exp < Date.now() + 600000); });
       if (paths.length) {
         var u = await sb.storage.from('photos').createSignedUrls(paths, 60 * 60 * 6);
         (u.data || []).forEach(function (x) { if (x.signedUrl) urls[x.path] = { url: x.signedUrl, exp: Date.now() + 6 * 3600000 }; });
@@ -1385,7 +1390,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     async function loadComments(art, id) {
       var box = art.querySelector('.fm-comments'), p = posts.filter(function (x) { return x.id === id; })[0];
       var r = await sb.from('comments').select('id,body,user_id,created_at,profiles(username,display_name)').eq('post_id', id).order('created_at');
-      var list = r.data || [];
+      var list = (r.data || []).filter(function (c) { return !blocked[c.user_id]; });
       art.querySelector('[data-act=cmt] span').textContent = list.length;
       box.innerHTML = list.map(function (c) {
         if (blocked[c.user_id]) return '';
@@ -1497,6 +1502,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
 
     // --- report & block (required by the app stores for shared content) ---
     var blocked = {};
+    function blockNames() { try { return JSON.parse(localStorage.getItem('form.blocknames.v1')) || {}; } catch (e) { return {}; } }
     async function loadBlocks() { var r = await sb.from('blocks').select('blocked'); blocked = {}; (r.data || []).forEach(function (x) { blocked[x.blocked] = 1; }); }
     var REASONS = [['spam', 'Spam'], ['harassment', 'Bullying or harassment'], ['nudity', 'Nudity or sexual content'], ['violence', 'Violence'], ['hate', 'Hate speech'], ['self-harm', 'Self-harm'], ['other', 'Something else']];
     function reportOrBlock(o) {
@@ -1525,7 +1531,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         if (r.error && !/duplicate/i.test(r.error.message)) { this.disabled = false; return msg('#rp-m', 'Couldn\u2019t block right now. Try again later.', true); }
         var l = links.filter(function (x) { return x.requester === o.user || x.addressee === o.user; });
         for (var i = 0; i < l.length; i++) await sb.from('friendships').delete().eq('id', l[i].id);
-        blocked[o.user] = 1; closeModal(); loadLinks(); loadFeed();
+        blocked[o.user] = 1; try { var bn = blockNames(); bn[o.user] = String(o.name || '').slice(0, 40); localStorage.setItem('form.blocknames.v1', JSON.stringify(bn)); } catch (e) {}
+        closeModal(); loadLinks(); loadFeed();
       }; }
     }
     async function unblock(id) { await sb.from('blocks').delete().eq('blocker', me.id).eq('blocked', id); delete blocked[id]; if ($('#fr')) paintPeople(); loadFeed(); }
@@ -1550,7 +1557,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         (inc.length ? '<div class="fm-sec">Friend requests</div><div>' + inc.map(function (l) { return person(l.req, '<button class="fm-btn fm-btn-primary" data-fa="acc" data-l="' + l.id + '">Accept</button><button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Decline</button>'); }).join('') + '</div>' : '') +
         '<div class="fm-sec">Friends (' + fr.length + ')</div>' +
         (fr.length ? '<div>' + fr.map(function (l) { return person(other(l), '<button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Remove</button>'); }).join('') + '</div>' : '<p class="fm-note">No friends yet. Search for their username above, or invite them.</p>') +
-        (Object.keys(blocked).length ? '<div class="fm-sec">Blocked</div><p class="fm-note" style="margin:0">' + Object.keys(blocked).length + (Object.keys(blocked).length === 1 ? ' person' : ' people') + ' blocked. <button type="button" class="fm-link" id="fr-unb">Unblock all</button></p>' : '') +
+        (Object.keys(blocked).length ? '<div class="fm-sec">Blocked</div><div>' + Object.keys(blocked).map(function (id) { var nm = blockNames()[id]; return '<div class="fm-person"><span class="fm-av">' + esc((nm || '?').charAt(0)) + '</span><span class="fm-who"><b>' + esc(nm || 'Someone you blocked') + '</b></span><button class="fm-btn fm-btn-sm" data-unb="' + esc(id) + '">Unblock</button></div>'; }).join('') + '</div>' : '') +
         (out.length ? '<div class="fm-sec">Sent requests</div><div>' + out.map(function (l) { return person(l.add, '<button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Cancel</button>'); }).join('') + '</div>' : '');
     }
     function relation(id) {
@@ -1574,7 +1581,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       paintPeople();
       $('#scrim').addEventListener('click', async function (e) {
         if (e.target.id === 'scrim') return closeModal();
-        if (e.target.closest('#fr-unb')) { var ids = Object.keys(blocked); for (var i = 0; i < ids.length; i++) await unblock(ids[i]); return; }
+        var ub = e.target.closest('[data-unb]'); if (ub) { ub.disabled = true; await unblock(ub.dataset.unb); return; }
         var b = e.target.closest('[data-fa]'); if (!b) return;
         b.disabled = true;
         var r;
@@ -1617,12 +1624,12 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       };
       if ($('#s-out')) $('#s-out').onclick = async function () { try { await sync.flush(); } catch (e) {} await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0); renderMe(); };
       if ($('#s-delacc')) $('#s-delacc').onclick = async function () {
-        if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.firstChild.textContent = 'Tap again: deletes your account, posts and photos for good'; return; }
+        if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.firstChild.textContent = 'Tap again: deletes your account, posts, photos and the log on this phone for good'; return; }
         var l = await sb.storage.from('photos').list(me.id, { limit: 1000 });
         var files = (l.data || []).map(function (f) { return me.id + '/' + f.name; });
         if (files.length) await sb.storage.from('photos').remove(files);
         var r = await sb.rpc('delete_my_account');
-        if (!r.error) { try { localStorage.removeItem('form.owner.v1'); localStorage.removeItem('form.sync.v1'); } catch (e) {} }
+        if (!r.error) { try { localStorage.removeItem('form.owner.v1'); localStorage.removeItem('form.backup.' + me.id); } catch (e) {} sync.reset(); workouts = []; routines = []; save(); saveRoutines(); renderAll(); }
         if (r.error) { $('#s-msg').textContent = friendly(r.error); return; }
         await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0);
       };
@@ -1647,7 +1654,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
 
   // ---------- sync: local log <-> account ----------
   var sync = (function () {
-    var PK = 'form.sync.v1', pend = { w: {}, wd: {}, r: {}, rd: {} }, timer = null, busy = false, doneFor = null;
+    var PK = 'form.sync.v1', pend = { w: {}, wd: {}, r: {}, rd: {} }, timer = null, busy = false, doneFor = null, retry = 0;
     try { var saved = JSON.parse(localStorage.getItem(PK)); if (saved) pend = Object.assign(pend, saved); } catch (e) {}
     function keep() { try { localStorage.setItem(PK, JSON.stringify(pend)); } catch (e) {} }
     function on() { return social.client() && social.me(); }
@@ -1671,10 +1678,12 @@ input[type=range]{width:100%;accent-color:var(--lime)}
         var chunk = rows.slice(i, i + 200), stamps = chunk.map(function (x) { return keyMap[x.id]; });
         var res = await sb.from(table).upsert(chunk);
         if (!res.error) { chunk.forEach(function (x, j) { if (keyMap[x.id] === stamps[j]) delete keyMap[x.id]; }); continue; }
-        if (!navigator.onLine || /fetch|network/i.test(res.error.message || '')) return false;
+        var BAD = /violates (check|not-null|foreign)|invalid input|out of range|too long|malformed/i;
+        if (!navigator.onLine || !BAD.test(res.error.message || '')) return false;
         for (var k = 0; k < chunk.length; k++) {
           var one = await sb.from(table).upsert([chunk[k]]);
-          if (!one.error || /violates|invalid|check|duplicate|permission|row-level/i.test(one.error.message || '')) { if (keyMap[chunk[k].id] === stamps[k]) delete keyMap[chunk[k].id]; }
+          if (one.error && !BAD.test(one.error.message || '')) return false;
+          if (keyMap[chunk[k].id] === stamps[k]) delete keyMap[chunk[k].id];
         }
       }
       return true;
@@ -1685,17 +1694,17 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       try {
         var wl = workouts.filter(function (w) { return pend.w[w.id]; });
         Object.keys(pend.w).forEach(function (i) { if (!wl.some(function (w) { return w.id === i; })) delete pend.w[i]; });
-        await upRows(sb, 'workouts', wl.map(toRow), pend.w);
+        if (!(await upRows(sb, 'workouts', wl.map(toRow), pend.w))) throw 0;
         var del = Object.keys(pend.wd);
         if (del.length) { var b = await sb.from('workouts').delete().in('id', del); if (!b.error) del.forEach(function (i) { delete pend.wd[i]; }); }
         var rl = routines.filter(function (r) { return pend.r[r.id]; });
         Object.keys(pend.r).forEach(function (i) { if (!rl.some(function (r) { return r.id === i; })) delete pend.r[i]; });
-        await upRows(sb, 'routines', rl.map(rToRow), pend.r);
+        if (!(await upRows(sb, 'routines', rl.map(rToRow), pend.r))) throw 0;
         var rdel = Object.keys(pend.rd);
         if (rdel.length) { var d = await sb.from('routines').delete().in('id', rdel); if (!d.error) rdel.forEach(function (i) { delete pend.rd[i]; }); }
       } catch (e) {}
       busy = false; keep();
-      if (Object.keys(pend.w).length + Object.keys(pend.r).length && navigator.onLine) { clearTimeout(timer); timer = setTimeout(flush, 30000); }
+      if (Object.keys(pend.w).length + Object.keys(pend.r).length && navigator.onLine) { retry = Math.min(retry ? retry * 2 : 30000, 900000); clearTimeout(timer); timer = setTimeout(flush, retry); } else retry = 0;
     }
     // first sign-in on a device: merge both ways, newest edit wins
     async function full() {
@@ -1756,6 +1765,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       w: function (id) { pend.w[id] = Date.now() + Math.random(); delete pend.wd[id]; later(); },
       wDel: function (id) { delete pend.w[id]; pend.wd[id] = 1; later(); },
       r: function (id) { pend.r[id] = Date.now() + Math.random(); delete pend.rd[id]; later(); },
+      reset: function () { pend = { w: {}, wd: {}, r: {}, rd: {} }; doneFor = null; keep(); },
       rDel: function (id) { delete pend.r[id]; pend.rd[id] = 1; later(); },
       full: full, flush: flush, fromRow: fromRow, rFromRow: rFromRow
     };
@@ -1895,11 +1905,17 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     lastFocus = from;
     var r = routines.filter(function (x) { return x.id === id; })[0];
     var draft = r ? JSON.parse(JSON.stringify(r)) : { id: uid(), name: '', days: presetDay != null ? [presetDay] : [], exercises: [{ name: '', type: 'strength', sets: 3, reps: 10 }] };
+    var bad = '';
     function read() {
-      draft.name = $('#r-name').value;
+      bad = ''; draft.name = $('#r-name').value;
       $$('#r-ex .fm-exrow').forEach(function (row) {
         var x = draft.exercises[+row.dataset.i];
-        row.querySelectorAll('[data-f]').forEach(function (inp) { var f = inp.dataset.f, v = parseFloat(String(inp.value).replace(',', '.')); x[f] = (f === 'name' || f === 'type') ? inp.value : f === 'weightKg' ? (v > 0 ? toKg(v) : undefined) : (v || undefined); });
+        row.querySelectorAll('[data-f]').forEach(function (inp) {
+          var f = inp.dataset.f; if (f === 'name' || f === 'type') { x[f] = inp.value; return; }
+          if (String(inp.value).trim() === '') { x[f] = undefined; inp.removeAttribute('aria-invalid'); return; }
+          var res = readField(inp); x[f] = res.ok && res.v ? res.v : undefined;
+          if (res.ok) inp.removeAttribute('aria-invalid'); else { inp.setAttribute('aria-invalid', 'true'); bad = bad || res.msg; }
+        });
       });
     }
     function paint() {
@@ -1939,6 +1955,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       e.preventDefault(); read();
       draft.name = draft.name.trim();
       draft.exercises = draft.exercises.filter(function (x) { return x.name && x.name.trim(); }).map(function (x) { x.name = x.name.trim(); return x; });
+      if (bad) return ($('#r-err').textContent = bad);
       if (!draft.name) return ($('#r-err').textContent = 'Give your routine a name.');
       if (!draft.exercises.length) return ($('#r-err').textContent = 'Add at least one exercise.');
       draft.updatedAt = Date.now();
@@ -2211,7 +2228,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
           (lastW ? '<div class="fm-tiles"><div><span>Bodyweight</span><b>' + fmt(lastW.v) + ' ' + U() + '</b></div>' + (firstW && weights.length > 1 ? '<div><span>Change</span><b>' + (lastW.v - weights[0].v >= 0 ? '+' : '') + fmt(Math.round((lastW.v - weights[0].v) * 10) / 10) + ' ' + U() + '</b></div>' : '') + '</div>' : '') +
           (weights.length > 1 ? lineChart(weights, U()) : '') +
           (last && MEAS.some(function (m) { return last[m[0]]; }) ? '<ul class="fm-plist">' + MEAS.filter(function (m) { return last[m[0]]; }).map(function (m) { return '<li><b>' + m[1] + '</b><span>' + fmt(last[m[0]]) + ' cm</span></li>'; }).join('') + '</ul>' : '') +
-          (photos.length ? '<div class="fm-thumbs" id="b-thumbs">' + photos.slice(-8).map(function (e) { return '<img data-bp="' + e.id + '" alt="Progress photo ' + e.date + '">'; }).join('') + '</div>' + (photos.length > 1 ? '<button class="fm-btn fm-btn-sm fm-btn-block" type="button" id="b-cmp">Compare first and latest photo</button>' : '') : '') +
+          (photos.length ? '<div class="fm-thumbs" id="b-thumbs">' + photos.slice(-8).map(function (e) { return '<img data-bp="' + esc(e.id) + '" alt="Progress photo ' + esc(e.date) + '">'; }).join('') + '</div>' + (photos.length > 1 ? '<button class="fm-btn fm-btn-sm fm-btn-block" type="button" id="b-cmp">Compare first and latest photo</button>' : '') : '') +
           '<button class="fm-link" type="button" id="b-list">See all entries</button>') + '</section>';
     }
     var thumbURL = {};
@@ -2242,7 +2259,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     function listBody() {
       var sorted = body.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
       modal('Body entries', 'Tap one to edit', '<div class="fm-rlist">' + sorted.map(function (e) {
-        return '<button type="button" class="fm-rname" data-be="' + e.id + '"><b>' + new Date(e.date + 'T12:00').toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) + '</b><span>' +
+        return '<button type="button" class="fm-rname" data-be="' + esc(e.id) + '"><b>' + new Date(e.date + 'T12:00').toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) + '</b><span>' +
           [e.weightKg ? fmt(Math.round(toDisp(e.weightKg) * 10) / 10) + ' ' + U() : '', MEAS.filter(function (m) { return e[m[0]]; }).length ? 'measurements' : '', e.photo ? 'photo' : ''].filter(Boolean).join(' · ') + '</span></button>';
       }).join('') + '</div>');
       $$('[data-be]').forEach(function (b) { b.onclick = function () { addBody(body.filter(function (x) { return x.id === b.dataset.be; })[0]); }; });
@@ -2266,8 +2283,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     async function loadSocial() {
       var sb = social.client(), me = social.me(); if (!sb || !me) return;
       var c = await sb.from('crews').select('id,name,goal_per_week,created_by,created_at,crew_members(user_id,joined_at,status,profiles(username,display_name))').order('created_at');
-      var allCrews = c.data || [];
+      var allCrews = (c.data || []).filter(function (cr) { return cr && /^[A-Za-z0-9_-]{1,64}$/.test(String(cr.id)); });
       invites = allCrews.filter(function (cr) { return (cr.crew_members || []).some(function (m) { return m.user_id === me.id && m.status === 'invited'; }); });
+      allCrews.forEach(function (cr) { cr.goal_per_week = Math.min(7, Math.max(1, parseInt(cr.goal_per_week, 10) || 3)); });
       crews = allCrews.filter(function (cr) { return invites.indexOf(cr) === -1; });
       await Promise.all(crews.map(async function (cr) {
         var p = await sb.rpc('crew_progress', { c: cr.id, tz: tz, weeks: 12 });
@@ -2369,7 +2387,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       modal(esc(cr.name), crewStreak(cr) + '-week streak · goal ' + cr.goal_per_week + ' days a week',
         '<div>' + (cr.crew_members || []).map(function (m) {
           var dn = (cr.prog[m.user_id] || {})[cur] || 0, p = m.profiles || {};
-          return '<div class="fm-person"><span class="fm-av">' + esc((p.display_name || '?').charAt(0)) + '</span><a class="fm-who" href="#p-' + esc(p.username || '') + '"><b>' + esc(m.user_id === me.id ? 'You' : p.display_name) + '</b><span>' + dn + ' of ' + cr.goal_per_week + ' days this week' + (dn >= cr.goal_per_week ? ' ✓' : '') + '</span></a>' +
+          return '<div class="fm-person"><span class="fm-av">' + esc((p.display_name || '?').charAt(0)) + '</span><a class="fm-who" href="#p-' + esc(p.username || '') + '"><b>' + esc(m.user_id === me.id ? 'You' : p.display_name) + '</b><span>' + (m.status === 'invited' ? 'Invited' : dn + ' of ' + cr.goal_per_week + ' days this week' + (dn >= cr.goal_per_week ? ' ✓' : '')) + '</span></a>' +
             (m.user_id !== me.id ? '<button class="fm-btn fm-btn-sm" data-spot="' + m.user_id + '">Spot</button>' : '') + '</div>';
         }).join('') + '</div>' +
         (addable.length ? '<div class="fm-field"><span class="fm-label">Add a friend</span><div class="fm-row" style="flex-wrap:nowrap"><select class="fm-input" id="cr-add">' + addable.map(function (f) { return '<option value="' + f.id + '">' + esc(f.display_name) + '</option>'; }).join('') + '</select><button class="fm-btn fm-btn-sm" type="button" id="cr-addb">Add</button></div></div>' : '') +
@@ -2434,8 +2452,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     function importBody(list) {
       var have = {}, n = 0; body.forEach(function (e) { have[e.id] = 1; });
       list.slice(0, 5000).forEach(function (e) {
-        if (!e || typeof e.id !== 'string' || have[e.id] || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.date))) return;
-        var o = { id: e.id.slice(0, 64), date: e.date }, w = num(e.weightKg, 'weightKg'); if (w) o.weightKg = w;
+        if (!e || typeof e.id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(e.id) || have[e.id] || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.date))) return;
+        var o = { id: e.id, date: e.date }, w = num(e.weightKg, 'weightKg'); if (w) o.weightKg = w;
         MEAS.forEach(function (m) { var v = Number(e[m[0]]); if (isFinite(v) && v > 0 && v < 500) o[m[0]] = v; });
         if (o.weightKg || MEAS.some(function (m) { return o[m[0]]; })) { body.push(o); have[o.id] = 1; n++; }
       });
