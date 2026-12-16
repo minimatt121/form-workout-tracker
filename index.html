@@ -2309,9 +2309,31 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     el.hidden = false; el.dataset.r = r.id;
     el.innerHTML = '<div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">Today · ' + esc(r.name) + '</h2><span class="fm-muted" style="font-size:12px">' + (done === r.exercises.length ? 'All done 💪' : done + ' of ' + r.exercises.length + ' done') + '</span></div>' +
       (first ? '<p class="fm-note" style="margin:0">Your exercises are ready. Fill in reps and weight, then tap Log. Next time, your numbers are filled in for you.</p>' : '') +
-      r.exercises.map(function (x, i) { return sessRow(x, i, keep[i]); }).join('');
+      r.exercises.map(function (x, i) { return sessRow(x, i, keep[i]); }).join('') +
+      (done < r.exercises.length ? '<div class="fm-stack" style="gap:6px"><button class="fm-btn fm-btn-primary fm-btn-block" type="button" id="sess-all"></button><p class="fm-note" id="sess-all-n" style="margin:0;text-align:center"></p></div>' : '');
     el.querySelectorAll('.fm-num').forEach(function (inp) { if (keep[inp.closest('.fm-check').dataset.i]) inp.dataset.dirty = '1'; });
+    el.querySelectorAll('.fm-check:not(.fm-check-done) [data-log]').forEach(function (b) { b.classList.remove('fm-btn-primary'); });
+    sessAllLabel();
   }
+  function sessAllLabel() {
+    var b = $('#sess-all'); if (!b) return;
+    var rows = $$('#today-sess .fm-check:not(.fm-check-done)'), edited = $$('#today-sess .fm-check:not(.fm-check-done) .fm-num[data-dirty]').length > 0;
+    var allPrev = rows.every(function (r) { return !/^First time/.test(r.querySelector('.fm-muted').textContent); });
+    b.innerHTML = ico('check') + (edited ? 'Log all ' + rows.length + ', with your changes' : allPrev ? 'Same as last time · log all ' + rows.length : 'Log all ' + rows.length);
+    $('#sess-all-n').textContent = edited ? 'Your changes are used. Everything else goes in as shown.' : allPrev ? 'Changed one set? Edit it first, then tap this.' : 'Fill in the empty boxes first.';
+  }
+  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#today-sess')) setTimeout(sessAllLabel, 0); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#sess-all')) return;
+    var r = routines.filter(function (x) { return x.id === $('#today-sess').dataset.r; })[0]; if (!r) return;
+    var rows = $$('#today-sess .fm-check:not(.fm-check-done)'), bad = false;
+    rows.forEach(function (row) { row.querySelectorAll('.fm-num').forEach(function (inp) { var ok = readField(inp).ok; inp.classList.toggle('fm-bad', !ok); if (!ok) bad = true; }); });
+    if (bad) { $('#sess-all-n').textContent = 'Fill in the highlighted boxes, then tap again.'; var f = $('#today-sess .fm-bad'); if (f) f.focus(); return; }
+    var n = 0, pb = 0;
+    rows.forEach(function (row) { var w = logSessRow(r.exercises[+row.dataset.i], row); if (w) { n++; if (w.isPB) pb++; } });
+    renderAll();
+    var head = $('#today-sess .fm-card-head span'); if (head) head.textContent = 'Session logged 💪' + (pb ? ' · ' + pb + (pb === 1 ? ' personal best' : ' personal bests') : '');
+  });
   document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#today-sess') && e.target.classList.contains('fm-num')) { e.target.dataset.dirty = '1'; e.target.classList.remove('fm-bad'); } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('#today-sess [data-log]'); if (!b) return;
