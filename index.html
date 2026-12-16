@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2a1a66">
+<meta name="theme-color" content="#081420">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Form">
@@ -882,8 +882,40 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   });
 
   // ---------- themes ----------
+  // subtle background patterns (SVG tiles), drawn over the gradient
+  function pat(svg, size) { return "url('data:image/svg+xml," + encodeURIComponent(svg) + "') 0 0/" + size; }
+  var PAT = {
+    lines: 'repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 7px)',
+    hex: pat('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="48"><path d="M14 1l13 7.5v15L14 31 1 23.5v-15zM14 31v17" fill="none" stroke="#fff" stroke-opacity=".06"/></svg>', '28px 48px'),
+    topo: pat('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" fill="none" stroke="#fff" stroke-opacity=".06"><path d="M-10 40C60 10 110 80 180 50s110-30 150 0"/><path d="M-10 90C50 60 120 130 190 100s100-20 140 10"/><path d="M-10 150c70-40 120 40 200 10s100-30 140 0"/><path d="M-10 210c60-30 130 40 200 10s90-20 140 10"/><path d="M-10 270c70-40 120 40 190 10s110-20 150 10"/></svg>', '320px 320px'),
+    weave: 'repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 3px,transparent 3px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 3px,transparent 3px 6px)',
+    dotsLight: 'radial-gradient(rgba(140,60,80,.10) 1.2px,transparent 1.8px) 0 0/22px 22px',
+    waves: pat('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40" fill="none" stroke="#0a6a7a" stroke-opacity=".08" stroke-width="1.5"><path d="M0 20c20-12 40-12 60 0s40 12 60 0"/></svg>', '120px 40px'),
+    grain: 'repeating-linear-gradient(115deg,rgba(255,255,255,.028) 0 2px,transparent 2px 14px)'
+  };
   var TKEYS = ['bg','surface','surface-raised','line','line-strong','ink','ink-muted','ink-faint','lime','lime-hover','lime-soft','on-lime','blue','lilac','misc'];
   var THEMES = [
+    { id: 'steel', name: 'Steel', dark: 1, c: ['#0d1117','rgba(255,255,255,.06)','rgba(255,255,255,.10)','rgba(255,255,255,.11)','rgba(255,255,255,.22)','#eef3fa','#a8b5c8','#7a879b','#3ea6ff','#6bbcff','rgba(62,166,255,.16)','#03101f','#7ee2a8','#ffb86b','#c4a7ff'],
+      g: PAT.lines + ',radial-gradient(60% 45% at 100% 0%,rgba(46,140,255,.50),transparent 70%),radial-gradient(55% 40% at 0% 100%,rgba(0,210,255,.24),transparent 70%),linear-gradient(160deg,#1b2433 0%,#0d1117 60%,#111a27 100%)',
+      ga: 'linear-gradient(135deg,#2b7bff,#3ec5ff)', sheet: '#161e2b', bar: 'rgba(13,17,23,.82)', glow: '0 8px 24px rgba(46,140,255,.35)' },
+    { id: 'inferno', name: 'Inferno', dark: 1, c: ['#120a08','rgba(255,255,255,.06)','rgba(255,255,255,.10)','rgba(255,255,255,.11)','rgba(255,255,255,.22)','#fbf1ec','#c2aaa0','#8f7a71','#ff6a1a','#ff8a4a','rgba(255,106,26,.16)','#1a0703','#ffd166','#7cc6ff','#ff7aa8'],
+      g: PAT.hex + ',radial-gradient(65% 45% at 100% 0%,rgba(255,61,46,.48),transparent 70%),radial-gradient(60% 45% at 0% 100%,rgba(255,138,26,.32),transparent 70%),linear-gradient(165deg,#2a100b 0%,#120a08 60%,#1e0c08 100%)',
+      ga: 'linear-gradient(135deg,#ff3d2e,#ff8a1a 60%,#ffc23d)', sheet: '#24130e', bar: 'rgba(18,10,8,.84)', glow: '0 8px 24px rgba(255,90,30,.38)' },
+    { id: 'midnight', name: 'Midnight', dark: 1, c: ['#081420','rgba(255,255,255,.06)','rgba(255,255,255,.10)','rgba(255,255,255,.11)','rgba(255,255,255,.22)','#ecf7f8','#a3bcc4','#728c95','#2ee6c5','#5cf0d6','rgba(46,230,197,.15)','#02171a','#7cb8ff','#ffb86b','#c4a7ff'],
+      g: PAT.topo + ',radial-gradient(60% 45% at 95% 5%,rgba(20,200,176,.40),transparent 70%),radial-gradient(60% 45% at 0% 95%,rgba(56,120,255,.34),transparent 70%),linear-gradient(165deg,#0d2236 0%,#081420 55%,#0a1c2a 100%)',
+      ga: 'linear-gradient(135deg,#14c8b0,#38e8ff)', sheet: '#10202f', bar: 'rgba(8,20,32,.84)', glow: '0 8px 24px rgba(20,200,176,.32)' },
+    { id: 'carbon', name: 'Carbon', dark: 1, c: ['#0e0e0f','rgba(255,255,255,.06)','rgba(255,255,255,.10)','rgba(255,255,255,.11)','rgba(255,255,255,.22)','#f5f3ee','#b3aea3','#837f76','#ffc53d','#ffd36b','rgba(255,197,61,.16)','#1b1200','#7cb8ff','#ff8a6b','#9be7a0'],
+      g: PAT.weave + ',radial-gradient(60% 40% at 100% 0%,rgba(255,176,0,.30),transparent 70%),radial-gradient(55% 40% at 0% 100%,rgba(255,255,255,.06),transparent 70%),linear-gradient(165deg,#1d1d1f 0%,#0e0e0f 60%,#151516 100%)',
+      ga: 'linear-gradient(135deg,#ffb000,#ffd84d)', sheet: '#1a1a1b', bar: 'rgba(14,14,15,.85)', glow: '0 8px 24px rgba(255,176,0,.30)' },
+    { id: 'sunrise', name: 'Sunrise', dark: 0, c: ['#fff3ec','rgba(255,255,255,.62)','rgba(255,255,255,.82)','rgba(90,30,50,.10)','rgba(90,30,50,.18)','#2a1520','#6b5060','#7d6370','#f2545b','#ff6f75','rgba(242,84,91,.13)','#ffffff','#7c6cff','#f59f3a','#1fa69a'],
+      g: PAT.dotsLight + ',radial-gradient(60% 45% at 0% 0%,rgba(255,170,130,.70),transparent 70%),radial-gradient(60% 45% at 100% 30%,rgba(190,160,255,.50),transparent 70%),radial-gradient(60% 45% at 60% 100%,rgba(255,130,150,.40),transparent 70%),linear-gradient(165deg,#fff0e6,#ffeaf0 50%,#f2ecff)',
+      ga: 'linear-gradient(135deg,#f2545b,#ff9466)', sheet: '#fff8f4', bar: 'rgba(255,245,239,.86)', glow: '0 8px 22px rgba(242,84,91,.28)' },
+    { id: 'lagoon', name: 'Lagoon', dark: 0, c: ['#ecfafa','rgba(255,255,255,.62)','rgba(255,255,255,.82)','rgba(10,60,70,.10)','rgba(10,60,70,.18)','#0e2a33','#4b6670','#5d7781','#0b9fb3','#12b3c8','rgba(11,159,179,.13)','#ffffff','#6f6cff','#f59f3a','#e0568a'],
+      g: PAT.waves + ',radial-gradient(60% 45% at 100% 0%,rgba(80,220,230,.55),transparent 70%),radial-gradient(60% 45% at 0% 60%,rgba(150,170,255,.40),transparent 70%),radial-gradient(60% 40% at 80% 100%,rgba(120,240,200,.40),transparent 70%),linear-gradient(165deg,#e8fbfb,#eaf3ff 55%,#eefcf6)',
+      ga: 'linear-gradient(135deg,#0b9fb3,#3cc8a8)', sheet: '#f4fdfd', bar: 'rgba(240,251,251,.86)', glow: '0 8px 22px rgba(11,159,179,.25)' },
+    { id: 'berry', name: 'Berry', dark: 1, c: ['#1a0d1f','rgba(255,255,255,.07)','rgba(255,255,255,.11)','rgba(255,255,255,.12)','rgba(255,255,255,.24)','#fbf0f6','#cdb2c3','#9c8293','#ffc861','#ffd78a','rgba(255,200,97,.16)','#241200','#7cc6ff','#ff8ab8','#9be7c8'],
+      g: PAT.grain + ',radial-gradient(60% 45% at 100% 0%,rgba(214,51,132,.45),transparent 70%),radial-gradient(60% 45% at 0% 100%,rgba(120,60,200,.38),transparent 70%),linear-gradient(165deg,#2e1033 0%,#1a0d1f 60%,#25102a 100%)',
+      ga: 'linear-gradient(135deg,#ffb347,#ffd861)', sheet: '#2a1530', bar: 'rgba(26,13,31,.84)', glow: '0 8px 24px rgba(214,51,132,.30)' },
     { id: 'aurora', name: 'Aurora', dark: 1, c: ['#2a1a66','rgba(255,255,255,.11)','rgba(255,255,255,.17)','rgba(255,255,255,.18)','rgba(255,255,255,.32)','#ffffff','#e4ddff','#bcb2ea','#ffd84d','#ffe27a','rgba(255,216,77,.18)','#2b0a3d','#5ee0ff','#c9b2ff','#ff8ac2'],
       g: 'radial-gradient(60% 45% at 8% 4%,rgba(255,79,163,.85),transparent 70%),radial-gradient(55% 45% at 100% 22%,rgba(124,92,255,.9),transparent 70%),radial-gradient(60% 45% at 92% 96%,rgba(255,166,61,.75),transparent 70%),radial-gradient(55% 45% at 0% 88%,rgba(47,211,255,.65),transparent 70%),linear-gradient(165deg,#4a22b0 0%,#2a1a66 55%,#5a1670 100%)',
       ga: 'linear-gradient(135deg,#ff5fa2 0%,#ff9a3c 55%,#ffd84d 100%)', sheet: '#33207a', bar: 'rgba(36,20,92,.78)', glow: '0 8px 24px rgba(255,95,162,.35)' },
@@ -896,8 +928,8 @@ input[type=range]{width:100%;accent-color:var(--lime)}
     { id: 'daylight', name: 'Daylight', dark: 0, c: ['#f4f6f3','#ffffff','#eef1ec','#dde2da','#c3cabe','#151a16','#5b655d','#8a938b','#2f7d1f','#3a9227','rgba(47,125,31,.10)','#ffffff','#2563eb','#7c3aed','#c2410c'] },
     { id: 'blush', name: 'Blush', dark: 0, c: ['#fbf5f6','#ffffff','#f6eced','#ecdfe1','#d9c4c8','#23171a','#6e5a5f','#9c8a8e','#d6336c','#e04d82','rgba(214,51,108,.10)','#ffffff','#2563eb','#7c3aed','#0f8a7a'] }
   ];
-  var TH_KEY = 'form.theme.v1', theme = 'aurora';
-  try { theme = localStorage.getItem(TH_KEY) || 'aurora'; if (theme === 'lime' && !localStorage.getItem('form.theme2.v1')) theme = 'aurora'; localStorage.setItem('form.theme2.v1', '1'); } catch (e) {}
+  var TH_KEY = 'form.theme.v1', theme = 'midnight';
+  try { theme = localStorage.getItem(TH_KEY) || 'midnight'; if ((theme === 'lime' || theme === 'aurora') && !localStorage.getItem('form.theme3.v1')) theme = 'midnight'; localStorage.setItem('form.theme3.v1', '1'); } catch (e) {}
   function rgba(hex, a) { hex = String(hex).replace('#', ''); if (hex.length !== 6) return 'transparent'; return 'rgba(' + parseInt(hex.slice(0, 2), 16) + ',' + parseInt(hex.slice(2, 4), 16) + ',' + parseInt(hex.slice(4, 6), 16) + ',' + a + ')'; }
   // every theme gets soft colour blending: two glows of its accent colours over its base
   function themeGrad(t) {
@@ -907,7 +939,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   }
   function themeAcc(t) { return t.ga || 'linear-gradient(135deg,' + t.c[8] + ',' + t.c[9] + ')'; }
   function applyTheme(id) {
-    var t = THEMES.filter(function (x) { return x.id === id; })[0] || THEMES[0];
+    var t = THEMES.filter(function (x) { return x.id === id; })[0] || THEMES.filter(function (x) { return x.id === 'midnight'; })[0];
     theme = t.id;
     var r = document.documentElement.style;
     TKEYS.forEach(function (k, i) { r.setProperty('--' + k, t.c[i]); });
@@ -1280,7 +1312,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   function setup(redo) {
     if (!redo && (getS('form.onboarded.v1', '') || workouts.length)) return;
     var cur = []; routines.forEach(function (r) { r.days.forEach(function (d) { if (cur.indexOf(d) === -1) cur.push(d); }); });
-    var st = { step: 0, name: userName, units: units, theme: theme, days: redo ? cur : [], tpl: null };
+    var st = { step: 0, name: userName, units: units, theme: theme, days: redo ? cur : [], tpl: null, sex: null, themePicked: !!redo };
     var el = document.createElement('div');
     el.className = 'fm-welcome'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'wt');
     document.body.appendChild(el);
@@ -1297,7 +1329,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       if (st.step === 0) {
         h += '<h2 id="wt">Welcome! Let’s set things up.</h2><p class="fm-setup-p">Three quick steps, about a minute. You can change everything later in Settings.</p>' +
           '<label class="fm-field"><span class="fm-label">What should we call you?</span><input class="fm-input" id="w-name" placeholder="Your first name" autocomplete="given-name" value="' + esc(st.name) + '"></label>' +
-          '<div class="fm-field"><span class="fm-label">Weights in</span>' + pills('w-units', [['kg', 'Kilograms (kg)'], ['lb', 'Pounds (lb)']], st.units) + '</div>' + nav('Next');
+          '<div class="fm-field"><span class="fm-label">Weights in</span>' + pills('w-units', [['kg', 'Kilograms (kg)'], ['lb', 'Pounds (lb)']], st.units) + '</div>' +
+          '<div class="fm-field"><span class="fm-label">Which best describes you? (optional)</span>' + pills('w-sex', [['m', 'Man'], ['f', 'Woman'], ['x', 'Prefer not to say']], st.sex) +
+          '<p class="fm-note" style="margin:4px 0 0">Only used to pick your starting colours. Change them any time.</p></div>' + nav('Next');
       } else if (st.step === 1) {
         var bg = getS('form.bg.v1', '');
         h += '<h2 id="wt">Make it yours</h2><p class="fm-setup-p">Pick a colour. Tap one to try it.</p>' + themeGrid() +
@@ -1340,8 +1374,10 @@ input[type=range]{width:100%;accent-color:var(--lime)}
       if (el.querySelector('#s-skip')) el.querySelector('#s-skip').onclick = function () { if (st.step < STEPS - 1) finish(); };
       if (el.querySelector('#s-back')) el.querySelector('#s-back').onclick = function () { st.step--; paint(); };
       var g = function (id, fn) { var x = el.querySelector(id); if (x) x.addEventListener('click', function (e) { var b = e.target.closest('[data-v],[data-th],[data-d],[data-t]'); if (b) fn(b); }); };
+      g('#w-sex', function (b) { st.sex = b.dataset.v; el.querySelectorAll('#w-sex .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        if (!st.themePicked) { st.theme = { m: 'steel', f: 'sunrise', x: 'midnight' }[st.sex]; applyTheme(st.theme); } });
       g('#w-units', function (b) { st.units = b.dataset.v; el.querySelectorAll('#w-units .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
-      g('.fm-themes', function (b) { st.theme = b.dataset.th; applyTheme(st.theme); el.querySelectorAll('.fm-sw').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+      g('.fm-themes', function (b) { st.theme = b.dataset.th; st.themePicked = true; applyTheme(st.theme); el.querySelectorAll('.fm-sw').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
       g('#w-days', function (b) { var d = +b.dataset.d, i = st.days.indexOf(d); if (i === -1) st.days.push(d); else st.days.splice(i, 1); if (st.tpl && st.tpl !== 'own' && !st.days.length) st.tpl = null; paint(); });
       g('#w-tpl', function (b) { st.tpl = b.dataset.t; el.querySelectorAll('#w-tpl .fm-tpl').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
       var bgb = el.querySelector('#w-bg');
