@@ -1,0 +1,40 @@
+# Form — handoff for AI assistants (ChatGPT, Codex, Claude)
+
+Read this first. It tells you how the project works so you can change it safely.
+
+## What it is
+"Form" is a friends-first workout tracker (working names: Kinlift / Ironkin). Owner: Peter Dela Fuente (NZ). Goal: App Store + Google Play release. Users are beginners, so keep every screen simple.
+
+- Live app: https://minimatt121.github.io/form-workout-tracker/
+- Repo: https://github.com/minimatt121/form-workout-tracker (public, branch `main`; pushing deploys via GitHub Pages)
+
+## Stack
+- **One file app**: `index.html` (~3000 lines, vanilla HTML/CSS/JS in one IIFE). No framework, no bundler.
+- `sw.js` service worker: **bump `CACHE` name (e.g. `form-v24` → `form-v25`) on every release** or phones keep the old version.
+- `supabase.js` (vendored client), backend = Supabase project `vbzvwvtgdbpndrowrwsh` (auth, feed, friends, crews, comments, storage). Only the public anon key is in the code; RLS protects data.
+- Capacitor 8 wraps it for Android (`android/`) and iOS (`ios/`). `npm run build` copies to `www/`; `npm run sync` = build + `npx cap sync`.
+- `privacy.html`, `support.html`, `store/` = store listing material.
+
+## Pages (swipe or tab bar)
+`PAGES = ['feed','log','week','timer','me']` → Friends, Log, My week, Timer, Me. Drag paging shows the next page while swiping.
+
+## Key features (don't break)
+- **Setup** wizard → optional "which describes you" picks default theme (m→steel, f→sunrise, x→midnight). Then a 7-step guided **tour** (`tour()`), stored `form.toured.v1`, replay in Settings.
+- **Log page**: today's routine (`#today-sess`) ready to log. First time: sets prefilled, user enters reps + weight. After: last session's numbers prefill. `#sess-all` logs all ("Same as last time" / "with your changes"). Unlogged typed numbers saved in `form.sessdraft.v1`.
+- **Timer**: modes rest, interval, EMOM, stopwatch; presets; beeps, vibrate, wake lock; floating chip on other pages.
+- **Themes**: 16, gradient vars `--grad-bg`, `--grad-acc`, patterns in `PAT`. Default Midnight.
+- **Social**: feed, friends, comments, crews, block/report.
+- Data lives in `localStorage` keys `form.*.v1`, synced to Supabase when signed in.
+
+## Rules
+1. Keep it one file and dependency-free unless asked.
+2. Validate new user input via `readField`; stored values via lenient `num()`.
+3. Escape anything user-written before putting it in HTML.
+4. Test on a phone-size viewport (390×844) with no console errors before pushing.
+5. Bump `sw.js` cache, run `npm run build`, commit with a plain-English message, push to `main`.
+6. After a change, show the owner what changed (screenshot or short video) — he doesn't want to click through himself.
+
+## Open to-dos
+- Supabase `report_and_block` migration + database privacy test (needs owner approval).
+- Support email for Apple listing.
+- Final app name + logo.
