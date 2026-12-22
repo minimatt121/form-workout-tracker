@@ -10,7 +10,7 @@ def same(pg):
     pg.click('#sess-all'); pg.wait_for_timeout(300); print('logged', today(pg), '| head', pg.text_content('#today-sess .fm-card-head'), '| btn gone', pg.query_selector('#sess-all') is None)
 run(same, vp=(390,844), ls=dict(base,**{'form.workouts.v1':json.dumps(W)}))
 def changed(pg):
-    pg.fill('#today-sess .fm-check[data-i="1"] [data-k=weightKg]','32.5'); pg.wait_for_timeout(100)
+    op(pg,1); pg.fill('#today-sess .fm-check[data-i="1"] [data-k=weightKg]','32.5'); pg.wait_for_timeout(100)
     print('label', pg.text_content('#sess-all'), '|', pg.text_content('#sess-all-n'))
     pg.click('#sess-all'); pg.wait_for_timeout(300); print('logged', today(pg), '| head', pg.text_content('#today-sess .fm-card-head'))
 run(changed, vp=(390,844), ls=dict(base,**{'form.workouts.v1':json.dumps(W)}))

@@ -26,7 +26,7 @@ def empty(pg):
     pg.fill(row(0,0)+' [data-k=r]','8'); pg.click(row(0,0)+' [data-tick]'); print('nudge',pg.text_content('.lv-toast'),meta(pg))
     pg.fill(row(0,0)+' [data-k=w]','50'); pg.click(row(0,0)+' [data-tick]'); print('carry',pg.input_value(row(0,1)+' [data-k=w]'),pg.input_value(row(0,1)+' [data-k=r]'))
     pg.click('[data-addex]'); pg.click('[data-g=Cardio]'); pg.click('#pk-l [data-n="Treadmill run"]'); pg.fill(row(1,0)+' [data-k=m]','20'); pg.click(row(1,0)+' [data-tick]')
-    pg.click('.lv-ex[data-i="0"] [data-more]'); pg.fill('#mo-n','<b>Straps</b>'); pg.wait_for_timeout(100); pg.screenshot(path='/tmp/s9.png'); pg.click('#mclose'); pg.wait_for_timeout(100)
+    (pg.query_selector('.lv-ex[data-i="0"] [data-open]') and pg.click('.lv-ex[data-i="0"] [data-open]')); pg.click('.lv-ex[data-i="0"] [data-more]'); pg.fill('#mo-n','<b>Straps</b>'); pg.wait_for_timeout(100); pg.screenshot(path='/tmp/s9.png'); pg.click('#mclose'); pg.wait_for_timeout(100)
     print('note',pg.text_content('.lv-note'))
     pg.click('[data-fin]'); pg.click('#scrim [data-f=ok]'); pg.wait_for_timeout(300); print(pg.text_content('.fm-modal')); pg.click('#lv-save'); print(pg.evaluate("localStorage.getItem('form.routines.v1')"))
 E=dict(base); E.pop('form.routines.v1'); run(empty, ls=E)
@@ -35,7 +35,7 @@ strong='Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,
 def imp(pg):
     pg.click('#page-log [data-theme-open]')
     def up(n,t): pg.set_input_files('#s-file',{'name':n,'mimeType':'text/csv','buffer':t.encode()}); pg.wait_for_timeout(300); print(pg.text_content('#s-msg'))
-    up('h.csv',hevy); up('h.csv',hevy); up('s.csv',strong); pg.click('[data-cu=lb]'); pg.wait_for_timeout(200); print(pg.text_content('#s-msg')); up('x.csv','a,b\n1,2\n')
+    pg.click('.fm-set:has(#s-csv) > summary'); up('h.csv',hevy); up('h.csv',hevy); up('s.csv',strong); pg.click('[data-cu=lb]'); pg.wait_for_timeout(200); print(pg.text_content('#s-msg')); up('x.csv','a,b\n1,2\n')
     print(pg.evaluate("JSON.parse(localStorage.getItem('form.workouts.v1')).map(w=>[w.name,w.sets,w.reps,w.weightKg,w.loggedAt])"))
     pg.click('#mclose'); pg.click('#list .fm-hist'); pg.wait_for_timeout(200); pg.click('[data-prog]'); pg.wait_for_timeout(200); pg.click('[data-m=e]'); pg.screenshot(path='/tmp/s10.png')
 run(imp, ls=E)

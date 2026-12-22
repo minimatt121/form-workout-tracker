@@ -1,6 +1,6 @@
 import sys, json; sys.path.insert(0,'/tmp/bh/t'); from h import *
 R=json.dumps([{"id":"rrrrrrrr01","name":"Push day","days":[0,2,4],"exercises":[{"name":"Bench press","type":"strength","sets":3,"reps":8}],"updatedAt":1}])
-JS="""([a,b,end])=>{const el=document.querySelector('.fm-main section:not([hidden]) .fm-sub');const mk=x=>new Touch({identifier:1,target:el,clientX:x,clientY:400});
+JS="""([a,b,end])=>{const el=document.querySelector('.fm-main section:not([hidden]) .fm-head');const mk=x=>new Touch({identifier:1,target:el,clientX:x,clientY:400});
 el.dispatchEvent(new TouchEvent('touchstart',{touches:[mk(a)],changedTouches:[mk(a)],bubbles:true,cancelable:true}));
 for(let i=1;i<=8;i++){const x=a+(b-a)*i/8;el.dispatchEvent(new TouchEvent('touchmove',{touches:[mk(x)],changedTouches:[mk(x)],bubbles:true,cancelable:true}));}
 if(end) el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[mk(b)],bubbles:true,cancelable:true}));}"""

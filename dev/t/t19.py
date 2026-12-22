@@ -24,7 +24,7 @@ def skip(pg):
     print(' after skip hash', pg.evaluate('location.hash'), 'tour gone', not pg.query_selector('.fm-tour'))
     pg.reload(); pg.wait_for_timeout(1500); print(' reload no tour', not pg.query_selector('.fm-tour'))
     pg.click('#page-week [data-theme-open]') if pg.is_visible('#page-week [data-theme-open]') else pg.click('#page-log [data-theme-open]') if pg.is_visible('#page-log [data-theme-open]') else None
-    pg.wait_for_timeout(300); pg.click('#s-tour'); pg.wait_for_timeout(700); print(' replay from settings', bool(pg.query_selector('.fm-tour')))
+    pg.wait_for_timeout(300); pg.click('.fm-set:has(#s-tour) > summary'); pg.click('#s-tour'); pg.wait_for_timeout(700); print(' replay from settings', bool(pg.query_selector('.fm-tour')))
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200); print(' escape closes', not pg.query_selector('.fm-tour'))
 for fn in (plan, own, skip):
     print('###', fn.__name__); run(fn, vp=(360,740))

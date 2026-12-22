@@ -6,7 +6,7 @@ def f(pg):
     print('head', pg.text_content('#today-sess .fm-card-head')); 
     for v in vals(pg): print(' ', v)
     pg.click('#today-sess [data-log="0"]'); print('blank log err', pg.text_content('#today-sess .fm-check[data-i="0"] .fm-sess-err'))
-    pg.fill('#today-sess .fm-check[data-i="1"] [data-k=reps]','12')   # typed, not logged yet
+    op(pg,1); pg.fill('#today-sess .fm-check[data-i="1"] [data-k=reps]','12')   # typed, not logged yet
     pg.fill('#today-sess .fm-check[data-i="0"] [data-k=reps]','8'); pg.fill('#today-sess .fm-check[data-i="0"] [data-k=weightKg]','60')
     pg.click('#today-sess [data-log="0"]'); pg.wait_for_timeout(300)
     print('after log', pg.text_content('#today-sess .fm-card-head')); 
