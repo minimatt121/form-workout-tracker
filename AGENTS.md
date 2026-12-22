@@ -10,7 +10,7 @@ Read this first. It tells you how the project works so you can change it safely.
 
 ## Stack
 - **One file app**: `index.html` (~3000 lines, vanilla HTML/CSS/JS in one IIFE). No framework, no bundler.
-- `sw.js` service worker: **bump `CACHE` name (e.g. `form-v24` → `form-v25`) on every release** or phones keep the old version.
+- `sw.js` service worker: **bump `CACHE` name (e.g. `form-v25` → `form-v26`) on every release** or phones keep the old version.
 - `supabase.js` (vendored client), backend = Supabase project `vbzvwvtgdbpndrowrwsh` (auth, feed, friends, crews, comments, storage). Only the public anon key is in the code; RLS protects data.
 - Capacitor 8 wraps it for Android (`android/`) and iOS (`ios/`). `npm run build` copies to `www/`; `npm run sync` = build + `npx cap sync`.
 - `privacy.html`, `support.html`, `store/` = store listing material.
@@ -21,6 +21,8 @@ Read this first. It tells you how the project works so you can change it safely.
 ## Key features (don't break)
 - **Setup** wizard → optional "which describes you" picks default theme (m→steel, f→sunrise, x→midnight). Then a 7-step guided **tour** (`tour()`), stored `form.toured.v1`, replay in Settings.
 - **Log page**: today's routine (`#today-sess`) ready to log. First time: sets prefilled, user enters reps + weight. After: last session's numbers prefill. `#sess-all` logs all ("Same as last time" / "with your changes"). Unlogged typed numbers saved in `form.sessdraft.v1`.
+- **Live workout** (`live` module, `#live`): set-by-set logging, auto rest, warm-ups (`u`), plate calculator, live bests, weight suggestions, exercise library (`LIB_GROUPS`), swap/add/reorder. In-progress state in `form.live.v1`; per-exercise rest `form.rest.v1`, notes `form.exnotes.v1`. Entries may carry `setList: [{w:kg, r:reps, u?:1}]`; `sets/reps/weightKg` hold the working-set count and top set. Always use `wSets(w)`, `vol(w)`, `e1rm()` for maths.
+- **Import**: Strong/Hevy CSV via `importCSV`.
 - **Timer**: modes rest, interval, EMOM, stopwatch; presets; beeps, vibrate, wake lock; floating chip on other pages.
 - **Themes**: 16, gradient vars `--grad-bg`, `--grad-acc`, patterns in `PAT`. Default Midnight.
 - **Social**: feed, friends, comments, crews, block/report.
@@ -35,6 +37,7 @@ Read this first. It tells you how the project works so you can change it safely.
 6. After a change, show the owner what changed (screenshot or short video) — he doesn't want to click through himself.
 
 ## Open to-dos
+- Supabase: add nullable `set_list jsonb` to `workouts` (needs owner approval). The app detects it; until then per-set detail stays on the phone and only the summary syncs.
 - Supabase `report_and_block` migration + database privacy test (needs owner approval).
 - Support email for Apple listing.
 - Final app name + logo.

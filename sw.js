@@ -1,6 +1,6 @@
 // Network first, so every update shows up on the next open. Only the app's own files are cached
 // (never Supabase data or photos), and old caches are deleted when a new version arrives.
-const CACHE = 'form-v24';
+const CACHE = 'form-v25';
 const CORE = ['./', 'index.html', 'supabase.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'privacy.html', 'support.html',
   'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-500-normal.woff2', 'fonts/inter-latin-600-normal.woff2', 'fonts/inter-latin-700-normal.woff2', 'fonts/inter-latin-800-normal.woff2'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); });
