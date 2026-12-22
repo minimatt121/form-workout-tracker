@@ -10,7 +10,7 @@ Read this first. It tells you how the project works so you can change it safely.
 
 ## Stack
 - **One file app**: `index.html` (~3000 lines, vanilla HTML/CSS/JS in one IIFE). No framework, no bundler.
-- `sw.js` service worker: **bump `CACHE` name (e.g. `form-v26` → `form-v27`) on every release** or phones keep the old version.
+- `sw.js` service worker: **bump `CACHE` name (e.g. `form-v27` → `form-v28`) on every release** or phones keep the old version.
 - `supabase.js` (vendored client), backend = Supabase project `vbzvwvtgdbpndrowrwsh` (auth, feed, friends, crews, comments, storage). Only the public anon key is in the code; RLS protects data.
 - Capacitor 8 wraps it for Android (`android/`) and iOS (`ios/`). `npm run build` copies to `www/`; `npm run sync` = build + `npx cap sync`.
 - `privacy.html`, `support.html`, `store/` = store listing material.
@@ -20,7 +20,7 @@ Read this first. It tells you how the project works so you can change it safely.
 
 ## Key features (don't break)
 - **Setup** wizard → optional "which describes you" picks default theme (m→steel, f→sunrise, x→midnight). Then a 7-step guided **tour** (`tour()`), stored `form.toured.v1`, replay in Settings.
-- **Log page**: today's routine (`#today-sess`) ready to log. First time: sets prefilled, user enters reps + weight. After: last session's numbers prefill. `#sess-all` logs all ("Same as last time" / "with your changes"). Unlogged typed numbers saved in `form.sessdraft.v1`.
+- **Log page**: today's routine (`#today-sess`) ready to log. First time: sets prefilled, user enters reps + weight. After: last session's numbers prefill. `#sess-all` logs all ("Same as last time" / "with your changes"). Unlogged typed numbers saved in `form.sessdraft.v1`, keyed by exercise name, type and occurrence (not row position) with their unit; always go through `draftGet`/`draftRow`. Light themes: use `--acc-t` for accent-coloured text, `--lime` only for fills.
 - **Calm layout (3.1), keep it this way**: one main button per screen; no subtitles; extras sit behind a tap. Today's exercises are one line each (`data-xo` opens the boxes, the round tick logs as shown). The quick form (`#form-tog`) folds when today has a plan. History is one line per exercise grouped by day (`histDays`), search and filters behind `#hist-tog`. Live workout shows one open exercise (`cur`), the rest are `.lv-shut`. My week is a 7-row list. Settings and all-time totals use `<details class="fm-foldd">`. Units go in the label (`flab`), never inside the box. Styles are in the "calm layer" block at the end of the CSS.
 - **Live workout** (`live` module, `#live`): set-by-set logging, auto rest, warm-ups (`u`), plate calculator, live bests, weight suggestions, exercise library (`LIB_GROUPS`), swap/add/reorder. In-progress state in `form.live.v1`; per-exercise rest `form.rest.v1`, notes `form.exnotes.v1`. Entries may carry `setList: [{w:kg, r:reps, u?:1}]`; `sets/reps/weightKg` hold the working-set count and top set. Always use `wSets(w)`, `vol(w)`, `e1rm()` for maths.
 - **Import**: Strong/Hevy CSV via `importCSV`.
