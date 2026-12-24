@@ -133,7 +133,7 @@ def plan_sets(u,w):
         ck(u+' plan stores every set',all(abs(a['w']-b)<1e-9 for a,b in zip(x['setList'],kg)) and [s['r'] for s in x['setList']]==[8,8,6,12] and (x['sets'],x['reps'])==(4,6) and abs(x['weightKg']-kg[2])<1e-9,x)
         pg.click('[data-day="0"]'); t=pg.text_content('.fm-plan'); ck(u+' plan text','4 sets · %s, %s, %s, BW %s'%(w[0],w[1],w[2],u) in t,t)
         pg.reload(); pg.clock.run_for(800); before=json.dumps(R(pg)[0]['exercises']); edit(); ck(u+' reopens per set',[r[0] for r in rows(pg,E)]==[*w,''],rows(pg,E)); pg.click('#rf [type=submit]'); ck(u+' saving again changes nothing',json.dumps(R(pg)[0]['exercises'])==before)
-        edit(); pg.locator(E+' [data-sdel]').nth(3).click(); setrow(pg,E,0,w[0],''); pg.click('#rf [type=submit]'); ck(u+' blank reps are asked for',pg.query_selector('#rf') is not None and 'reps' in pg.text_content('#r-err')); setrow(pg,E,0,w[0],8); pg.click(E+' [data-ps]'); pg.click('#rf [type=submit]'); x=R(pg)[0]['exercises'][0]
+        edit(); pg.locator(E+' [data-sdel]').nth(3).click(); setrow(pg,E,0,w[0],''); pg.click('#rf [type=submit]'); ck(u+' blank reps are asked for',pg.query_selector('#rf') is not None and 'reps' in pg.text_content('#r-ex .fm-exrow .fm-error')); setrow(pg,E,0,w[0],8); pg.click(E+' [data-ps]'); pg.click('#rf [type=submit]'); x=R(pg)[0]['exercises'][0]
         ck(u+' back to one weight',not x.get('setList') and (x['sets'],x['reps'])==(3,6) and abs(x['weightKg']-kg[2])<1e-9,x)
 def log_sets(u,w):
     kg=[float(v)*(0.45359237 if u=='lb' else 1) for v in w]; same=lambda x:len(x.get('setList') or [])==3 and all(abs(a['w']-b)<1e-9 for a,b in zip(x['setList'],kg))

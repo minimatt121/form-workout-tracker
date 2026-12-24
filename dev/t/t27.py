@@ -73,18 +73,14 @@ def fields():
         pg.touchscreen.tap(4,400); ck('stray tap beside keeps the plan',is_open(pg)); pg.tap('#mclose') if is_open(pg) else None; ck('X closes',not is_open(pg))
 def routes():
     def make(pg,label):
-        ck(label+': editor open, nothing over it',is_open(pg) and not pg.query_selector('.fm-tour,.fm-welcome')); pg.tap('#r-add'); pg.tap('#r-ex [data-x="0"]'); ck(label+': removes',n(pg)==1); save(pg); name(pg,0,'Squat'); save(pg); ck(label+': saves',not is_open(pg) and rs(pg)[-1]['name']=='Monday workout',rs(pg))
+        ck(label+': editor open, nothing over it',is_open(pg) and not pg.query_selector('.fm-tour') and pg.evaluate("(()=>{const e=document.querySelector('#r-ex [data-x]');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2).closest('[data-x]')})()")); pg.tap('#r-add'); pg.tap('#r-ex [data-x="0"]'); ck(label+': removes',n(pg)==1); save(pg); name(pg,0,'Squat'); save(pg); ck(label+': saves',not is_open(pg) and rs(pg)[-1]['name']=='Monday workout',rs(pg))
     def setup(pg):
         for _ in range(2): pg.tap('#wf [type=submit]')
-        pg.tap('#w-days [data-d="0"]'); pg.tap('#w-tpl [data-t=own]')
-        for _ in range(2): pg.tap('#wf [type=submit]')
-        pg.wait_for_timeout(800)
+        pg.tap('[data-go=own]'); pg.tap('#w-days [data-d="0"]'); pg.tap('#wf [type=submit]'); pg.wait_for_timeout(300)
     with app(onb=False) as pg:
-        setup(pg)
-        for _ in range(7): pg.tap('#tour-next'); pg.wait_for_timeout(100)
-        pg.wait_for_timeout(500); make(pg,'after the tour')
+        setup(pg); make(pg,'in first setup')
     with app() as pg:
-        pg.evaluate("document.querySelector('[data-theme-open]').click();document.querySelectorAll('.fm-modal details').forEach(d=>d.open=true)"); pg.tap('#s-redo'); pg.wait_for_timeout(200); setup(pg); make(pg,'after setup')
+        pg.evaluate("document.querySelector('[data-theme-open]').click();document.querySelectorAll('.fm-modal details').forEach(d=>d.open=true)"); pg.tap('#s-redo'); pg.wait_for_timeout(200); setup(pg); make(pg,'in redo setup')
     with app(signed=True) as pg:
         pg.wait_for_timeout(900); plan(pg); make(pg,'signed in'); pg.wait_for_timeout(2200); d=pg.evaluate("JSON.parse(localStorage.getItem('__db')).routines.map(r=>r.name)"); ck('signed in: uploaded',d==['Monday workout'],d)
     with app() as pg:

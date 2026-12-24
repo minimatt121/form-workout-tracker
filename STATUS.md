@@ -1,7 +1,7 @@
 # Status
 | | |
 |---|---|
-| Done | v3.2.1: FitKada name, logo, 25 bug-hunt fixes. Database reviewed and live-tested with throwaway accounts: feed loading, delete account, report/block, per-set sync and a fake-friendship privacy hole all fixed |
+| Done | v3.3.0: ready-made weekly plans (2 to 6 days), whole-week builder, different weight per set, plan editor bugs fixed (stuck Remove, Add and Save). Before that: FitKada name and logo, database reviewed and live-tested |
 | Next | Try on real phones with 1-2 friends; move hosting to Netlify, then make the repo private |
 | Blocked | Email service for password resets; APK signing secrets |
 | Helpers | feature builder (tdd), app-bug-hunter, UI checker (impeccable), demo maker (video of every change) |

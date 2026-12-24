@@ -5,7 +5,8 @@ const open=async(ls)=>{const c=await b.newContext({viewport:{width:390,height:84
  await p.addInitScript(d=>{if(!sessionStorage.__x){sessionStorage.__x=1;for(const k in d)localStorage.setItem(k,d[k])}},{'form.onboarded.v1':'1','form.toured.v1':'1','form.swiped.v1':'1',...ls});await p.goto('http://localhost:8765/index.html#feed');await p.waitForTimeout(1200);return p};
 const up=async(p,n)=>{await p.click('#auth-mode [data-m=up]');await p.fill('#a-name','Test '+n);await p.fill('#a-user',n+s);await p.fill('#a-email',mail(n));await p.fill('#a-pass',pw);await p.click('#auth [type=submit]');await p.waitForTimeout(5000)};
 const store=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k);
-const A=await open({'form.workouts.v1':JSON.stringify([w('wkt-ui-'+s,'Bench press')])}),B=await open({});
+const plan=[{id:'rt-ui-'+s,name:'Upper A',days:[0],updatedAt:Date.now(),exercises:[{name:'Bench press',type:'strength',sets:3,reps:6,repsMax:8,restSec:150,weightKg:80,setList:[{w:60,r:8},{w:70,r:7},{w:80,r:6}]}]}];
+const A=await open({'form.routines.v1':JSON.stringify(plan),'form.workouts.v1':JSON.stringify([w('wkt-ui-'+s,'Bench press')])}),B=await open({});
 try{await Promise.all([up(A,'ana'),up(B,'ben')]);
 console.log('signed up',!(await A.$('#auth')),!(await B.$('#auth')));
 console.log('feed ok',await A.textContent('#feed-root'));await A.click('#friends-btn');await A.fill('#fr-q','ben'+s);await A.waitForTimeout(1500);if(!await A.$('[data-fa=add]')){await A.press('#fr-q','Enter');await A.waitForTimeout(1500)}
@@ -19,7 +20,7 @@ await B.click('[data-act=react]');await B.waitForTimeout(800);if(await B.$('[dat
 await B.click('[data-act=cmt]');await B.waitForTimeout(1500);await B.fill('.fm-comments input','Nice one');await B.click('.fm-comments [type=submit]');await B.waitForTimeout(2000);
 console.log('B sees',(await B.textContent('.fm-post')).replace(/\s+/g,' ').slice(0,200),'| photo',await B.evaluate(()=>[...document.querySelectorAll('.fm-post img')].map(i=>i.naturalWidth)));await B.screenshot({path:require('os').tmpdir()+'/fitkada-feed.png'});
 const A2=await open({});await A2.click('#auth-mode [data-m=in]');await A2.fill('#a-email',mail('ana'));await A2.fill('#a-pass',pw);await A2.click('#auth [type=submit]');await A2.waitForTimeout(5000);
-const got=await store(A2,'form.workouts.v1');console.log('second phone gets log + sets',JSON.stringify(got?.map(x=>[x.name,x.setList])));
+const got=await store(A2,'form.workouts.v1');console.log('second phone gets plan',JSON.stringify((await store(A2,'form.routines.v1'))?.map(r=>[r.name,r.days,r.exercises])));console.log('second phone gets log + sets',JSON.stringify(got?.map(x=>[x.name,x.setList])));
 await B.click('[data-act=more]');await B.waitForTimeout(500);await B.click('#rp-block');await B.click('#rp-block');await B.waitForTimeout(3000);console.log('B blocked A; posts left',await B.evaluate(()=>document.querySelectorAll('.fm-post').length));
 await B.click('#friends-btn');await B.waitForTimeout(1500);console.log('people:',(await B.textContent('#fr-lists')));await B.click('#mclose');
 }catch(e){console.log('stop',String(e).slice(0,400));await A.screenshot({path:require('os').tmpdir()+'/fitkada-a.png'});await B.screenshot({path:require('os').tmpdir()+'/fitkada-b.png'})}
