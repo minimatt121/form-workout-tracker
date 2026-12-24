@@ -523,7 +523,11 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
 /* sheets */
 .fm-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:-4px 0 -8px}.fm-acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;border:0;background:none;color:var(--ink-muted);font-size:13px;font-weight:500;cursor:pointer}.fm-acts .fm-act-x{color:var(--danger)}
 .fm-modal .fm-btn-icon{border:0;background:none;width:44px;height:44px;margin:-10px -12px 0 0}
-.fm-modal .fm-exrow .fm-btn-icon{width:40px;margin:0}
+.fm-modal .fm-exrow .fm-btn-icon{width:44px;height:44px;margin:0;touch-action:manipulation}
+.fm-exhd{display:flex;align-items:center;margin:-8px -10px -8px 0}.fm-exhd span{flex:1;font-size:12px;color:var(--ink-muted)}.fm-exhd [disabled]{opacity:.3}
+.fm-exrow .fm-error,#r-err{margin:0;font-size:14px}#r-err:empty{display:none}.fm-exrow [aria-invalid=true]{border-color:var(--danger)}
+/* a long sheet scrolls; its buttons never get squashed to make room */
+.fm-modal.fm-stack>*{flex-shrink:0}
 /* feed */
 .fm-post-wk{background:none;padding:0;border-radius:0}.fm-post-act{border-top:0;padding-top:0}.fm-crew{background:none;border:0;padding:0}.fm-hist-top .fm-hist-name{font-weight:600}
 #f-ref{border:0;background:none;color:var(--ink-muted);width:48px;padding:0}
@@ -2500,12 +2504,13 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       };
     }
   }
-  function exRow(x, i) {
+  function exRow(x, i, all) {
     var str = x.type === 'strength';
     return '<div class="fm-exrow" data-i="' + i + '">' +
-      '<div class="fm-row" style="flex-wrap:nowrap"><input class="fm-input" data-f="name" placeholder="Exercise, e.g. Bench press" value="' + esc(x.name || '') + '" aria-label="Exercise name" list="names">' +
-      '<button class="fm-btn fm-btn-icon" type="button" data-up="' + i + '" aria-label="Move up">↑</button><button class="fm-btn fm-btn-icon" type="button" data-dn="' + i + '" aria-label="Move down">↓</button>' +
+      '<div class="fm-exhd"><span>Exercise ' + (i + 1) + '</span>' + (all && all.length < 2 ? '' :
+        '<button class="fm-btn fm-btn-icon" type="button" data-up="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button class="fm-btn fm-btn-icon" type="button" data-dn="' + i + '" aria-label="Move down"' + (all && i === all.length - 1 ? ' disabled' : '') + '>↓</button>') +
       '<button class="fm-btn fm-btn-icon" type="button" data-x="' + i + '" aria-label="Remove exercise">' + ico('x') + '</button></div>' +
+      '<input class="fm-input" data-f="name" placeholder="Exercise, e.g. Bench press" maxlength="80" value="' + esc(x.name || '') + '" aria-label="Exercise name" list="names">' +
       '<div class="fm-exlab" aria-hidden="true"><span>Type</span>' + (str ? '<span>Sets</span><span>Reps</span><span>' + U() + '</span>' : '<span>Minutes</span>') + '</div>' +
       '<div class="fm-row" style="flex-wrap:nowrap"><select class="fm-input" data-f="type" aria-label="Type">' + ['strength', 'cardio', 'flexibility', 'misc'].map(function (t) { return '<option value="' + t + '"' + (t === x.type ? ' selected' : '') + '>' + TYPE_NAME[t] + '</option>'; }).join('') + '</select>' +
       (str ? '<input class="fm-input fm-num" data-f="sets" inputmode="numeric" placeholder="Sets" value="' + (x.sets || '') + '" aria-label="Sets"><input class="fm-input fm-num" data-f="reps" inputmode="numeric" placeholder="Reps" value="' + (x.reps || '') + '" aria-label="Reps"><input class="fm-input fm-num" data-f="weightKg" inputmode="decimal" placeholder="' + U() + '" value="' + (x.weightKg ? Math.round(toDisp(x.weightKg) * 100) / 100 : '') + '" aria-label="Weight in ' + U() + '">'
@@ -2516,44 +2521,72 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     lastFocus = from;
     var r = routines.filter(function (x) { return x.id === id; })[0];
     var draft = r ? JSON.parse(JSON.stringify(r)) : { id: uid(), name: '', days: presetDay != null ? [presetDay] : [], exercises: [{ name: '', type: 'strength', sets: 3, reps: 10 }] };
-    var bad = '';
+    // the name is never a blocker: a new plan starts with a sensible one, and an emptied name falls back to it
+    function autoName() {
+      if (r) return r.name;
+      var base = draft.days.length === 1 ? DAYS_FULL[draft.days[0]] + ' workout' : 'My workout', n = base, k = 2;
+      while (routines.some(function (o) { return norm(o.name) === norm(n); })) n = base + ' ' + k++;
+      return n;
+    }
+    if (!r) draft.name = autoName();
+    var bad = '', badEl = null;
     function read() {
-      bad = ''; draft.name = $('#r-name').value;
+      bad = ''; badEl = null; draft.name = $('#r-name').value;
       $$('#r-ex .fm-exrow').forEach(function (row) {
-        var x = draft.exercises[+row.dataset.i];
+        var x = draft.exercises[+row.dataset.i], named = row.querySelector('[data-f=name]').value.trim(); if (!x) return;
         row.querySelectorAll('[data-f]').forEach(function (inp) {
           var f = inp.dataset.f; if (f === 'name' || f === 'type') { x[f] = inp.value; return; }
           if (String(inp.value).trim() === '') { x[f] = undefined; inp.removeAttribute('aria-invalid'); return; }
           var res = readField(inp); x[f] = res.ok && res.v ? res.v : undefined;
-          if (res.ok) inp.removeAttribute('aria-invalid'); else { inp.setAttribute('aria-invalid', 'true'); bad = bad || res.msg; }
+          if (res.ok) inp.removeAttribute('aria-invalid'); else if (named) { inp.setAttribute('aria-invalid', 'true'); if (!bad) { bad = res.msg; badEl = inp; } }
         });
       });
     }
+    // says what is wrong right next to the field, and brings that field into view
+    function clearErr() { $('#r-err').textContent = ''; $$('#r-ex .fm-error').forEach(function (p) { p.remove(); }); }
+    function complain(inp, msg) {
+      clearErr();
+      var row = inp && inp.closest('.fm-exrow');
+      if (row) { var p = document.createElement('p'); p.className = 'fm-error'; p.setAttribute('role', 'alert'); p.textContent = msg; row.appendChild(p); inp.setAttribute('aria-invalid', 'true'); }
+      else { $('#r-err').textContent = msg; inp = $('#r-add'); }
+      inp.focus({ preventScroll: true }); (row || inp).scrollIntoView({ block: 'center' });
+    }
     function paint() {
-      $('#r-ex').innerHTML = draft.exercises.map(exRow).join('');
+      $('#r-ex').innerHTML = draft.exercises.map(exRow).join('') || '<p class="fm-note" id="r-none" style="margin:0">No exercises yet. Tap Add exercise to start.</p>';
+      $('#r-err').textContent = ''; $('#r-add').hidden = draft.exercises.length >= 30;
+      $$('#rf input').forEach(function (n) { n.enterKeyHint = 'next'; });
       $$('#r-days .fm-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(draft.days.indexOf(+b.dataset.d) !== -1)); });
     }
     $('#modal-root').innerHTML =
       '<div class="fm-scrim" id="scrim"><form class="fm-modal fm-stack" style="gap:16px" role="dialog" aria-modal="true" aria-labelledby="mt" id="rf" novalidate>' +
       '<div class="fm-modal-head" style="margin:0"><div><h3 class="fm-card-title" id="mt">' + (r ? 'Edit routine' : 'New routine') + '</h3><div class="fm-modal-sub">A workout you repeat</div></div><button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
-      '<label class="fm-field"><span class="fm-label">Name</span><input class="fm-input" id="r-name" placeholder="e.g. Push day" maxlength="40" value="' + esc(draft.name) + '"></label>' +
+      '<label class="fm-field"><span class="fm-label">Name (optional)</span><input class="fm-input" id="r-name" placeholder="e.g. Push day" maxlength="40" value="' + esc(draft.name) + '"></label>' +
       '<div class="fm-field"><span class="fm-label">Which days? (optional)</span><div class="fm-pills" id="r-days">' + DAYS.map(function (d, i) { return '<button type="button" class="fm-pill fm-pill-sm fm-pill-solid" data-d="' + i + '" aria-pressed="false">' + d + '</button>'; }).join('') + '</div></div>' +
       '<div class="fm-field"><span class="fm-label">Exercises</span><div class="fm-stack" id="r-ex"></div><button class="fm-btn fm-btn-block fm-btn-sm" type="button" id="r-add">' + ico('plus') + 'Add exercise</button></div>' +
       '<p class="fm-error" id="r-err" role="alert"></p>' +
       '<button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Save routine</button>' +
       (r ? '<button class="fm-btn fm-btn-danger fm-btn-block" type="button" id="r-del">Delete routine</button>' : '') + '</form></div>';
-    paint(); $('#r-name').focus();
+    paint(); $('#mclose').focus();
     $('#mclose').onclick = closeModal;
-    $('#scrim').addEventListener('click', function (e) { if (e.target.id === 'scrim') closeModal(); });
+    // a stray tap beside the sheet must not throw away what was typed
+    var typed = false; ['input', 'click'].forEach(function (t) { $('#rf').addEventListener(t, function () { typed = true; }); });
+    $('#scrim').addEventListener('click', function (e) { if (e.target.id === 'scrim' && !typed) closeModal(); });
+    // the keyboard's Next/Go key moves on instead of saving a half-typed plan
+    $('#rf').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return;
+      e.preventDefault(); var f = $$('#rf input'), n = f[f.indexOf(e.target) + 1]; if (n) n.focus(); else e.target.blur();
+    });
+    $('#rf').addEventListener('input', function (e) { if (e.target.id === 'r-name') return; e.target.removeAttribute('aria-invalid'); clearErr(); });
     $('#r-days').addEventListener('click', function (e) {
-      var b = e.target.closest('.fm-pill'); if (!b) return; read();
+      var b = e.target.closest('.fm-pill'); if (!b) return;
+      var auto = !r && $('#r-name').value.trim() === autoName();
       var d = +b.dataset.d, i = draft.days.indexOf(d); if (i === -1) draft.days.push(d); else draft.days.splice(i, 1);
-      draft.days.sort(); paint();
+      draft.days.sort(); b.setAttribute('aria-pressed', String(i === -1)); if (auto) $('#r-name').value = autoName();
     });
     $('#r-add').onclick = function () { read(); draft.exercises.push({ name: '', type: 'strength', sets: 3, reps: 10 }); paint(); var ins = $$('#r-ex [data-f=name]'); ins[ins.length - 1].focus(); };
     $('#r-ex').addEventListener('click', function (e) {
       var x = e.target.closest('[data-x]'), up = e.target.closest('[data-up]'), dn = e.target.closest('[data-dn]'), L = draft.exercises;
-      if (x) { read(); L.splice(+x.dataset.x, 1); paint(); }
+      if (x) { var at = +x.dataset.x; read(); L.splice(at, 1); paint(); ($$('#r-ex [data-x]')[Math.min(at, L.length - 1)] || $('#r-add')).focus(); }
       else if (up && +up.dataset.up > 0) { read(); var i = +up.dataset.up; L.splice(i - 1, 0, L.splice(i, 1)[0]); paint(); }
       else if (dn && +dn.dataset.dn < L.length - 1) { read(); var j = +dn.dataset.dn; L.splice(j + 1, 0, L.splice(j, 1)[0]); paint(); }
     });
@@ -2564,20 +2597,21 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     }; }
     $('#rf').addEventListener('submit', function (e) {
       e.preventDefault(); read();
-      draft.name = draft.name.trim();
-      draft.exercises = draft.exercises.filter(function (x) { return x.name && x.name.trim(); }).map(function (x) { x.name = x.name.trim(); return x; });
-      if (bad) return ($('#r-err').textContent = bad);
-      if (!draft.name) return ($('#r-err').textContent = 'Give your routine a name.');
-      if (!draft.exercises.length) return ($('#r-err').textContent = 'Add at least one exercise.');
-      draft.updatedAt = Date.now();
+      // check a copy: the draft must keep matching the rows on screen when saving stops here
+      var ex = draft.exercises.filter(function (x) { return x.name && x.name.trim(); }).map(function (x) { return Object.assign({}, x, { name: x.name.trim() }); });
+      if (bad) return complain(badEl, bad);
+      if (!ex.length) return complain($('#r-ex [data-f=name]'), draft.exercises.length ? 'Type an exercise name here, e.g. Bench press.' : 'Add at least one exercise first.');
+      draft.name = draft.name.trim() || autoName(); draft.exercises = ex; draft.updatedAt = Date.now();
+      // it may have been removed on another device while this was open
+      var now = routines.filter(function (o) { return o.id === draft.id; })[0]; if (r && !now) draft.id = uid();
       routines.forEach(function (o) {
         if (o.id === draft.id) return;
         var before = o.days.length; o.days = o.days.filter(function (d) { return draft.days.indexOf(d) === -1; });
         if (o.days.length !== before) { o.updatedAt = Date.now(); sync.r(o.id); }
       });
-      if (r) Object.assign(r, draft); else routines.push(draft);
+      if (now) Object.assign(now, draft); else routines.push(draft);
       saveRoutines(); sync.r(draft.id); closeModal(); renderRoutines();
-      if (presetDay != null) openDay(presetDay);
+      if (presetDay != null && draft.days.length) openDay(draft.days.indexOf(presetDay) !== -1 ? presetDay : draft.days[0]);
     });
   }
   // start a routine: a checklist pre-filled from last time; tap Log on each exercise
