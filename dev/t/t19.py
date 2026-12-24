@@ -11,13 +11,13 @@ def tourrun(pg, tag):
     print(' end hash', pg.evaluate('location.hash'), 'editor open', bool(pg.query_selector('#rf')), 'toured', pg.evaluate("localStorage.getItem('form.toured.v1')"))
 def plan(pg):
     pg.fill('#w-name','Ana'); nxt(pg); nxt(pg)
-    for d in [0,2,4]: pg.click('#w-days [data-d="%d"]'%d); pg.wait_for_timeout(80)
-    pg.click('#w-tpl [data-t=ppl]'); nxt(pg); nxt(pg); tourrun(pg,'plan')
+    pg.click('[data-go=list]'); pg.click('[data-s=push-pull-legs-3]'); nxt(pg); nxt(pg); tourrun(pg,'plan')
 def own(pg):
     pg.fill('#w-name','Bo'); nxt(pg); nxt(pg)
+    pg.click('[data-go=own]')
     for d in [1,3]: pg.click('#w-days [data-d="%d"]'%d); pg.wait_for_timeout(80)
-    pg.click('#w-tpl [data-t=own]'); nxt(pg); nxt(pg); tourrun(pg,'own')
-    print(' editor day', pg.eval_on_selector_all('#r-days [aria-pressed=true]','e=>e.map(x=>x.textContent)'))
+    pg.click('#w-later'); nxt(pg); tourrun(pg,'own')
+    print(' plan choice open', pg.is_visible('[data-go=list]')); pg.click('[data-go=own]'); print(' days remembered', pg.eval_on_selector_all('#w-days [aria-pressed=true]','e=>e.map(x=>x.dataset.d)'))
 def skip(pg):
     pg.wait_for_timeout(300); pg.click('#s-skip'); pg.wait_for_timeout(900)
     print('skip setup -> tour?', bool(pg.query_selector('.fm-tour'))); pg.click('#tour-skip'); pg.wait_for_timeout(300)
