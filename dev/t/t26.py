@@ -53,8 +53,7 @@ def starter():
     real=dict(id='real-push-1',user_id=A,name='My Real Push',days=[0,2,4],exercises=[{'name':'Bench press','type':'strength','sets':5,'reps':5}],updated_at='2026-01-01T00:00:00Z')
     with app(seed={'routines':[real]},onb=False) as pg:
         ck('sign-in offered in setup',pg.is_visible('#s-have')); pg.click('#wf [type=submit]'); pg.click('#wf [type=submit]')
-        for d in (0,2,4): pg.click('#w-days [data-d="%d"]'%d)
-        pg.click('#wf [type=submit]'); pg.click('#wf [type=submit]'); pg.wait_for_timeout(600); pg.click('#tour-skip'); pg.wait_for_timeout(300)
+        pg.click('[data-go=list]'); pg.click('[data-s=full-body-3]'); pg.click('#wf [type=submit]'); pg.click('#wf [type=submit]'); pg.wait_for_timeout(600); pg.click('#tour-skip'); pg.wait_for_timeout(300)
         signin(pg,'a@x'); r=db(pg,'routines'); ck('real plan kept',[(x['name'],x['days']) for x in r]==[('My Real Push',[0,2,4])],r)
         ck('phone shows real plan',[x['name'] for x in ls(pg,'form.routines.v1')]==['My Real Push'])
     with app(onb=False) as pg:
@@ -118,7 +117,7 @@ def small():
 def redo():
     R=[dict(id='rt-redo-0001',name='Mine',days=[1,3],exercises=[{'name':'Squat','type':'strength','sets':3,'reps':5}],updatedAt=1)]
     with app({'form.routines.v1':R}) as pg:
-        settings(pg); pg.click('#s-redo'); pg.click('#wf [type=submit]'); pg.click('#wf [type=submit]'); pg.click('#w-days [data-d="1"]'); pg.click('#wf [type=submit]'); ck('redo drops the day',ls(pg,'form.routines.v1')[0]['days']==[3]); pg.click('#s-back'); pg.click('#w-days [data-d="1"]'); pg.click('#wf [type=submit]'); ck('back brings it back',ls(pg,'form.routines.v1')[0]['days']==[1,3])
+        settings(pg); pg.click('#s-redo'); pg.click('#wf [type=submit]'); pg.click('#wf [type=submit]'); pg.click('[data-go=own]'); pg.click('#w-days [data-d="1"]'); ck('redo drops the day',ls(pg,'form.routines.v1')[0]['days']==[3]); pg.click('#w-days [data-d="1"]'); ck('tapping it again brings it back',ls(pg,'form.routines.v1')[0]['days']==[1,3])
 ALL=dict(switch=switch,starter=starter,refuse=refuse,undelete=undelete,day=day,offline=offline,leave=leave,signup=signup,full=full,small=small,redo=redo)
 for n in (sys.argv[1:] or ALL):
     print('--',n)

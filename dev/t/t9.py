@@ -4,13 +4,11 @@ def nxt(pg): pg.click('#wf button[type=submit]'); pg.wait_for_timeout(150)
 def f(pg):
     print('welcome?', bool(pg.query_selector('.fm-welcome')))
     pg.fill('#w-name','Ana'); nxt(pg); nxt(pg)
-    for d in [0,2,4]: pg.click('#w-days [data-d="%d"]'%d); pg.wait_for_timeout(100)
-    pg.click('#w-tpl [data-t=ppl]'); nxt(pg); print('A', R(pg))
-    pg.click('#s-back'); pg.wait_for_timeout(150); pg.click('#w-tpl [data-t=ul]'); nxt(pg); print('B', R(pg))
-    pg.click('#s-back'); pg.click('#s-back'); pg.wait_for_timeout(100); nxt(pg); print('C step2 again', R(pg), 'pressed', pg.eval_on_selector_all('#w-tpl [aria-pressed=true]','e=>e.map(x=>x.dataset.t)'))
-    # unselect all days
-    for d in [0,2,4]: pg.click('#w-days [data-d="%d"]'%d); pg.wait_for_timeout(100)
-    nxt(pg); print('D no days', R(pg), 'goal', pg.evaluate("localStorage.getItem('form.goal.v1')"))
+    pg.click('[data-go=list]'); pg.click('[data-s=push-pull-legs-3]'); nxt(pg); print('A', R(pg))
+    pg.click('#s-back'); pg.wait_for_timeout(150); print('back undoes it', R(pg)); pg.click('#s-back'); pg.click('#w-n [data-n="4"]'); pg.click('[data-s=upper-lower]'); nxt(pg); print('B', R(pg))
+    for k in range(3): pg.click('#s-back'); pg.wait_for_timeout(100)
+    print('C back at the choice', R(pg), pg.is_visible('[data-go=own]'))
+    nxt(pg); print('D no plan', R(pg), 'goal', pg.evaluate("localStorage.getItem('form.goal.v1')"))
     # Tab trap
     for i in range(12): pg.keyboard.press('Tab')
     print('focus inside welcome', pg.evaluate("!!document.activeElement.closest('.fm-welcome')"))
