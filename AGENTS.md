@@ -10,7 +10,7 @@ Read this first. It tells you how the project works so you can change it safely.
 
 ## Stack
 - **One file app**: `index.html` (~3000 lines, vanilla HTML/CSS/JS in one IIFE). No framework, no bundler.
-- `sw.js` service worker: **bump `CACHE` name (e.g. `fitkada-v30` → `fitkada-v31`) on every release** or phones keep the old version.
+- `sw.js` service worker: **bump `CACHE` name (e.g. `fitkada-v31` → `fitkada-v32`) on every release** or phones keep the old version.
 - `supabase.js` (vendored client), backend = Supabase project `vbzvwvtgdbpndrowrwsh` (auth, feed, friends, crews, comments, storage). Only the public anon key is in the code; RLS protects data.
 - Capacitor 8 wraps it for Android (`android/`) and iOS (`ios/`). `npm run build` copies to `www/`; `npm run sync` = build + `npx cap sync`.
 - `privacy.html`, `support.html`, `store/` = store listing material.
@@ -24,7 +24,8 @@ Read this first. It tells you how the project works so you can change it safely.
 - **Calm layout (3.1), keep it this way**: one main button per screen; no subtitles; extras sit behind a tap. Today's exercises are one line each (`data-xo` opens the boxes, the round tick logs as shown). The quick form (`#form-tog`) folds when today has a plan. History is one line per exercise grouped by day (`histDays`), search and filters behind `#hist-tog`. Live workout shows one open exercise (`cur`), the rest are `.lv-shut`. My week is a 7-row list. Settings and all-time totals use `<details class="fm-foldd">`. Units go in the label (`flab`), never inside the box. Styles are in the "calm layer" block at the end of the CSS.
 - **Weekly plans**: 8 ready-made splits (sources in `notes/splits-research.md`), chosen in setup or My week > Change plan. Every training day gets its own routine. `isStarter` must keep recognising old and new starter plans. Routine exercises may carry `setList`, `repsMax`, `restSec`, `holdSec`, `each` (checked in `cleanR`); chosen but unplanned days sit in `form.todo.v1`.
 - **Weight per set**: one shared helper (`psHTML`, `psRead`) used by the plan editor, Edit workout, quick form and today's session.
-- **Plan editor**: a refused save must never change `draft` without repainting; the name is always optional.
+- **Plan editor**: a refused save must never change `draft` without repainting; the name is always optional. Exercises come from one shared list (`exList`), inline under an empty name.
+- **Streak**: `streakOf(workouts, routines)`; planned rest days never break it.
 - **Live workout** (`live` module, `#live`): set-by-set logging, auto rest, warm-ups (`u`), plate calculator, live bests, weight suggestions, exercise library (`LIB_GROUPS`), swap/add/reorder. In-progress state in `form.live.v1`; per-exercise rest `form.rest.v1`, notes `form.exnotes.v1`. Entries may carry `setList: [{w:kg, r:reps, u?:1}]`; `sets/reps/weightKg` hold the working-set count and top set. Always use `wSets(w)`, `vol(w)`, `e1rm()` for maths.
 - **Import**: Strong/Hevy CSV via `importCSV`.
 - **Timer**: modes rest, interval, EMOM, stopwatch; presets; beeps, vibrate, wake lock; floating chip on other pages.
@@ -33,7 +34,7 @@ Read this first. It tells you how the project works so you can change it safely.
 - Data lives in `localStorage` keys `form.*.v1`, synced to Supabase when signed in. **Never rename these keys, the `form-photos` database or `app: 'form'` in backups**: friends would lose their data.
 - **Account switching**: `sync.switchOwner` swaps everything personal (`PRIVATE` + `LOGS`) in one step, then reloads. Add any new personal storage key to `PRIVATE`.
 - **Logo**: `assets/logo/` (mark + wordmark, dark/light/one colour). An F whose two arms end in round heads: two friends side by side. In the app it is `.fm-brand-mark` and follows the theme.
-- **Tests**: `bash dev/setup.sh`, then `python3 /tmp/bh/t/t26.py` (prints ok/FAIL; needs `pip install playwright`). Run t7 to t28 before a release.
+- **Tests**: `bash dev/setup.sh`, then `python3 /tmp/bh/t/t26.py` (prints ok/FAIL; needs `pip install playwright`). Run t7 to t29 before a release.
 
 ## Rules
 1. Keep it one file and dependency-free unless asked.

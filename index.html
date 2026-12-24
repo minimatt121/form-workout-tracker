@@ -545,6 +545,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
 .fm-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:-4px 0 -8px}.fm-acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;border:0;background:none;color:var(--ink-muted);font-size:13px;font-weight:500;cursor:pointer}.fm-acts .fm-act-x{color:var(--danger)}
 .fm-modal .fm-btn-icon{border:0;background:none;width:44px;height:44px;margin:-10px -12px 0 0}
 .fm-modal .fm-exrow .fm-btn-icon{width:44px;height:44px;margin:0;touch-action:manipulation}
+.fm-sg .lv-pick{max-height:240px}.fm-sg .lv-pills{margin:4px 0}.fm-undo{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:8px;padding:8px 14px;border:0;border-radius:var(--radius-md);background:var(--surface-raised);color:var(--ink);font:inherit;font-size:14px;text-align:left}.fm-undo[hidden]{display:none}.fm-undo em{font-style:normal;font-weight:700;color:var(--acc-t,var(--lime))}
+.fm-day small.fm-day-ok{color:var(--acc-t,var(--lime));font-weight:600}.fm-day-ck{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--lime)}.fm-day .fm-day-ck .fm-ico{width:16px;height:16px;color:var(--on-lime,#04211b)}
 .fm-exhd{display:flex;align-items:center;margin:-8px -10px -8px 0}.fm-exhd span{flex:1;font-size:12px;color:var(--ink-muted)}.fm-exhd [disabled]{opacity:.3}
 .fm-exrow .fm-error,#r-err{margin:0;font-size:14px}#r-err:empty{display:none}.fm-exrow [aria-invalid=true]{border-color:var(--danger)}
 /* a long sheet scrolls; its buttons never get squashed to make room */
@@ -1082,15 +1084,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   document.addEventListener('click', function (e) { if (e.target.closest('#more-hist')) { listLimit += 40; renderList(); } });
 
   // ---------- streak ----------
-  function streak() {
-    var days = {}; workouts.forEach(function (w) { days[dayKey(w.loggedAt)] = 1; });
-    var d = startOfDay(new Date());
-    if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
-    var n = 0; while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
-    return n;
-  }
   function renderStreak() {
-    var n = streak();
+    var n = streakOf(workouts, routines);
     $('#streak-n').textContent = n;
     $('#streak').classList.toggle('fm-streak-zero', n === 0);
     $('#streak-n').hidden = n === 0; $('#streak-l').textContent = n === 0 ? 'Log a workout to start a streak' : 'day streak';
@@ -1393,7 +1388,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       social.accountHTML() +
       '<details class="fm-foldd fm-set"><summary><b>Help and about</b>' + ico('chev') + '</summary>' +
       '<div class="fm-links"><button type="button" id="s-tour">Show me around again' + ico('chev') + '</button><button type="button" id="s-redo">Redo the setup steps' + ico('chev') + '</button><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a></div>' + '</details>' +
-      '<p class="fm-note">FitKada · version 3.3.0</p></div></div>';
+      '<p class="fm-note">FitKada · version 3.4.0</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -2354,6 +2349,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
           btn.textContent = 'Posting…';
           var tagged = $$('#sh input[type=checkbox]:checked').map(function (i2) { return i2.value; });
           var snap = { name: w.name, type: w.type, sets: w.sets, reps: w.reps, weightKg: w.weightKg, durationMin: w.durationMin, distanceKm: w.distanceKm, isPB: !!w.isPB, loggedAt: w.loggedAt };
+          if (varied(w)) snap.setList = w.setList;
           var ins = await sb.from('posts').insert({ user_id: me.id, workout: snap, caption: $('#sh-cap').value.trim() || null, media: media, tagged: tagged });
           if (ins.error) throw ins.error;
           closeModal(); loadFeed();
@@ -2722,6 +2718,14 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   var DAYS_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   function dayRoutine(d) { return routines.filter(function (r) { return r.days.indexOf(d) !== -1; })[0]; }
   function exCount(n) { return n + (n === 1 ? ' exercise' : ' exercises'); }
+  // how many of a day's exercises are logged on that date this week
+  function dayDone(r, i) {
+    var d = startOfWeek(new Date()), have = {}; d.setDate(d.getDate() + i); var k = dayKey(d);
+    workouts.forEach(function (w) { if (dayKey(w.loggedAt) === k) have[norm(w.name) + '|' + w.type] = 1; });
+    return r.exercises.filter(function (x) { return have[norm(x.name) + '|' + x.type]; }).length;
+  }
+  // the next day with a session, for rest days
+  function nextUp() { for (var k = 1; k < 7; k++) { var i = (todayIdx() + k) % 7, r = dayRoutine(i); if (r && r.exercises.length) return { r: r, when: k === 1 ? 'Tomorrow' : DAYS_FULL[i] }; } return null; }
   function renderRoutines() {
     renderTodaySess(renderRoutines.skip); renderRoutines.skip = undefined;
     var el = $('#routines'); if (!el) return;
@@ -2731,9 +2735,9 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     el.innerHTML = (planned ? (routines.some(function (r) { return r.days.length && r.exercises.some(function (x) { return x.repsMax; }); }) ? tipHTML('prog', progTip()) : '') :
       '<div class="fm-stack" style="gap:8px"><h2 class="fm-card-title fm-big">Plan your week</h2><button class="fm-btn fm-btn-primary fm-btn-block" type="button" data-plan="list">Ready-made plans</button><button class="fm-btn fm-btn-block" type="button" data-plan="own">Build my own</button></div>') +
       '<div class="fm-days">' + DAYS.map(function (d, i) {
-        var r = dayRoutine(i), on = i === t;
-        return '<div class="fm-day' + (on ? ' fm-day-t' : '') + (r ? '' : ' fm-day-r') + '"><button type="button" data-day="' + i + '" aria-label="' + DAYS_FULL[i] + (on ? ', today' : '') + ': ' + (r ? esc(r.name) : 'rest') + '. Tap to plan"><span>' + d + '</span><div><b>' + (r ? esc(r.name) : 'Rest') + '</b>' + (r ? '<small>' + exCount(r.exercises.length) + '</small>' : '') + '</div>' + (on && r ? '' : ico(r ? 'chev' : 'plus')) + '</button>' +
-          (on && r ? '<button class="fm-btn fm-btn-primary fm-btn-sm" type="button" data-rs="' + r.id + '">' + (live.active() ? 'Resume' : 'Start') + '</button>' : '') + '</div>';
+        var r = dayRoutine(i), on = i === t, n = r && i <= t ? dayDone(r, i) : 0, all = n && n === r.exercises.length;
+        return '<div class="fm-day' + (on ? ' fm-day-t' : '') + (r ? '' : ' fm-day-r') + '"><button type="button" data-day="' + i + '" aria-label="' + DAYS_FULL[i] + (on ? ', today' : '') + ': ' + (r ? esc(r.name) : 'rest') + '. Tap to plan"><span>' + d + '</span><div><b>' + (r ? esc(r.name) : 'Rest') + '</b>' + (r ? '<small' + (n ? ' class="fm-day-ok">' + (all ? 'Done' : n + ' of ' + r.exercises.length + ' done') : '>' + exCount(r.exercises.length)) + '</small>' : '') + '</div>' + (all ? '<i class="fm-day-ck">' + ico('check') + '</i>' : on && r ? '' : ico(r ? 'chev' : 'plus')) + '</button>' +
+          (on && r && !all ? '<button class="fm-btn fm-btn-primary fm-btn-sm" type="button" data-rs="' + r.id + '">' + (live.active() ? 'Resume' : 'Start') + '</button>' : '') + '</div>';
       }).join('') + '</div>' +
       (loose.length ? '<div class="fm-rlist"><span class="fm-label">Other routines</span>' + loose.map(function (r) {
         return '<div class="fm-rrow"><button type="button" class="fm-rname" data-re="' + r.id + '"><b>' + esc(r.name) + '</b><span>Any day · ' + exCount(r.exercises.length) + '</span></button><button class="fm-btn fm-btn-sm" type="button" data-rs="' + r.id + '">Start</button></div>';
@@ -2837,7 +2841,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       '<div class="fm-exhd"><span>Exercise ' + (i + 1) + '</span>' + (all && all.length < 2 ? '' :
         '<button class="fm-btn fm-btn-icon" type="button" data-up="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button class="fm-btn fm-btn-icon" type="button" data-dn="' + i + '" aria-label="Move down"' + (all && i === all.length - 1 ? ' disabled' : '') + '>↓</button>') +
       '<button class="fm-btn fm-btn-icon" type="button" data-x="' + i + '" aria-label="Remove exercise">' + ico('x') + '</button></div>' +
-      '<input class="fm-input" data-f="name" placeholder="Exercise, e.g. Bench press" maxlength="80" value="' + esc(x.name || '') + '" aria-label="Exercise name" list="names">' +
+      '<input class="fm-input" data-f="name" placeholder="Search or type an exercise" maxlength="80" value="' + esc(x.name || '') + '" aria-label="Exercise name" autocomplete="off"><div class="fm-sg" hidden></div>' +
       wrap('<div class="fm-exlab" aria-hidden="true"><span>Type</span>' + (str ? '<span>Sets</span><span>Reps</span><span>' + U() + '</span>' : hold ? '<span>Sets</span><span>Seconds</span>' : '<span>Minutes</span>') + '</div>' +
       '<div class="fm-row" style="flex-wrap:nowrap"><select class="fm-input" data-f="type" aria-label="Type">' + ['strength', 'cardio', 'flexibility', 'misc'].map(function (t) { return '<option value="' + t + '"' + (t === x.type ? ' selected' : '') + '>' + TYPE_NAME[t] + '</option>'; }).join('') + '</select>' +
       (str ? '<input class="fm-input fm-num" data-f="sets" inputmode="numeric" placeholder="Sets" value="' + (x.sets || '') + '" aria-label="Sets"><input class="fm-input fm-num" data-f="reps" inputmode="numeric" placeholder="Reps" value="' + (x.reps ? x.reps + (x.repsMax ? '–' + x.repsMax : '') : '') + '" aria-label="Reps"><input class="fm-input fm-num" data-f="weightKg" inputmode="decimal" placeholder="' + U() + '"' + wA(x.weightKg) + ' aria-label="Weight in ' + U() + '">'
@@ -2885,9 +2889,21 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       else { $('#r-err').textContent = msg; inp = $('#r-add'); }
       inp.focus({ preventScroll: true }); (row || inp).scrollIntoView({ block: 'center' });
     }
+    // the exercise list under an empty name, filtered as you type
+    var sgG = '', gone = null;
+    function suggest(row) {
+      $$('#r-ex .fm-sg').forEach(function (b) { if (!row || b.parentNode !== row) { b.hidden = true; b.innerHTML = ''; } });
+      if (!row) return;
+      var b = row.querySelector('.fm-sg'), l = b.querySelector('.lv-pick');
+      if (!l) { b.innerHTML = '<div class="lv-pills"></div><div class="lv-pick"></div>'; l = b.querySelector('.lv-pick'); }
+      var gp = b.querySelector('.lv-pills'), sx = gp.scrollLeft; gp.innerHTML = exGroups(sgG); gp.scrollLeft = sx;
+      l.innerHTML = exList(row.querySelector('[data-f=name]').value, sgG); l.scrollTop = 0; b.hidden = false;
+    }
+    function firstBlank() { return $$('#r-ex .fm-exrow').filter(function (w) { return !w.querySelector('[data-f=name]').value.trim(); })[0]; }
     function paint() {
       $('#r-ex').innerHTML = draft.exercises.map(exRow).join('') || '<p class="fm-note" id="r-none" style="margin:0">No exercises yet. Tap Add exercise to start.</p>';
-      $('#r-err').textContent = ''; $('#r-add').hidden = draft.exercises.length >= 30;
+      $('#r-err').textContent = ''; $('#r-add').hidden = draft.exercises.length >= 30; suggest(firstBlank());
+      $('#r-undo').hidden = !gone; if (gone) $('#r-undo b').textContent = gone.x.name;
       $$('#rf input').forEach(function (n) { n.enterKeyHint = 'next'; });
       $$('#r-days .fm-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(draft.days.indexOf(+b.dataset.d) !== -1)); });
     }
@@ -2896,7 +2912,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       '<div class="fm-modal-head" style="margin:0"><div><h3 class="fm-card-title" id="mt">' + (r ? 'Edit routine' : 'New routine') + '</h3><div class="fm-modal-sub">A workout you repeat</div></div><button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
       '<label class="fm-field"><span class="fm-label">Name (optional)</span><input class="fm-input" id="r-name" placeholder="e.g. Push day" maxlength="40" value="' + esc(draft.name) + '"></label>' +
       '<div class="fm-field"><span class="fm-label">Which days? (optional)</span><div class="fm-pills" id="r-days">' + DAYS.map(function (d, i) { return '<button type="button" class="fm-pill fm-pill-sm fm-pill-solid" data-d="' + i + '" aria-pressed="false">' + d + '</button>'; }).join('') + '</div></div>' +
-      '<div class="fm-field"><span class="fm-label">Exercises</span><div class="fm-stack" id="r-ex"></div><button class="fm-btn fm-btn-block fm-btn-sm" type="button" id="r-add">' + ico('plus') + 'Add exercise</button></div>' +
+      '<div class="fm-field"><span class="fm-label">Exercises</span><div class="fm-stack" id="r-ex"></div><button class="fm-undo" type="button" id="r-undo" hidden><span>Removed <b></b></span><em>Undo</em></button><button class="fm-btn fm-btn-block fm-btn-sm" type="button" id="r-add">' + ico('plus') + 'Add exercise</button></div>' +
       '<p class="fm-error" id="r-err" role="alert"></p>' +
       '<button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Save routine</button>' +
       (r ? '<button class="fm-btn fm-btn-danger fm-btn-block" type="button" id="r-del">Delete routine</button>' : '') + '</form></div>';
@@ -2910,17 +2926,29 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return;
       e.preventDefault(); var f = $$('#rf input'), n = f[f.indexOf(e.target) + 1]; if (n) n.focus(); else e.target.blur();
     });
-    $('#rf').addEventListener('input', function (e) { if (e.target.id === 'r-name') return; e.target.removeAttribute('aria-invalid'); clearErr(); });
+    $('#rf').addEventListener('input', function (e) { if (e.target.id === 'r-name') return; if (e.target.dataset.f === 'name') suggest(e.target.closest('.fm-exrow')); e.target.removeAttribute('aria-invalid'); clearErr(); });
     $('#r-days').addEventListener('click', function (e) {
       var b = e.target.closest('.fm-pill'); if (!b) return;
       var auto = !r && $('#r-name').value.trim() === autoName();
       var d = +b.dataset.d, i = draft.days.indexOf(d); if (i === -1) draft.days.push(d); else draft.days.splice(i, 1);
       draft.days.sort(); b.setAttribute('aria-pressed', String(i === -1)); if (auto) $('#r-name').value = autoName();
     });
-    $('#r-add').onclick = function () { read(); draft.exercises.push({ name: '', type: 'strength', sets: 3, reps: 10 }); paint(); var ins = $$('#r-ex [data-f=name]'); ins[ins.length - 1].focus(); };
+    $('#r-add').onclick = function () {
+      read(); gone = null; draft.exercises.push({ name: '', type: 'strength', sets: 3, reps: 10 }); sgG = ''; paint();
+      var all = $$('#r-ex .fm-exrow'), row = all[all.length - 1]; suggest(row); row.scrollIntoView({ block: 'start' }); row.querySelector('[data-f=name]').focus({ preventScroll: true });
+    };
+    $('#r-undo').onclick = function () { if (!gone) return; read(); draft.exercises.splice(gone.at, 0, gone.x); gone = null; paint(); };
+    $('#r-ex').addEventListener('focusin', function (e) { if (e.target.dataset.f === 'name' && !e.target.value.trim()) suggest(e.target.closest('.fm-exrow')); });
     $('#r-ex').addEventListener('click', function (e) {
       var x = e.target.closest('[data-x]'), up = e.target.closest('[data-up]'), dn = e.target.closest('[data-dn]'), L = draft.exercises;
-      if (x) { var at = +x.dataset.x; read(); L.splice(at, 1); paint(); ($$('#r-ex [data-x]')[Math.min(at, L.length - 1)] || $('#r-add')).focus(); }
+      var g = e.target.closest('.fm-sg [data-g]'), n = e.target.closest('.fm-sg [data-n]');
+      if (g) { sgG = sgG === g.dataset.g ? '' : g.dataset.g; return suggest(g.closest('.fm-exrow')); }
+      if (n) {
+        var rw = n.closest('.fm-exrow'), ri = +rw.dataset.i; rw.querySelector('[data-f=name]').value = n.dataset.n; rw.querySelector('[data-f=type]').value = n.dataset.t;
+        read(); paint(); $$('#r-ex .fm-exrow')[ri].scrollIntoView({ block: 'nearest' }); return;
+      }
+      if (up || dn) gone = null;
+      if (x) { var at = +x.dataset.x; read(); var cut = L.splice(at, 1)[0]; gone = cut.name && cut.name.trim() ? { x: cut, at: at } : null; paint(); ($$('#r-ex [data-x]')[Math.min(at, L.length - 1)] || $('#r-add')).focus(); }
       else if (up && +up.dataset.up > 0) { read(); var i = +up.dataset.up; L.splice(i - 1, 0, L.splice(i, 1)[0]); paint(); }
       else if (dn && +dn.dataset.dn < L.length - 1) { read(); var j = +dn.dataset.dn; L.splice(j + 1, 0, L.splice(j, 1)[0]); paint(); }
     });
@@ -3020,7 +3048,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     var r = dayRoutine(todayIdx());
     if (!r || !r.exercises.length) {
       el.hidden = false; el.dataset.r = '';
-      el.innerHTML = '<h2 class="fm-card-title">Nothing planned today</h2><button class="fm-btn fm-btn-primary fm-btn-block" type="button" data-live="">' + (live.active() ? 'Resume workout' : 'Start a workout') + '</button>' +
+      var nx = !r && todoDays().indexOf(todayIdx()) === -1 ? nextUp() : null;
+      el.innerHTML = (nx ? '<div><h2 class="fm-card-title fm-big">Rest day</h2><p class="fm-note" style="margin:4px 0 0">' + nx.when + ': <b>' + esc(nx.r.name) + '</b>, ' + exCount(nx.r.exercises.length) + '</p></div>' : '<h2 class="fm-card-title">Nothing planned today</h2>') + '<button class="fm-btn fm-btn-primary fm-btn-block" type="button" data-live="">' + (live.active() ? 'Resume workout' : 'Start a workout') + '</button>' +
         (routines.length && !live.active() ? '<div class="fm-pills" aria-label="Or start a saved routine">' + routines.slice(0, 6).map(function (x) { return '<button type="button" class="fm-pill fm-pill-sm" data-live="' + x.id + '">' + esc(x.name) + '</button>'; }).join('') + '</div>' : '');
       return;
     }
@@ -3103,6 +3132,16 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   Object.keys(LIB_GROUPS).forEach(function (g) { LIB_GROUPS[g] = LIB_GROUPS[g].split(','); LIB_GROUPS[g].forEach(function (n) { LIB[norm(n)] = { n: n, g: g, t: g === 'Cardio' ? 'cardio' : g === 'Mobility' ? 'flexibility' : 'strength' }; }); });
   var MUSCLE_RE = [[/calf|calves/, 'Calves'], [/romanian|rdl|leg curl|hamstring|stiff|nordic|good morning/, 'Hamstrings'], [/hip thrust|glute|kickback|abduct|sumo/, 'Glutes'], [/tricep|pushdown|skull|close.grip/, 'Triceps'], [/squat|leg press|leg ext|lunge|step.?up|quad/, 'Quads'],
     [/lateral raise|front raise|shoulder|overhead press|military|delt|face pull|arnold|upright/, 'Shoulders'], [/row\b|pull.?down|pull.?up|chin.?up|deadlift|\blats?\b|shrug|back ext/, 'Back'], [/curl|bicep/, 'Biceps'], [/bench|chest|fly|pec|push.?up|dip/, 'Chest'], [/crunch|sit.?up|\babs?\b|core|leg raise|twist|plank/, 'Core']];
+  function exGroups(on) { return ['Recent'].concat(Object.keys(LIB_GROUPS)).map(function (g) { return '<button type="button" class="fm-pill fm-pill-sm fm-pill-solid" data-g="' + g + '" aria-pressed="' + (g === on) + '">' + g + '</button>'; }).join(''); }
+  // exercises to choose from: recent ones first, then the library, plus whatever was typed
+  function exList(typed, grp) {
+    var q = norm(typed), seen = {}, out = [], own = String(typed).trim().slice(0, 80);
+    function add(n, t, g) { var k = norm(n); if (seen[k] || (q && k.indexOf(q) === -1)) return; seen[k] = 1; out.push([n, t, g]); }
+    if (!grp || grp === 'Recent') for (var i = 0; i < workouts.length && out.length < (q ? 60 : 12); i++) add(workouts[i].name, workouts[i].type, muscleOf(workouts[i].name));
+    if (grp !== 'Recent') Object.keys(LIB_GROUPS).forEach(function (g) { if (!grp || grp === g) LIB_GROUPS[g].forEach(function (n) { add(n, LIB[norm(n)].t, g); }); });
+    return (own && !seen[norm(own)] ? '<button type="button" data-n="' + esc(own) + '" data-t="strength"><b>Add “' + esc(own) + '”</b><span>Your own</span></button>' : '') +
+      (out.length ? out.map(function (o) { return '<button type="button" data-n="' + esc(o[0]) + '" data-t="' + o[1] + '"><b>' + esc(o[0]) + '</b><span>' + o[2] + '</span></button>'; }).join('') : own ? '' : '<p class="fm-note">Nothing here yet.</p>');
+  }
   function muscleOf(name) {
     var k = norm(name); if (LIB[k]) return LIB[k].g;
     for (var i = 0; i < MUSCLE_RE.length; i++) if (MUSCLE_RE[i][0].test(k)) return MUSCLE_RE[i][1];
@@ -3263,15 +3302,9 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     }
     function picker(done) {
       var grp = '';
-      var el = sheet('Choose an exercise', '', '<input class="fm-input" id="pk-q" placeholder="Search, or type your own" autocomplete="off"><div class="lv-pills" id="pk-g">' + ['Recent'].concat(Object.keys(LIB_GROUPS)).map(function (g) { return '<button type="button" class="fm-pill fm-pill-sm fm-pill-solid" data-g="' + g + '" aria-pressed="false">' + g + '</button>'; }).join('') + '</div><div class="lv-pick" id="pk-l"></div>');
+      var el = sheet('Choose an exercise', '', '<input class="fm-input" id="pk-q" placeholder="Search, or type your own" autocomplete="off"><div class="lv-pills" id="pk-g">' + exGroups('') + '</div><div class="lv-pick" id="pk-l"></div>');
       function list() {
-        var q = norm($('#pk-q').value), seen = {}, out = [];
-        function add(n, t, g) { var k = norm(n); if (seen[k] || (q && k.indexOf(q) === -1)) return; seen[k] = 1; out.push([n, t, g]); }
-        if (!grp || grp === 'Recent') for (var i = 0; i < workouts.length && out.length < (q ? 60 : 12); i++) add(workouts[i].name, workouts[i].type, muscleOf(workouts[i].name));
-        if (grp !== 'Recent') Object.keys(LIB_GROUPS).forEach(function (g) { if (!grp || grp === g) LIB_GROUPS[g].forEach(function (n) { add(n, LIB[norm(n)].t, g); }); });
-        var own = $('#pk-q').value.trim().slice(0, 80);
-        $('#pk-l').innerHTML = (own && !seen[norm(own)] ? '<button type="button" data-n="' + esc(own) + '" data-t="strength"><b>Add “' + esc(own) + '”</b><span>Your own</span></button>' : '') +
-          (out.length ? out.map(function (o) { return '<button type="button" data-n="' + esc(o[0]) + '" data-t="' + o[1] + '"><b>' + esc(o[0]) + '</b><span>' + o[2] + '</span></button>'; }).join('') : own ? '' : '<p class="fm-note">Nothing here yet.</p>');
+        $('#pk-l').innerHTML = exList($('#pk-q').value, grp);
         $$('#pk-g .fm-pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.g === grp)); });
       }
       $('#pk-q').addEventListener('input', list);
@@ -3487,11 +3520,13 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
 
   // ---------- profiles (Me tab and friends) ----------
   function trainDays(list) { var d = {}; list.forEach(function (w) { d[dayKey(w.loggedAt)] = 1; }); return Object.keys(d).length; }
-  function streakOf(list) {
-    var days = {}; list.forEach(function (w) { days[dayKey(w.loggedAt)] = 1; });
-    var d = startOfDay(new Date());
+  // days trained in a row; rest days in the weekly plan don't break it
+  function streakOf(list, rs) {
+    var days = {}, plan = {}, any = false; list.forEach(function (w) { days[dayKey(w.loggedAt)] = 1; });
+    (rs || []).forEach(function (r) { (r.days || []).forEach(function (x) { plan[x] = 1; any = true; }); });
+    var d = startOfDay(new Date()), n = 0;
     if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
-    var n = 0; while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    while (days[dayKey(d)] || (any && !plan[(d.getDay() + 6) % 7])) { if (days[dayKey(d)]) n++; d.setDate(d.getDate() - 1); }
     return n;
   }
   function bestsOf(list) {
@@ -3505,7 +3540,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   }
   function profileHead(p) {
     return '<section class="fm-card"><div class="fm-prof"><span class="fm-av fm-av-lg">' + esc((p.name || '?').charAt(0)) + '</span><div class="fm-who"><b>' + esc(p.name || 'You') + '</b><span>' + (p.username ? '@' + esc(p.username) + (p.sub ? ' · ' + esc(p.sub) : '') : esc(p.sub || '')) + '</span></div></div>' +
-      (p.private ? '' : '<div class="fm-profstats"><div><b>' + streakOf(p.workouts) + '</b><span>day streak</span></div><div><b>' + trainDays(p.workouts) + '</b><span>' + (trainDays(p.workouts) === 1 ? 'workout day' : 'workout days') + '</span></div><div><b>' + p.workouts.filter(function (w) { return w.isPB; }).length + '</b><span>personal bests</span></div></div>') + '</section>';
+      (p.private ? '' : '<div class="fm-profstats"><div><b>' + streakOf(p.workouts, p.routines) + '</b><span>day streak</span></div><div><b>' + trainDays(p.workouts) + '</b><span>' + (trainDays(p.workouts) === 1 ? 'workout day' : 'workout days') + '</span></div><div><b>' + p.workouts.filter(function (w) { return w.isPB; }).length + '</b><span>personal bests</span></div></div>') + '</section>';
   }
   function splitHTML(list, mine) {
     if (!list.length) return mine ? '' : '';
@@ -4070,7 +4105,14 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   setInterval(newDay, 30000);
   document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (document.activeElement && dayKey(new Date()) !== shownDay) document.activeElement.blur(); newDay(); if (social.ready) { social.refreshIfStale(); social.reconnect(); sync.refresh(); } });
   native.init();
-  if ('serviceWorker' in navigator && !native.on) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && !native.on) {
+    var hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(function (reg) { document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); }); }).catch(function () {});
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadSW) { hadSW = true; return; } if ($('#fm-upd')) return;
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'fm-upd'; b.className = 'fm-notice'; b.innerHTML = '<b>Update ready.</b> Tap to refresh.'; b.onclick = function () { location.reload(); }; document.body.appendChild(b);
+    });
+  }
 })();
 </script>
 </body>
