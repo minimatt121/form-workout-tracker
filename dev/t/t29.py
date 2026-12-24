@@ -31,6 +31,12 @@ def streak():
     get=lambda pg:(pg.is_visible('#streak-n') and pg.text_content('#streak-n')) or '0'
     both=[L(1,'Bench press','2026-12-13T21:00:00.000Z'),L(2,'Squat','2026-12-09T21:00:00.000Z')]  # Mon 14, Thu 10 (Auckland)
     with app({'form.routines.v1':[UP,LO],'form.workouts.v1':both},clock=WED) as pg: ck('rest days keep the streak',get(pg)=='2',get(pg))
+    top=".fm-profstats b:visible >> nth=0"
+    with app({'form.routines.v1':[UP,LO],'form.workouts.v1':both},clock=WED,hash='#me') as pg: ck('Me shows the same streak',pg.text_content(top)=='2',pg.text_content(top))
+    row=lambda w:dict(id=w['id'],user_id=B,name=w['name'],type='strength',sets=3,reps=5,weight_kg=50,logged_at=w['loggedAt'],updated_at=w['loggedAt'],hidden=False)
+    rr=lambda r:dict(id=r['id'],user_id=B,name=r['name'],days=r['days'],exercises=r['exercises'],updated_at='2026-12-01T00:00:00Z')
+    with app({'form.owner.v1':A},clock=WED,hash='#p-ben',seed={'session':A,'workouts':[row(w) for w in both],'routines':[rr(UP),rr(LO)],'friendships':[dict(id=1,requester=A,addressee=B,status='accepted')]}) as pg:
+        pg.clock.run_for(2500); pg.wait_for_selector(top); ck("a friend's profile too",pg.text_content(top)=='2',pg.text_content(top))
     with app({'form.routines.v1':[UP,LO],'form.workouts.v1':both[1:]},clock=WED) as pg: ck('a missed training day ends it',get(pg)=='0',get(pg))
     with app({'form.workouts.v1':both},clock=WED) as pg: ck('no plan: every day counts, as before',get(pg)=='0',get(pg))
 def update():

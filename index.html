@@ -2036,6 +2036,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (p.error) { state = 'error'; return render(); }
       if (p.data) loadedFor = session.user.id;
       me = p.data; state = me ? 'in' : 'profile';
+      if (me && showFriend.wait && location.hash === '#p-' + showFriend.wait) showFriend(showFriend.wait);
       if (!userName && me) { userName = me.display_name.split(' ')[0]; setS('form.name.v1', userName); renderGreeting(); }
       render();
       if (me) { loadFeed(); loadLinks(); sync.full(); }
@@ -3565,7 +3566,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   function renderMe() {
     var el = $('#me-top'); if (!el) return;
     var m = social.me();
-    el.innerHTML = profileHead({ name: (m && m.display_name) || userName || 'You', username: m && m.username, sub: m ? (m.share_log ? 'friends can see this' : 'only you can see this') : 'Join on the Friends tab to share', workouts: workouts });
+    el.innerHTML = profileHead({ name: (m && m.display_name) || userName || 'You', username: m && m.username, sub: m ? (m.share_log ? 'friends can see this' : 'only you can see this') : 'Join on the Friends tab to share', workouts: workouts, routines: routines });
     $('#me-more').innerHTML = musclesHTML() + bestsHTML(workouts, true);
     extra.renderMeExtra();
   }
@@ -3573,6 +3574,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   async function showFriend(username) {
     var el = $('#prof-root'); el.innerHTML = '<div class="fm-empty"><span>Loading…</span></div>';
     var sb = social.client(), m = social.me();
+    showFriend.wait = sb && m ? '' : username; // opened before sign-in was restored: shown as soon as it is
     if (!sb || !m) { el.innerHTML = '<div class="fm-card fm-empty"><b>Sign in on the Friends tab to see profiles</b></div>'; return; }
     var p = await sb.from('profiles').select('id,username,display_name,share_log').eq('username', username).maybeSingle();
     var lost = '<div class="fm-card fm-empty"><b>Could not load this profile</b><span>Check your connection and try again.</span></div>';
@@ -3589,7 +3591,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       var rs = await sb.from('routines').select('*').eq('user_id', who.id);
       list = (ws.data || []).map(sync.fromRow).filter(Boolean); rl = (rs.data || []).map(sync.rFromRow);
     }
-    el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: list, private: !open }) + (isMe ? '' : extra.friendActions(who)) +
+    el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: list, routines: rl, private: !open }) + (isMe ? '' : extra.friendActions(who)) +
       (who.share_log || isMe ? splitHTML(rl, false) + bestsHTML(list) + historyHTML(list)
         : '<section class="fm-card fm-empty"><b>' + esc(who.display_name) + ' keeps their workout log private</b><span>You can still see the workouts they share in the feed.</span></section>');
   }
