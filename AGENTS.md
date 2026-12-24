@@ -38,11 +38,10 @@ Read this first. It tells you how the project works so you can change it safely.
 3. Escape anything user-written before putting it in HTML.
 4. Test on a phone-size viewport (390×844) with no console errors before pushing.
 5. Bump `sw.js` cache, run `npm run build`, commit with a plain-English message, push to `main`.
-6. After a change, show the owner what changed (screenshot or short video) — he doesn't want to click through himself.
+6. Changed anything that talks to Supabase? Run `node dev/live/api.cjs` and `node dev/live/ui.cjs` (app served on :8765). They use throwaway accounts on the live project and delete them; the fake backend misses real database errors. Database changes are saved in `supabase/migrations/`.
+7. After a change, show the owner what changed (screenshot or short video) — he doesn't want to click through himself.
 
 ## Open to-dos
-- Supabase: add nullable `set_list jsonb` to `workouts` (needs owner approval). The app detects it; until then per-set detail stays on the phone and only the summary syncs.
-- Supabase `report_and_block` migration + database privacy test (needs owner approval).
 - Support email for Apple listing.
 - Password-reset emails to friends need an email service (custom SMTP) in Supabase.
 - GitHub secrets `TEST_KEYSTORE_BASE64` and `TEST_KEYSTORE_PASSWORD`, so test APKs can update without uninstalling.

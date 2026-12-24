@@ -1,8 +1,8 @@
 # Status
 | | |
 |---|---|
-| Done | v3.2.0: renamed FitKada, new logo and icons, 25 bug-hunt findings fixed (account mix-ups, lost plans, stuck sync, password reset, stale day, weak signal) |
-| Next | Check database privacy rules; open to-dos in AGENTS.md; move hosting to Netlify, then make the repo private |
-| Blocked | Database access (Supabase refuses the connector login); email service for password resets; APK signing secrets |
+| Done | v3.2.1: FitKada name, logo, 25 bug-hunt fixes. Database reviewed and live-tested with throwaway accounts: feed loading, delete account, report/block, per-set sync and a fake-friendship privacy hole all fixed |
+| Next | Try on real phones with 1-2 friends; move hosting to Netlify, then make the repo private |
+| Blocked | Email service for password resets; APK signing secrets |
 | Helpers | feature builder (tdd), app-bug-hunter, UI checker (impeccable), demo maker (video of every change) |
 | Owner approves | shipping, database changes, privacy settings |

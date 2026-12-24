@@ -1287,7 +1287,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       social.accountHTML() +
       '<details class="fm-foldd fm-set"><summary><b>Help and about</b>' + ico('chev') + '</summary>' +
       '<div class="fm-links"><button type="button" id="s-tour">Show me around again' + ico('chev') + '</button><button type="button" id="s-redo">Redo the setup steps' + ico('chev') + '</button><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a></div>' + '</details>' +
-      '<p class="fm-note">FitKada · version 3.2.0</p></div></div>';
+      '<p class="fm-note">FitKada · version 3.2.1</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -1817,7 +1817,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     // --- feed ---
     async function loadFeed() {
       if (!me || loadingFeed) return; loadingFeed = true; var asked = me.id;
-      var r = await sb.from('posts').select('id,user_id,workout,caption,photo_path,media,tagged,created_at,profiles(username,display_name),likes(user_id,kind),comments(count)').order('created_at', { ascending: false }).limit(40);
+      var r = await sb.from('posts').select('id,user_id,workout,caption,photo_path,media,tagged,created_at,profiles!posts_user_id_fkey(username,display_name),likes(user_id,kind),comments(count)').order('created_at', { ascending: false }).limit(40);
       loadingFeed = false; if (!me || me.id !== asked) return;
       if (r.error) { if (posts.length) return; state = 'error'; return render(); }
       await loadBlocks(); if (!me || me.id !== asked) return;
@@ -2103,6 +2103,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     async function loadLinks() {
       if (!me) return;
       var r = await sb.from('friendships').select('id,requester,addressee,status,req:profiles!friendships_requester_fkey(id,username,display_name),add:profiles!friendships_addressee_fkey(id,username,display_name)');
+      if (!me || r.error) return; // keep the list we have when the signal drops
       links = r.data || [];
       extra.loadSocial();
       paintBadge(links.filter(function (l) { return l.status === 'pending' && l.addressee === me.id; }).length);
@@ -2140,7 +2141,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         '<button class="fm-btn fm-btn-block" type="button" id="fr-inv" style="margin-top:12px">' + ico('share') + 'Invite a friend</button><p class="fm-note" id="fr-msg"></p>' +
         '<div id="fr-lists"></div></div></div>';
       $('#mclose').onclick = closeModal; $('#fr-q').focus();
-      paintPeople();
+      paintPeople(); loadLinks(); // new requests show without restarting
       $('#scrim').addEventListener('click', async function (e) {
         if (e.target.id === 'scrim') return closeModal();
         var ub = e.target.closest('[data-unb]'); if (ub) { ub.disabled = true; await unblock(ub.dataset.unb); return; }
