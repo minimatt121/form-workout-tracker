@@ -1,4 +1,4 @@
-# Form: workout tracker
+# FitKada: workout tracker
 
 A phone-first workout tracker with a friends-only social side. Developed by Peter Dela Fuente.
 
@@ -19,7 +19,7 @@ A phone-first workout tracker with a friends-only social side. Developed by Pete
 | `.github/workflows/android.yml` | Builds an Android test APK on every push |
 
 ## Get the Android test app
-GitHub → **Actions** → latest **Android test build** → download **form-android-test-apk** → unzip → open the `.apk` on an Android phone (allow "install unknown apps").
+GitHub → **Actions** → latest **Android test build** → download **fitkada-android-test-apk** → unzip → open the `.apk` on an Android phone (allow "install unknown apps").
 
 ## Developing
 - The website updates about a minute after a push to `main`.

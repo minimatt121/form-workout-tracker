@@ -1,4 +1,4 @@
-package com.peterdelafuente.form;
+package com.peterdelafuente.fitkada;
 
 import com.getcapacitor.BridgeActivity;
 

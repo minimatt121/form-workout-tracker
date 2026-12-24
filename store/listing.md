@@ -1,12 +1,12 @@
 # Store listing (draft)
 
-App name is still **Form**, a working name. Change it everywhere once the final name is chosen (feature 30).
+App name: **FitKada** (fit + barkada, "your training friends"). Logo files are in `assets/logo/`.
 
 ## Basics
 - **Category:** Health & Fitness
 - **Price:** Free
 - **Age rating:** 12+ on Apple (people can share photos and comments with friends); "Teen" or "Everyone" on Google after the rating questionnaire
-- **App ID:** `com.peterdelafuente.form` (can't be changed after the first upload; change it before then if the name changes)
+- **App ID:** `com.peterdelafuente.fitkada` (can't be changed after the first upload; change it before then if the name changes)
 - **Support page:** https://minimatt121.github.io/form-workout-tracker/support.html
 - **Privacy policy:** https://minimatt121.github.io/form-workout-tracker/privacy.html
 
@@ -19,7 +19,7 @@ App name is still **Form**, a working name. Change it everywhere once the final 
 - **Short description (80 max):** Log workouts in seconds and train together with your friends.
 
 ## Full description (both stores)
-Form is a simple workout log with a social side made only for the people you actually train with.
+FitKada is a simple workout log with a social side made only for the people you actually train with.
 
 LOG IN SECONDS
 • Strength, cardio, flexibility or anything else

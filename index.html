@@ -6,13 +6,17 @@
 <meta name="theme-color" content="#081420">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Form">
+<meta name="apple-mobile-web-app-title" content="FitKada">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Form</title>
-<meta name="claude:search" content="Form is a dark, phone-first workout tracker. You log strength, cardio or flexibility sessions, see a day streak, personal-best badges, searchable history and a dashboard of totals with weekly breakdowns. Lime accent on near-black, like a fitness app.">
-<meta name="description" content="Form — a dark, phone-first workout tracker.">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="FitKada">
+<meta property="og:description" content="Log workouts in seconds and train together with your friends.">
+<meta property="og:image" content="https://minimatt121.github.io/form-workout-tracker/icon-512.png">
+<title>FitKada</title>
+<meta name="claude:search" content="FitKada is a dark, phone-first workout tracker. You log strength, cardio or flexibility sessions, see a day streak, personal-best badges, searchable history and a dashboard of totals with weekly breakdowns. Lime accent on near-black, like a fitness app.">
+<meta name="description" content="FitKada: log workouts in seconds and train together with your friends.">
 
 <style>
 @font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
@@ -144,6 +148,7 @@ button{font:inherit}
 .fm-side{position:sticky;top:0;height:100vh;width:220px;flex:none;background:var(--bar,var(--surface));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-right:1px solid var(--line);padding:var(--space-5) var(--space-3);display:flex;flex-direction:column;gap:var(--space-1)}
 .fm-brand{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-3) var(--space-5);font-weight:700;font-size:16px}
 .fm-brand-mark{width:24px;height:24px;border-radius:7px;background:var(--lime);color:var(--on-lime);display:grid;place-items:center;font-weight:800;font-size:14px}
+.fm-brand-mark svg{width:17px;height:17px;fill:currentColor}
 .fm-nav{display:flex;align-items:center;gap:var(--space-3);height:40px;padding:0 var(--space-3);border-radius:var(--radius-md);color:var(--ink-muted);font-weight:500;text-decoration:none;cursor:pointer}
 .fm-nav:hover{color:var(--ink);background:var(--surface-raised)}
 .fm-nav[aria-current="page"]{background:var(--lime-soft);color:var(--acc-t,var(--lime))}
@@ -321,7 +326,9 @@ input[type=range]{width:100%;accent-color:var(--lime)}
 .fm-crew b{font-size:15px}.fm-crew-s{display:inline-flex;align-items:center;gap:4px;color:var(--flame);font-weight:700;font-size:13px}
 .fm-crew-s .fm-ico{fill:var(--flame);stroke:none;width:16px;height:16px}
 .fm-chips{display:flex;flex-wrap:wrap;gap:6px}
-.fm-chip{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-muted)}
+.fm-chip{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink-muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-notice{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:300;max-width:440px;margin:0 auto;padding:12px 16px;border-radius:var(--radius-md);border:1px solid var(--line-strong);background:var(--sheet,var(--surface));color:var(--ink);font:inherit;font-size:14px;line-height:1.4;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+#tm-opts [data-st]:disabled{opacity:.4}
 .fm-chip-ok{border-color:var(--lime);color:var(--acc-t,var(--lime))}
 .fm-duel{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
 .fm-duel>div{flex:1;min-width:160px;display:flex;flex-direction:column}.fm-duel span{font-size:12px;color:var(--ink-muted)}
@@ -574,7 +581,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
 
 <div class="fm-app">
   <nav class="fm-side" aria-label="Main">
-    <div class="fm-brand"><span class="fm-brand-mark">F</span>Form</div>
+    <div class="fm-brand"><span class="fm-brand-mark"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M17 87V37A21 21 0 0 1 38 16H56V35H43A7 7 0 0 0 36 42V48H50V67H36V87Z"/><circle cx="73.5" cy="25.5" r="11.5"/><circle cx="67.5" cy="57.5" r="11.5"/></svg></span>FitKada</div>
     <a class="fm-nav" href="#log" data-page="log"><svg class="fm-ico"><use href="#i-log"/></svg>Log</a>
     <a class="fm-nav" href="#week" data-page="week"><svg class="fm-ico"><use href="#i-cal"/></svg>My week</a>
     <a class="fm-nav" href="#timer" data-page="timer"><svg class="fm-ico"><use href="#i-timer"/></svg>Timer</a>
@@ -713,6 +720,10 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       on: on,
       tap: function (kind) { if (!P.Haptics) return; safe(function () { return kind === 'pb' ? P.Haptics.notification({ type: 'SUCCESS' }) : P.Haptics.impact({ style: 'LIGHT' }); }); },
       shareText: function (title, text, url) { if (!P.Share) return Promise.reject(); return P.Share.share({ title: title, text: text, url: url, dialogTitle: title }); },
+      shareFile: async function (name, text) {
+        var w = await P.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+        return P.Share.share({ title: name, files: [w.uri], dialogTitle: 'Save your backup' });
+      },
       shareImage: async function (dataUrl, name) {
         var w = await P.Filesystem.writeFile({ path: name, data: dataUrl.split(',')[1], directory: 'CACHE' });
         return P.Share.share({ title: 'My training today', files: [w.uri], dialogTitle: 'Share your card' });
@@ -724,6 +735,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         if (P.App) P.App.addListener('backButton', function () {
           var v = document.querySelector('.fm-viewer'); if (v) return v.remove();
           if (document.querySelector('#modal-root .fm-scrim')) return closeModal();
+          var tr = document.querySelector('.fm-tour'); if (tr) { var tb = tr.querySelector('#tour-back'); return (tb.hidden ? tr.querySelector('#tour-skip') : tb).click(); }
+          var we = document.querySelector('.fm-welcome'); if (we) { var wb = we.querySelector('#s-back'); return wb ? wb.click() : P.App.exitApp(); }
           if (live.isOpen()) return live.hide();
           if (location.hash && location.hash !== '#log') { if (history.length > 1) return history.back(); location.hash = '#log'; return; }
           P.App.exitApp();
@@ -788,7 +801,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   }
   // reads one number field from a form; weight may be 0 or blank (bodyweight), distance may be blank
   function readField(inp) {
-    var k = inp.dataset.k || inp.dataset.f, raw = String(inp.value).trim().replace(',', '.');
+    var k = inp.dataset.k || inp.dataset.f, raw = String(inp.value).trim(); raw = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.');
     if (k === 'weightKg' && inp.dataset.kg && raw === inp.dataset.o) return { ok: true, v: +inp.dataset.kg };
     if (raw === '') return k === 'weightKg' ? { ok: true, v: 0 } : k === 'distanceKm' ? { ok: true, v: undefined } : { ok: false, msg: 'Fill in the highlighted fields.' };
     var v = Number(raw); if (!isFinite(v)) return { ok: false, msg: 'Use numbers only.' };
@@ -802,12 +815,12 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   // ---------- storage ----------
   var workouts = [];
   try { workouts = (JSON.parse(localStorage.getItem(KEY)) || []).map(function (w) { return cleanW(w); }).filter(Boolean); } catch (e) { workouts = []; }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(workouts)); }
-    catch (e) {
-      var t = $('#err'); if (t) t.textContent = 'Your phone\u2019s storage for Form is full. Open Settings and save a backup, or remove the background photo.';
-    }
+  var FULL = 'Your phone\u2019s storage for FitKada is full, so that wasn\u2019t saved. Open Settings and save a backup, or remove the background photo.';
+  function notice(text) {
+    var n = $('#fm-notice'); if (!n) { n = document.createElement('button'); n.type = 'button'; n.id = 'fm-notice'; n.className = 'fm-notice'; n.setAttribute('role', 'alert'); n.onclick = function () { n.remove(); }; document.body.appendChild(n); }
+    n.textContent = text; clearTimeout(notice.t); notice.t = setTimeout(function () { n.remove(); }, 9000);
   }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(workouts)); return true; } catch (e) { notice(FULL); return false; } }
 
   // ---------- dates ----------
   function startOfDay(d) { d = new Date(d); d.setHours(0, 0, 0, 0); return d; }
@@ -987,7 +1000,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     { k: 'sets', label: 'Total sets', icon: 'layers', unit: '', val: function (w) { return w.type === 'strength' ? w.sets : 0; } },
     { k: 'reps', label: 'Total reps', icon: 'repeat', unit: '', val: function (w) { return w.type === 'strength' ? sum(wSets(w), function (s) { return s.r; }) : 0; } },
     { k: 'weight', label: 'Total weight', icon: 'strength', unit: 'kg', val: function (w) { return toDisp(vol(w)); } },
-    { k: 'week', label: 'Workouts this week', icon: 'cal', unit: '', val: function () { return 1; }, weekOnly: true }
+    { k: 'week', label: 'Exercises this week', icon: 'cal', unit: '', val: function () { return 1; }, weekOnly: true }
   ];
   function sum(list, f) { return list.reduce(function (a, w) { return a + (f(w) || 0); }, 0); }
   function renderDash() {
@@ -1019,7 +1032,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     });
     var end = new Date(wk); end.setDate(wk.getDate() + 6);
     var f = function (d) { return d.toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric' }); };
-    var col = s.k === 'week' ? 'Workouts' : s.k === 'weight' ? U() : s.label.replace('Total ', '').replace(/^./, function (c) { return c.toUpperCase(); });
+    var col = s.k === 'week' ? 'Exercises' : s.k === 'weight' ? U() : s.label.replace('Total ', '').replace(/^./, function (c) { return c.toUpperCase(); });
     $('#modal-root').innerHTML =
       '<div class="fm-scrim" id="scrim"><div class="fm-modal" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1">' +
       '<div class="fm-modal-head"><div><h3 class="fm-card-title" id="mt">' + s.label + '</h3><div class="fm-modal-sub">This week · ' + f(wk) + ' – ' + f(end) + ' ' + end.toLocaleDateString('en-NZ', { month: 'short' }) + '</div></div>' +
@@ -1069,10 +1082,10 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     { id: 'carbon', name: 'Carbon', dark: 1, c: ['#0e0e0f','rgba(255,255,255,.06)','rgba(255,255,255,.10)','rgba(255,255,255,.11)','rgba(255,255,255,.22)','#f5f3ee','#b3aea3','#837f76','#ffc53d','#ffd36b','rgba(255,197,61,.16)','#1b1200','#7cb8ff','#ff8a6b','#9be7a0'],
       g: PAT.weave + ',radial-gradient(60% 40% at 100% 0%,rgba(255,176,0,.30),transparent 70%),radial-gradient(55% 40% at 0% 100%,rgba(255,255,255,.06),transparent 70%),linear-gradient(165deg,#1d1d1f 0%,#0e0e0f 60%,#151516 100%)',
       ga: 'linear-gradient(135deg,#ffb000,#ffd84d)', sheet: '#1a1a1b', bar: 'rgba(14,14,15,.85)', glow: '0 8px 24px rgba(255,176,0,.30)' },
-    { id: 'sunrise', name: 'Sunrise', dark: 0, c: ['#fff3ec','rgba(255,255,255,.62)','rgba(255,255,255,.82)','rgba(90,30,50,.10)','rgba(90,30,50,.18)','#2a1520','#6b5060','#7d6370','#f2545b','#ff6f75','rgba(242,84,91,.13)','#ffffff','#7c6cff','#f59f3a','#1fa69a'],
+    { id: 'sunrise', name: 'Sunrise', dark: 0, c: ['#fff3ec','rgba(255,255,255,.62)','rgba(255,255,255,.82)','rgba(90,30,50,.10)','rgba(90,30,50,.18)','#2a1520','#6b5060','#7d6370','#f2545b','#ff6f75','rgba(242,84,91,.13)','#2a0a10','#7c6cff','#f59f3a','#1fa69a'],
       g: PAT.dotsLight + ',radial-gradient(60% 45% at 0% 0%,rgba(255,170,130,.70),transparent 70%),radial-gradient(60% 45% at 100% 30%,rgba(190,160,255,.50),transparent 70%),radial-gradient(60% 45% at 60% 100%,rgba(255,130,150,.40),transparent 70%),linear-gradient(165deg,#fff0e6,#ffeaf0 50%,#f2ecff)',
       ga: 'linear-gradient(135deg,#f2545b,#ff9466)', sheet: '#fff8f4', bar: 'rgba(255,245,239,.86)', glow: '0 8px 22px rgba(242,84,91,.28)' },
-    { id: 'lagoon', name: 'Lagoon', dark: 0, c: ['#ecfafa','rgba(255,255,255,.62)','rgba(255,255,255,.82)','rgba(10,60,70,.10)','rgba(10,60,70,.18)','#0e2a33','#4b6670','#5d7781','#0b9fb3','#12b3c8','rgba(11,159,179,.13)','#ffffff','#6f6cff','#f59f3a','#e0568a'],
+    { id: 'lagoon', name: 'Lagoon', dark: 0, c: ['#ecfafa','rgba(255,255,255,.62)','rgba(255,255,255,.82)','rgba(10,60,70,.10)','rgba(10,60,70,.18)','#0e2a33','#4b6670','#5d7781','#0b9fb3','#12b3c8','rgba(11,159,179,.13)','#00191f','#6f6cff','#f59f3a','#e0568a'],
       g: PAT.waves + ',radial-gradient(60% 45% at 100% 0%,rgba(80,220,230,.55),transparent 70%),radial-gradient(60% 45% at 0% 60%,rgba(150,170,255,.40),transparent 70%),radial-gradient(60% 40% at 80% 100%,rgba(120,240,200,.40),transparent 70%),linear-gradient(165deg,#e8fbfb,#eaf3ff 55%,#eefcf6)',
       ga: 'linear-gradient(135deg,#0b9fb3,#3cc8a8)', sheet: '#f4fdfd', bar: 'rgba(240,251,251,.86)', glow: '0 8px 22px rgba(11,159,179,.25)' },
     { id: 'berry', name: 'Berry', dark: 1, c: ['#1a0d1f','rgba(255,255,255,.07)','rgba(255,255,255,.11)','rgba(255,255,255,.12)','rgba(255,255,255,.24)','#fbf0f6','#cdb2c3','#9c8293','#ffc861','#ffd78a','rgba(255,200,97,.16)','#241200','#7cc6ff','#ff8ab8','#9be7c8'],
@@ -1087,8 +1100,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     { id: 'grape', name: 'Grape', dark: 1, c: ['#0f0b17','#171121','#20182d','#2e2440','#423556','#f3effa','#a79cba','#776c8a','#b794ff','#cbb2ff','rgba(183,148,255,.14)','#12091f','#5ad1ff','#ff9ecb','#c8f169'] },
     { id: 'ember', name: 'Ember', dark: 1, c: ['#0e0e0e','#171717','#202020','#2c2c2c','#404040','#f5f5f5','#a3a3a3','#737373','#ff9a3d','#ffb066','rgba(255,154,61,.13)','#1a0d00','#7cb8ff','#b9a3ff','#6fd6c5'] },
     { id: 'mono', name: 'Mono', dark: 1, c: ['#0a0a0a','#141414','#1c1c1c','#2a2a2a','#3d3d3d','#f5f5f5','#a1a1a1','#737373','#ffffff','#e5e5e5','rgba(255,255,255,.10)','#0a0a0a','#7cb8ff','#b9a3ff','#ff9ecb'] },
-    { id: 'daylight', name: 'Daylight', dark: 0, c: ['#f4f6f3','#ffffff','#eef1ec','#dde2da','#c3cabe','#151a16','#5b655d','#8a938b','#2f7d1f','#3a9227','rgba(47,125,31,.10)','#ffffff','#2563eb','#7c3aed','#c2410c'] },
-    { id: 'blush', name: 'Blush', dark: 0, c: ['#fbf5f6','#ffffff','#f6eced','#ecdfe1','#d9c4c8','#23171a','#6e5a5f','#9c8a8e','#d6336c','#e04d82','rgba(214,51,108,.10)','#ffffff','#2563eb','#7c3aed','#0f8a7a'] }
+    { id: 'daylight', name: 'Daylight', dark: 0, c: ['#f4f6f3','#ffffff','#eef1ec','#dde2da','#c3cabe','#151a16','#5b655d','#8a938b','#2f7d1f','#3a9227','rgba(47,125,31,.10)','#ffffff','#2563eb','#7c3aed','#c2410c'], ga: 'linear-gradient(135deg,#276a19,#2f7d1f)' },
+    { id: 'blush', name: 'Blush', dark: 0, c: ['#fbf5f6','#ffffff','#f6eced','#ecdfe1','#d9c4c8','#23171a','#6e5a5f','#9c8a8e','#d6336c','#e04d82','rgba(214,51,108,.10)','#ffffff','#2563eb','#7c3aed','#0f8a7a'], ga: 'linear-gradient(135deg,#c2255c,#d6336c)' }
   ];
   var TH_KEY = 'form.theme.v1', theme = 'midnight';
   try { theme = localStorage.getItem(TH_KEY) || 'midnight'; if ((theme === 'lime' || theme === 'aurora') && !localStorage.getItem('form.theme3.v1')) theme = 'midnight'; localStorage.setItem('form.theme3.v1', '1'); } catch (e) {}
@@ -1199,12 +1212,17 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   $('#list').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('fm-hist')) { e.preventDefault(); openEdit(e.target.dataset.id, e.target); } });
 
   // ---------- backup ----------
-  function exportData() {
+  async function exportData() {
     var data = JSON.stringify({ app: 'form', version: 2, exportedAt: new Date().toISOString(), units: units, workouts: workouts, routines: routines, body: extra.exportBody(), exerciseNotes: live.exportNotes(), note: 'Body photos stay on the phone and are not in this file.' }, null, 1);
+    var d = new Date(), name = 'fitkada-backup-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+    if (native.on) {
+      try { await native.shareFile(name, data); return 'Backup ready. Keep it somewhere safe, like Drive, Files or an email to yourself.'; }
+      catch (e) { return /cancel/i.test((e && e.message) || '') ? 'Backup not saved. Tap again and choose where to keep it.' : 'Could not save the file on this device.'; }
+    }
     try {
-      var a = document.createElement('a'), d = new Date();
+      var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-      a.download = 'form-backup-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+      a.download = name;
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       return 'Backup saved to your downloads.';
     } catch (e) { return 'Could not save the file on this device.'; }
@@ -1219,20 +1237,26 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         var have = {}; workouts.forEach(function (w) { have[w.id] = 1; });
         var skipped = 0, clean = [];
         list.slice(0, 20000).forEach(function (w) { var c = cleanW(w); if (!c) { skipped++; return; } if (have[c.id]) return; have[c.id] = 1; clean.push(c); });
-        var rhave = {}, used = {}; routines.forEach(function (y) { rhave[y.id] = 1; y.days.forEach(function (dd) { used[dd] = 1; }); });
+        var fresh = !workouts.length;
+        var rhave = {}, used = {}; routines.forEach(function (y) { rhave[y.id] = 1; if (!isStarter(y)) y.days.forEach(function (dd) { used[dd] = 1; }); });
         var rs = (d && Array.isArray(d.routines) ? d.routines : []).map(cleanR).filter(function (x) { if (!x || rhave[x.id]) return false; rhave[x.id] = 1; return true; });
         clean.forEach(function (w) { w.updatedAt = Date.now(); workouts.push(w); sync.w(w.id); });
+        // the backup's own plan replaces starter routines nobody has changed
+        if (rs.some(function (x) { return x.days.length; })) routines = routines.filter(function (y) { if (!isStarter(y)) return true; sync.rDel(y.id); return false; }); else routines.forEach(function (y) { y.days.forEach(function (dd) { used[dd] = 1; }); });
         rs.forEach(function (x) { x.days = x.days.filter(function (dd) { if (used[dd]) return false; used[dd] = 1; return true; }); x.updatedAt = Date.now(); routines.push(x); sync.r(x.id); });
         var nb = d && Array.isArray(d.body) ? extra.importBody(d.body) : 0;
         if (d) live.importNotes(d.exerciseNotes);
         workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
-        recomputePBs(); save(); saveRoutines(); renderAll();
+        if (fresh && d && (d.units === 'kg' || d.units === 'lb')) { units = d.units; setS('form.units.v1', units); renderFields(); live.units(); }
+        sync.restored(clean, rs);
+        recomputePBs(); var kept = save(); if (!saveRoutines()) kept = false; renderAll();
+        if (!kept) return done(FULL);
         var bits = [];
         if (clean.length) bits.push(clean.length + (clean.length === 1 ? ' workout' : ' workouts'));
         if (rs.length) bits.push(rs.length + (rs.length === 1 ? ' routine' : ' routines'));
         if (nb) bits.push(nb + (nb === 1 ? ' body entry' : ' body entries'));
         done((bits.length ? 'Restored ' + bits.join(', ') + '.' : 'Nothing new in that file.') + (skipped > 0 ? ' Skipped ' + skipped + ' entries that weren\u2019t valid.' : ''));
-      } catch (e) { done('That file is not a Form backup.'); }
+      } catch (e) { done('That file is not a FitKada backup.'); }
     };
     r.readAsText(file);
   }
@@ -1263,7 +1287,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       social.accountHTML() +
       '<details class="fm-foldd fm-set"><summary><b>Help and about</b>' + ico('chev') + '</summary>' +
       '<div class="fm-links"><button type="button" id="s-tour">Show me around again' + ico('chev') + '</button><button type="button" id="s-redo">Redo the setup steps' + ico('chev') + '</button><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a></div>' + '</details>' +
-      '<p class="fm-note">Form · version 3.1.1</p></div></div>';
+      '<p class="fm-note">FitKada · version 3.2.0</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
@@ -1273,7 +1297,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       $$('#s-units .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       renderFields(); renderAll(); live.units();
     });
-    $('#s-exp').onclick = function () { $('#s-msg').textContent = exportData(); };
+    $('#s-exp').onclick = async function () { var m = await exportData(); if ($('#s-msg')) $('#s-msg').textContent = m; };
     social.bindAccount();
     $('#s-bg').onclick = function () { $('#s-bgf').click(); };
     $('#s-bgf').onchange = function () { var f = this.files[0]; if (f) pickBg(f, function (ok) { $('#s-bgm').textContent = ok ? 'Background photo set.' : 'That photo couldn’t be used.'; }); };
@@ -1394,6 +1418,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         pct = sg ? Math.min(100, Math.max(0, 100 - left / sg.s * 100)) : 0;
         if (m !== 'rest') { var tl = left + segs.slice(segI + 1).reduce(function (a, b) { return a + b.s; }, 0); extra = 'Total left ' + T(tl); }
       }
+      $$('#tm-opts [data-st]').forEach(function (x) { if (x.disabled !== run) x.disabled = run; });
       var card = $('#tm-card'); card.dataset.k = k;
       $('#tm-phase').textContent = phase; $('#tm-big').textContent = big; $('#tm-extra').textContent = extra;
       $('#tm-bar').style.width = pct + '%'; $('#tm-bar').parentNode.hidden = m === 'stop';
@@ -1431,7 +1456,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         }
         if ((b = e.target.closest('[data-rs-len]'))) { cfg.rest = +b.dataset.rsLen; keep(); reset(); paintAll(); return; }
         if ((b = e.target.closest('[data-pre]'))) { var pr = PRESETS[+b.dataset.pre]; cfg.work = pr[1]; cfg.irest = pr[2]; cfg.rounds = pr[3]; keep(); reset(); paintAll(); return; }
-        if ((b = e.target.closest('[data-tg]'))) { cfg[b.dataset.tg] = !cfg[b.dataset.tg]; keep(); if (b.dataset.tg === 'ready' && !run) reset(); if (b.dataset.tg === 'awake') wake(run); paintAll(); }
+        if ((b = e.target.closest('[data-tg]'))) { cfg[b.dataset.tg] = !cfg[b.dataset.tg]; keep(); if (b.dataset.tg === 'ready' && !run) reset(); if (b.dataset.tg === 'awake') wake(run && cfg.awake); paintAll(); }
       });
       $('#tm-chip').onclick = function () { location.hash = '#timer'; };
       document.addEventListener('visibilitychange', function () { if (!document.hidden && run) { wake(true); tick(); } });
@@ -1449,14 +1474,20 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     cardio: { name: 'Cardio', blurb: 'Runs, rides and rowing to build fitness.', days: [['Cardio', [['Treadmill run', 0, 0, 20, 'cardio'], ['Exercise bike', 0, 0, 15, 'cardio']]]] }
   };
   function suggestTemplate(n) { return n <= 3 ? 'full' : n === 4 ? 'ul' : 'ppl'; }
+  function starterEx(d) {
+    return d[1].map(function (x) { var type = x[4] || (x[3] ? 'misc' : 'strength'); return type === 'strength' ? { name: x[0], type: type, sets: x[1], reps: x[2] } : { name: x[0], type: type, durationMin: x[3] }; });
+  }
+  // a starter routine that nobody has changed yet
+  function isStarter(r) {
+    if (!r.tpl) return false;
+    var sig = function (l) { return JSON.stringify(l.map(function (x) { return [x.name, x.type, x.sets || 0, x.reps || 0, x.durationMin || 0, x.weightKg || 0]; })); }, mine = sig(r.exercises);
+    return Object.keys(TEMPLATES).some(function (k) { return TEMPLATES[k].days.some(function (d) { return d[0] === r.name && sig(starterEx(d)) === mine; }); });
+  }
   function applyTemplate(key, days) {
     var t = TEMPLATES[key]; if (!t || !days.length) return;
     routines.forEach(function (r) { var before = r.days.length; r.days = r.days.filter(function (d) { return days.indexOf(d) === -1; }); if (r.days.length !== before) { r.updatedAt = Date.now(); sync.r(r.id); } });
     var made = t.days.map(function (d) {
-      return { id: uid(), name: d[0], days: [], tpl: true, updatedAt: Date.now(), exercises: d[1].map(function (x) {
-        var type = x[4] || (x[3] ? 'misc' : 'strength');
-        return type === 'strength' ? { name: x[0], type: type, sets: x[1], reps: x[2] } : { name: x[0], type: type, durationMin: x[3] };
-      }) };
+      return { id: uid(), name: d[0], days: [], tpl: true, updatedAt: Date.now(), exercises: starterEx(d) };
     });
     days.slice().sort().forEach(function (d, i) { made[i % made.length].days.push(d); });
     made = made.filter(function (r) { return r.days.length; });
@@ -1499,14 +1530,14 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     }
     function pills(id, list, cur) { return '<div class="fm-pills" id="' + id + '">' + list.map(function (o) { return '<button type="button" class="fm-pill fm-pill-solid" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
     function paint() {
-      var h = '<form class="fm-welcome-in" id="wf" novalidate><div class="fm-setup-top"><div class="fm-brand" style="padding:0"><span class="fm-brand-mark">F</span>Form</div>' +
+      var h = '<form class="fm-welcome-in" id="wf" novalidate><div class="fm-setup-top"><div class="fm-brand" style="padding:0"><span class="fm-brand-mark"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M17 87V37A21 21 0 0 1 38 16H56V35H43A7 7 0 0 0 36 42V48H50V67H36V87Z"/><circle cx="73.5" cy="25.5" r="11.5"/><circle cx="67.5" cy="57.5" r="11.5"/></svg></span>FitKada</div>' +
         '<button type="button" class="fm-link" id="s-skip">' + (st.step === STEPS - 1 ? '' : 'Skip setup') + '</button></div>' + dots();
       if (st.step === 0) {
         h += '<h2 id="wt">Welcome! Let’s set things up.</h2><p class="fm-setup-p">Three quick steps, about a minute. You can change everything later in Settings.</p>' +
           '<label class="fm-field"><span class="fm-label">What should we call you?</span><input class="fm-input" id="w-name" placeholder="Your first name" autocomplete="given-name" value="' + esc(st.name) + '"></label>' +
           '<div class="fm-field"><span class="fm-label">Weights in</span>' + pills('w-units', [['kg', 'Kilograms (kg)'], ['lb', 'Pounds (lb)']], st.units) + '</div>' +
           '<div class="fm-field"><span class="fm-label">Which best describes you? (optional)</span>' + pills('w-sex', [['m', 'Man'], ['f', 'Woman'], ['x', 'Prefer not to say']], st.sex) +
-          '<p class="fm-note" style="margin:4px 0 0">Only used to pick your starting colours. Change them any time.</p></div>' + nav('Next');
+          '<p class="fm-note" style="margin:4px 0 0">Only used to pick your starting colours. Change them any time.</p></div>' + nav('Next') + (redo || !social.client() || social.me() ? '' : '<button type="button" class="fm-link fm-center" id="s-have">I already have an account</button>');
       } else if (st.step === 1) {
         var bg = getS('form.bg.v1', '');
         h += '<h2 id="wt">Make it yours</h2><p class="fm-setup-p">Pick a colour. Tap one to try it.</p>' + themeGrid() +
@@ -1547,13 +1578,14 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     function bind() {
       var f = el.querySelector('#wf');
       if (el.querySelector('#s-skip')) el.querySelector('#s-skip').onclick = function () { if (st.step < STEPS - 1) finish(); };
+      if (el.querySelector('#s-have')) el.querySelector('#s-have').onclick = function () { setS('form.onboarded.v1', '1'); setS('form.toured.v1', '1'); el.remove(); social.signInMode(); location.hash = '#feed'; };
       if (el.querySelector('#s-back')) el.querySelector('#s-back').onclick = function () { st.step--; paint(); };
       var g = function (id, fn) { var x = el.querySelector(id); if (x) x.addEventListener('click', function (e) { var b = e.target.closest('[data-v],[data-th],[data-d],[data-t]'); if (b) fn(b); }); };
       g('#w-sex', function (b) { st.sex = b.dataset.v; el.querySelectorAll('#w-sex .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         if (!st.themePicked) { st.theme = { m: 'steel', f: 'sunrise', x: 'midnight' }[st.sex]; applyTheme(st.theme); } });
       g('#w-units', function (b) { st.units = b.dataset.v; el.querySelectorAll('#w-units .fm-pill').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
       g('.fm-themes', function (b) { st.theme = b.dataset.th; st.themePicked = true; applyTheme(st.theme); el.querySelectorAll('.fm-sw').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
-      g('#w-days', function (b) { var d = +b.dataset.d, i = st.days.indexOf(d); if (i === -1) st.days.push(d); else st.days.splice(i, 1); if (st.tpl && st.tpl !== 'own' && !st.days.length) st.tpl = null; paint(); });
+      g('#w-days', function (b) { var d = +b.dataset.d, i = st.days.indexOf(d); st.touched = true; if (i === -1) st.days.push(d); else st.days.splice(i, 1); if (st.tpl && st.tpl !== 'own' && !st.days.length) st.tpl = null; paint(); });
       g('#w-tpl', function (b) { st.tpl = b.dataset.t; el.querySelectorAll('#w-tpl .fm-tpl').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
       var bgb = el.querySelector('#w-bg');
       if (bgb) {
@@ -1567,8 +1599,12 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         if (st.step === 2) {
           setS('form.goal.v1', String(st.days.length || ''));
           if (st.days.length && !st.tpl && !redo) st.tpl = suggestTemplate(st.days.length);
-          if (st.made) { st.made.forEach(function (id) { sync.rDel(id); }); routines = JSON.parse(JSON.stringify(st.orig)); routines.forEach(function (r) { r.updatedAt = Date.now(); sync.r(r.id); }); saveRoutines(); st.made = null; }
-          if (st.tpl && st.tpl !== 'own') { st.orig = JSON.parse(JSON.stringify(routines)); st.made = applyTemplate(st.tpl, st.days); }
+          if (st.orig) { (st.made || []).forEach(function (id) { sync.rDel(id); }); routines = JSON.parse(JSON.stringify(st.orig)); routines.forEach(function (r) { r.updatedAt = Date.now(); sync.r(r.id); }); }
+          st.orig = JSON.parse(JSON.stringify(routines)); st.made = null;
+          // redoing setup: days that were switched off become rest days
+          if (redo && st.touched) routines.forEach(function (r) { var n = r.days.length; r.days = r.days.filter(function (d) { return st.days.indexOf(d) !== -1; }); if (r.days.length !== n) { r.updatedAt = Date.now(); sync.r(r.id); } });
+          if (st.tpl && st.tpl !== 'own') st.made = applyTemplate(st.tpl, st.days);
+          saveRoutines();
         }
         if (st.step === STEPS - 1) return finish();
         st.step++; paint();
@@ -1594,7 +1630,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     function vis(sel) { var a = $$(sel); for (var i = 0; i < a.length; i++) { var r = a[i].getBoundingClientRect(); if (r.width && r.height) return a[i]; } return null; }
     var planned = routines.some(function (r) { return r.days.length && r.exercises.length; });
     var S = [
-      { page: 'log', t: 'Welcome to Form', b: 'A few quick hints, then we’ll finish your plan. Move between pages with the tabs at the bottom, or drag left and right.' },
+      { page: 'log', t: 'Welcome to FitKada', b: 'A few quick hints, then we’ll finish your plan. Move between pages with the tabs at the bottom, or drag left and right.' },
       { page: 'log', el: '#form', t: 'Log', b: 'Record what you did: the exercise, then sets, reps and weight. Your history sits below it.' },
       { page: 'timer', el: '#tm-card', t: 'Timer', b: 'Rest between sets, or run intervals and a stopwatch.' },
       { page: 'feed', el: '.fm-main #page-feed', t: 'Friends', b: 'Share workouts with friends and keep each other going. It needs a free account.' },
@@ -1663,6 +1699,9 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZienZ3dnRnZGJwbmRyb3dyd3NoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjA4NjMsImV4cCI6MjExMjg5Njg2M30.d_lbQQyQ7BvGPcURIkdY-vpNiEAylcABBteEVR_GPqU';
     var APP_URL = 'https://minimatt121.github.io/form-workout-tracker/';
     var sb = null, session = null, me = null, state = 'loading', posts = [], urls = {}, links = [], authMode = 'up', loadingFeed = false;
+    // arriving from an email link: confirm sign-up, or choose a new password
+    var linkHash = location.hash, fromLink = /access_token=/.test(linkHash), recovering = fromLink && /type=recovery/.test(linkHash), signingUp = false, authNote = /error_code=|error_description=/.test(linkHash) ? 'That email link has expired or was already used. Sign in, or ask for a new one.' : '';
+    if (authNote) authMode = 'in';
     try { if (window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'form.auth.v1', detectSessionInUrl: true } }); } catch (e) { sb = null; }
     var root = function () { return $('#feed-root'); };
     function initial(n) { return esc((n || '?').trim().charAt(0) || '?'); }
@@ -1677,7 +1716,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       var m = (err && (err.message || err.error_description)) || 'Something went wrong. Try again.';
       if (/Invalid login/i.test(m)) return 'Wrong email or password.';
       if (/already registered/i.test(m)) return 'That email already has an account. Sign in instead.';
-      if (/not authorized|email_address_not_authorized/i.test(m)) return 'Sign-ups aren\u2019t open yet. Please try again later.';
+      if (/not authorized|email_address_not_authorized/i.test(m)) return 'Emails can\u2019t be sent to that address yet. Message the person who invited you.';
       if (/rate limit/i.test(m)) return 'Too many attempts. Wait a few minutes and try again.';
       if (/Failed to fetch|NetworkError/i.test(m)) return 'No connection. Check your internet and try again.';
       if (/Password should/i.test(m)) return 'Use a password with at least 6 characters.';
@@ -1690,7 +1729,9 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (!sb) { state = 'offline'; return render(); }
       var seq = ++loadSeq;
       var r = await sb.auth.getSession(); if (seq !== loadSeq) return; session = r.data.session;
-      if (!session) { me = null; loadedFor = null; state = 'out'; render(); return paintBadge(0); }
+      if (!session && getS('form.auth.v1', '') && (!navigator.onLine || (r.error && /fetch|network/i.test(r.error.message || '')))) { state = 'error'; return render(); }
+      if (!session) return signedOut();
+      if (recovering) { state = 'recover'; return render(); }
       if (!force && loadedFor === session.user.id && me) return;
       var p = await sb.from('profiles').select('id,username,display_name,share_log').eq('id', session.user.id).maybeSingle();
       if (seq !== loadSeq) return;
@@ -1702,6 +1743,16 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (me) { loadFeed(); loadLinks(); sync.full(); }
       renderMe();
     }
+    function signedOut() {
+      session = null; me = null; loadedFor = null; posts = []; links = []; urls = {}; blocked = {}; state = 'out';
+      extra.clearSocial(); render(); paintBadge(0); renderMe();
+    }
+    // signs out this phone only; with no signal the saved login is still removed
+    async function signOut() {
+      var r = null; try { r = await sb.auth.signOut({ scope: 'local' }); } catch (e) { r = { error: e }; }
+      if (r && r.error) try { localStorage.removeItem('form.auth.v1'); } catch (e) {}
+      loadSeq++; signedOut();
+    }
     function authForm() {
       var up = authMode === 'up';
       return '<form class="fm-card fm-stack fm-auth" id="auth" novalidate style="gap:16px">' +
@@ -1712,16 +1763,23 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         '<label class="fm-field"><span class="fm-label">Email</span><input class="fm-input" id="a-email" type="email" autocomplete="email" autocapitalize="none"></label>' +
         '<label class="fm-field"><span class="fm-label">Password</span><input class="fm-input" id="a-pass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" placeholder="' + (up ? 'At least 6 characters' : '') + '"></label>' +
         '<p class="fm-auth-msg" id="a-msg" role="alert"></p>' +
-        '<button class="fm-btn fm-btn-primary fm-btn-block" type="submit">' + (up ? 'Create account' : 'Sign in') + '</button></form>';
+        '<button class="fm-btn fm-btn-primary fm-btn-block" type="submit">' + (up ? 'Create account' : 'Sign in') + '</button>' + (up ? '' : '<button type="button" class="fm-link fm-center" id="a-forgot">Forgot your password?</button>') + '</form>';
     }
     function cleanUser(u) { return (u || '').trim().toLowerCase().replace(/^@/, ''); }
     function validUser(u) { return /^[a-z0-9_]{3,20}$/.test(u); }
     async function createProfile(user, display, msgSel) {
       var ins = await sb.from('profiles').insert({ id: session.user.id, username: user, display_name: display });
-      if (ins.error) { msg(msgSel, /duplicate|unique/i.test(ins.error.message) ? 'That username is taken. Try another.' : friendly(ins.error), true); return false; }
-      return true;
+      if (ins.error) { authNote = /duplicate|unique/i.test(ins.error.message) ? 'The username @' + user + ' is taken. Try another.' : friendly(ins.error); msg(msgSel, authNote, true); return false; }
+      authNote = ''; return true;
     }
     function bindAuth() {
+      if (authNote) { msg('#a-msg', authNote, true); authNote = ''; }
+      if ($('#a-forgot')) $('#a-forgot').onclick = async function () {
+        var email = $('#a-email').value.trim(); if (!email) { $('#a-email').focus(); return msg('#a-msg', 'Type your email above, then tap Forgot your password again.', true); }
+        this.disabled = true; msg('#a-msg', 'Sending…');
+        var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: APP_URL });
+        this.disabled = false; msg('#a-msg', r.error ? friendly(r.error) : 'If that email has an account, a link is on its way. Open it to choose a new password. Check your spam folder too.', !!r.error);
+      };
       $('#auth-mode').addEventListener('click', function (e) { var b = e.target.closest('.fm-pill'); if (b) { authMode = b.dataset.m; render(); } });
       $('#auth').addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -1731,13 +1789,14 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
           var name = $('#a-name').value.trim(), user = cleanUser($('#a-user').value);
           if (!name) return msg('#a-msg', 'Enter your name.', true);
           if (!validUser(user)) return msg('#a-msg', 'Username: 3 to 20 lowercase letters, numbers or _.', true);
-          btn.disabled = true; msg('#a-msg', 'Creating your account…');
-          var r = await sb.auth.signUp({ email: email, password: pass, options: { data: { username: user, display_name: name }, emailRedirectTo: APP_URL + '#feed' } });
+          btn.disabled = true; signingUp = true; msg('#a-msg', 'Creating your account…');
+          var r = await sb.auth.signUp({ email: email, password: pass, options: { data: { username: user, display_name: name }, emailRedirectTo: APP_URL } });
           btn.disabled = false;
-          if (r.error) return msg('#a-msg', friendly(r.error), true);
-          if (!r.data.session) { authMode = 'in'; render(); return msg('#a-msg', 'Check your email and tap the link to confirm, then sign in here.'); }
+          if (r.error) { signingUp = false; return msg('#a-msg', friendly(r.error), true); }
+          if (!r.data.session) { signingUp = false; authMode = 'in'; render(); return msg('#a-msg', 'Check your email and tap the link to confirm, then sign in here. No email? You may already have an account: try signing in.'); }
           session = r.data.session;
-          if (await createProfile(user, name, '#a-msg')) loadMe(true); else { state = 'profile'; render(); }
+          var made = await createProfile(user, name, '#a-msg'); signingUp = false;
+          if (made) loadMe(true); else { state = 'profile'; render(); }
         } else {
           btn.disabled = true; msg('#a-msg', 'Signing in…');
           var s = await sb.auth.signInWithPassword({ email: email, password: pass });
@@ -1752,16 +1811,16 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       return '<form class="fm-card fm-stack fm-auth" id="pf" novalidate style="gap:16px"><h2 class="fm-card-title">Finish your profile</h2>' +
         '<label class="fm-field"><span class="fm-label">Your name</span><input class="fm-input" id="p-name" value="' + esc(meta.display_name || userName) + '"></label>' +
         '<label class="fm-field"><span class="fm-label">Username</span><input class="fm-input" id="p-user" autocapitalize="none" value="' + esc(meta.username || '') + '"></label>' +
-        '<p class="fm-auth-msg" id="p-msg" role="alert"></p><button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Save</button></form>';
+        '<p class="fm-auth-msg' + (authNote ? ' fm-bad-t' : '') + '" id="p-msg" role="alert">' + esc(authNote) + '</p><button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Save</button></form>';
     }
 
     // --- feed ---
     async function loadFeed() {
-      if (!me || loadingFeed) return; loadingFeed = true;
+      if (!me || loadingFeed) return; loadingFeed = true; var asked = me.id;
       var r = await sb.from('posts').select('id,user_id,workout,caption,photo_path,media,tagged,created_at,profiles(username,display_name),likes(user_id,kind),comments(count)').order('created_at', { ascending: false }).limit(40);
-      loadingFeed = false;
-      if (r.error) { state = 'error'; return render(); }
-      await loadBlocks();
+      loadingFeed = false; if (!me || me.id !== asked) return;
+      if (r.error) { if (posts.length) return; state = 'error'; return render(); }
+      await loadBlocks(); if (!me || me.id !== asked) return;
       posts = (r.data || []).filter(function (p) { return p && !blocked[p.user_id]; });
       var paths = [], fresh = {};
       posts.forEach(function (p) {
@@ -1775,7 +1834,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         var u = await sb.storage.from('photos').createSignedUrls(paths, 60 * 60 * 6);
         (u.data || []).forEach(function (x) { if (x.signedUrl) urls[x.path] = { url: x.signedUrl, exp: Date.now() + 6 * 3600000 }; });
       }
-      if (state === 'in') render();
+      // don't redraw under someone who is writing a comment
+      if (state === 'in' && !$$('#feed-root .fm-comments input').some(function (i) { return i.value.trim() || i === document.activeElement; })) render();
     }
     var EMO = { fire: '🔥', muscle: '💪', trophy: '🏆', clap: '👏' };
     function nameOf(id) { var l = links.filter(function (x) { return x.status === 'accepted' && (x.requester === id || x.addressee === id); })[0]; return l ? (other(l).display_name || '').split(' ')[0] : ''; }
@@ -1812,6 +1872,16 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (state === 'loading') { el.innerHTML = '<div class="fm-empty"><span>Loading…</span></div>'; return; }
       if (state === 'error') { el.innerHTML = '<div class="fm-card fm-empty"><b>Could not load your feed</b><span>Check your connection.</span><button class="fm-btn fm-btn-sm" id="retry">Try again</button></div>'; $('#retry').onclick = loadMe; return; }
       if (state === 'out') { el.innerHTML = authForm(); return bindAuth(); }
+      if (state === 'recover') {
+        el.innerHTML = '<form class="fm-card fm-stack fm-auth" id="np" novalidate style="gap:16px"><h2 class="fm-card-title">Choose a new password</h2><label class="fm-field"><span class="fm-label">New password</span><input class="fm-input" id="np-p" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label><p class="fm-auth-msg" id="np-m" role="alert"></p><button class="fm-btn fm-btn-primary fm-btn-block" type="submit">Save password</button></form>';
+        $('#np').addEventListener('submit', async function (e) {
+          e.preventDefault(); var v = $('#np-p').value, b = this.querySelector('[type=submit]'); if (v.length < 6) return msg('#np-m', 'Use a password with at least 6 characters.', true);
+          b.disabled = true; var r = await sb.auth.updateUser({ password: v }); b.disabled = false;
+          if (r.error) return msg('#np-m', friendly(r.error), true);
+          recovering = false; notice('Password changed. You\u2019re signed in.'); loadMe(true);
+        });
+        return;
+      }
       if (state === 'profile') {
         el.innerHTML = profileForm();
         $('#pf').addEventListener('submit', async function (e) {
@@ -1904,6 +1974,23 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         img.src = url;
       });
     }
+    // phone videos can carry where they were filmed; blank that part (MP4 and MOV) before uploading
+    async function cleanVideo(file) {
+      try {
+        var buf = await file.arrayBuffer(), v = new DataView(buf), u = new Uint8Array(buf);
+        (function walk(s, e) {
+          while (s + 8 <= e) {
+            var n = v.getUint32(s), h = 8, t = String.fromCharCode(u[s + 4], u[s + 5], u[s + 6], u[s + 7]);
+            if (n === 1) { n = Number(v.getBigUint64(s + 8)); h = 16; } else if (n === 0) n = e - s;
+            if (n < h || s + n > e) return;
+            if (t === 'moov' || t === 'trak') walk(s + h, s + n);
+            else if (t === 'udta' || t === 'meta') { u.set([102, 114, 101, 101], s + 4); u.fill(0, s + h, s + n); }
+            s += n;
+          }
+        })(0, u.length);
+        return new Blob([buf], { type: file.type || 'video/mp4' });
+      } catch (e) { return file; }
+    }
     function share(preId) {
       if (location.hash !== '#feed') location.hash = '#feed';
       if (!me) return;
@@ -1913,7 +2000,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       $('#modal-root').innerHTML =
         '<div class="fm-scrim" id="scrim"><form class="fm-modal fm-stack" style="gap:16px" role="dialog" aria-modal="true" aria-labelledby="mt" id="sh" novalidate>' +
         '<div class="fm-modal-head" style="margin:0"><div><h3 class="fm-card-title" id="mt">Share a workout</h3><div class="fm-modal-sub">Only your friends can see it</div></div><button class="fm-btn fm-btn-icon" type="button" id="mclose" aria-label="Close">' + ico('x') + '</button></div>' +
-        '<label class="fm-field"><span class="fm-label">Workout</span><select class="fm-input" id="sh-w">' + workouts.slice(0, 40).map(function (w) { return '<option value="' + esc(w.id) + '"' + (w.id === preId ? ' selected' : '') + '>' + esc(label(w)) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="fm-field"><span class="fm-label">Workout</span><select class="fm-input" id="sh-w">' + workouts.filter(function (w, i) { return i < 40 || w.id === preId; }).map(function (w) { return '<option value="' + esc(w.id) + '"' + (w.id === preId ? ' selected' : '') + '>' + esc(label(w)) + '</option>'; }).join('') + '</select></label>' +
         '<label class="fm-field"><span class="fm-label">Caption (optional)</span><textarea class="fm-input" id="sh-cap" maxlength="500" placeholder="How did it go?"></textarea></label>' +
         '<div class="fm-field"><span class="fm-label">Photos and videos (optional, up to 6, videos up to 30 seconds)</span><div class="fm-thumbs" id="sh-prev"></div><button class="fm-btn fm-btn-block fm-btn-sm" type="button" id="sh-pick">' + ico('camera') + 'Add photos or videos</button><input type="file" id="sh-file" accept="image/*,video/*" multiple hidden></div>' +
         (fr.length ? '<details class="fm-det"><summary>Who trained with you? (optional)</summary><div class="fm-stack" style="gap:6px;margin-top:8px">' + fr.map(function (f) { return '<label class="fm-check-row"><input type="checkbox" value="' + f.id + '">' + esc(f.display_name) + '</label>'; }).join('') + '</div></details>' : '') +
@@ -1954,7 +2041,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         try {
           for (var i = 0; i < files.length; i++) {
             btn.textContent = files.length > 1 ? 'Uploading ' + (i + 1) + ' of ' + files.length + '…' : 'Uploading…';
-            var f = files[i], blob = f.video ? f.file : await resize(f.file);
+            var f = files[i], blob = f.video ? await cleanVideo(f.file) : await resize(f.file);
             var ext = f.video ? ((f.file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4') : 'jpg';
             var path = me.id + '/' + uid() + '.' + ext;
             var up = await sb.storage.from('photos').upload(path, blob, { contentType: f.video ? (f.file.type || 'video/mp4') : 'image/jpeg' });
@@ -2031,7 +2118,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       $('#fr-lists').innerHTML =
         (inc.length ? '<div class="fm-sec">Friend requests</div><div>' + inc.map(function (l) { return person(l.req, '<button class="fm-btn fm-btn-primary" data-fa="acc" data-l="' + l.id + '">Accept</button><button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Decline</button>'); }).join('') + '</div>' : '') +
         '<div class="fm-sec">Friends (' + fr.length + ')</div>' +
-        (fr.length ? '<div>' + fr.map(function (l) { return person(other(l), '<button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Remove</button>'); }).join('') + '</div>' : '<p class="fm-note">No friends yet. Search for their username above, or invite them.</p>') +
+        (fr.length ? '<div>' + fr.map(function (l) { return person(other(l), '<button class="fm-btn" data-fa="rm" data-sure="1" data-l="' + l.id + '">Remove</button>'); }).join('') + '</div>' : '<p class="fm-note">No friends yet. Search for their username above, or invite them.</p>') +
         (Object.keys(blocked).length ? '<div class="fm-sec">Blocked</div><div>' + Object.keys(blocked).map(function (id) { var nm = blockNames()[id]; return '<div class="fm-person"><span class="fm-av">' + esc((nm || '?').charAt(0)) + '</span><span class="fm-who"><b>' + esc(nm || 'Someone you blocked') + '</b></span><button class="fm-btn fm-btn-sm" data-unb="' + esc(id) + '">Unblock</button></div>'; }).join('') + '</div>' : '') +
         (out.length ? '<div class="fm-sec">Sent requests</div><div>' + out.map(function (l) { return person(l.add, '<button class="fm-btn" data-fa="rm" data-l="' + l.id + '">Cancel</button>'); }).join('') + '</div>' : '');
     }
@@ -2058,6 +2145,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         if (e.target.id === 'scrim') return closeModal();
         var ub = e.target.closest('[data-unb]'); if (ub) { ub.disabled = true; await unblock(ub.dataset.unb); return; }
         var b = e.target.closest('[data-fa]'); if (!b) return;
+        if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Tap to confirm'; return; }
         b.disabled = true;
         var r;
         if (b.dataset.fa === 'add') r = await sb.from('friendships').insert({ requester: me.id, addressee: b.dataset.u });
@@ -2068,9 +2156,9 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       });
       $('#fr-q').addEventListener('input', function () { clearTimeout(searchT); searchT = setTimeout(runSearch, 300); });
       $('#fr-inv').onclick = async function () {
-        var text = 'Train with me on Form. Add me: @' + me.username;
-        if (native.on) { try { await native.shareText('Form', text, APP_URL); } catch (e) {} return; }
-        try { if (navigator.share) { await navigator.share({ title: 'Form', text: text, url: APP_URL }); return; } } catch (e) { return; }
+        var text = 'Train with me on FitKada. Add me: @' + me.username;
+        if (native.on) { try { await native.shareText('FitKada', text, APP_URL); } catch (e) {} return; }
+        try { if (navigator.share) { await navigator.share({ title: 'FitKada', text: text, url: APP_URL }); return; } } catch (e) { return; }
         try { await navigator.clipboard.writeText(text + ' ' + APP_URL); msg('#fr-msg', 'Invite copied. Paste it in a message to your friend.'); }
         catch (e) { msg('#fr-msg', text + ' ' + APP_URL); }
       };
@@ -2080,6 +2168,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       var q = cleanUser($('#fr-q').value).replace(/[^a-z0-9_]/g, '');
       if (q.length < 2) { box.innerHTML = ''; return; }
       var r = await sb.rpc('search_profiles', { q: q });
+      if (!$('#fr-res')) return;
+      if (r.error) { box.innerHTML = '<p class="fm-note">' + esc(friendly(r.error)) + '</p>'; return; }
       var list = r.data || [];
       box.innerHTML = list.length ? '<div style="margin-top:8px">' + list.map(function (p) { return person(p, relation(p.id)); }).join('') + '</div>' : '<p class="fm-note">No one with that username yet.</p>';
     }
@@ -2089,7 +2179,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (!sb) return '';
       return '<details class="fm-foldd fm-set"><summary><b>Account</b>' + ico('chev') + '</summary>' + (me
         ? '<div class="fm-links"><div style="padding:12px 16px;background:var(--surface-raised);font-size:14px">Signed in as ' + esc(me.display_name) + ' (@' + esc(me.username) + ')</div><button type="button" id="s-share">Friends can see my full workout log: <b>' + (me.share_log ? 'On' : 'Off') + '</b>' + ico('chev') + '</button><button type="button" id="s-out">Sign out' + ico('chev') + '</button><button type="button" id="s-delacc" style="color:var(--danger)">Delete my account' + ico('chev') + '</button></div>'
-        : '<p class="fm-note" style="margin-top:0">Open the Friends tab to create an account.</p>') + '<p class="fm-error" style="margin:8px 0 0" id="s-accm" role="alert"></p></details>';
+        : '<p class="fm-note" style="margin-top:0">Open the Friends tab to create an account.</p>') + (me && sync.waiting() ? '<p class="fm-note">' + sync.waiting() + ' changes still to back up. They\u2019ll upload when you\u2019re online.</p>' : '') + '<p class="fm-error" style="margin:8px 0 0" id="s-accm" role="alert"></p></details>';
     }
     function bindAccount() {
       if ($('#s-share')) $('#s-share').onclick = async function () {
@@ -2097,16 +2187,15 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         var r = await sb.from('profiles').update({ share_log: v }).eq('id', me.id);
         b.disabled = false; if (!r.error) { me.share_log = v; b.querySelector('b').textContent = v ? 'On' : 'Off'; renderMe(); }
       };
-      if ($('#s-out')) $('#s-out').onclick = async function () { try { await sync.flush(); } catch (e) {} await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0); renderMe(); };
+      if ($('#s-out')) $('#s-out').onclick = async function () { try { await sync.flush(); } catch (e) {} closeModal(); await signOut(); };
       if ($('#s-delacc')) $('#s-delacc').onclick = async function () {
-        if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.firstChild.textContent = 'Tap again: deletes your account, posts, photos and the log on this phone for good'; return; }
+        if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.firstChild.textContent = 'Tap again: deletes your account, posts, photos, and everything saved on this phone (log, plans, notes and body entries) for good'; return; }
         var l = await sb.storage.from('photos').list(me.id, { limit: 1000 });
         var files = (l.data || []).map(function (f) { return me.id + '/' + f.name; });
         if (files.length) await sb.storage.from('photos').remove(files);
         var r = await sb.rpc('delete_my_account');
-        if (!r.error) { try { localStorage.removeItem('form.owner.v1'); localStorage.removeItem('form.backup.' + me.id); } catch (e) {} sync.reset(); workouts = []; routines = []; save(); saveRoutines(); renderAll(); }
         if (r.error) { $('#s-accm').textContent = friendly(r.error); return; }
-        await sb.auth.signOut(); me = null; posts = []; links = []; closeModal(); state = 'out'; render(); paintBadge(0);
+        sync.wipe(me.id); await signOut(); location.hash = '#log'; location.reload();
       };
     }
 
@@ -2115,9 +2204,15 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       ready: false,
       init: function () {
         this.ready = true;
-        if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(function () { loadMe(false); }, 0); });
+        if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') recovering = true;
+          if (signingUp || !/^(SIGNED_IN|SIGNED_OUT|PASSWORD_RECOVERY)$/.test(ev)) return;
+          setTimeout(function () { if (fromLink) { fromLink = false; location.hash = '#feed'; } loadMe(ev === 'PASSWORD_RECOVERY'); }, 0); });
+        if (authNote) location.hash = '#feed';
         loadMe();
       },
+      signInMode: function () { authMode = 'in'; render(); },
+      // back online or back in the app: sign in properly if the start was offline
+      reconnect: function () { if (sb && !signingUp && (state === 'error' || (state === 'out' && getS('form.auth.v1', '')))) loadMe(true); },
       onShow: function () { if (me) { loadFeed(); loadLinks(); } },
       refreshIfStale: function () { if (me && Object.keys(urls).some(function (k) { return urls[k].exp < Date.now() + 600000; })) loadFeed(); },
       share: function (id) { if (!me) { location.hash = '#feed'; return; } share(id); },
@@ -2129,11 +2224,12 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
 
   // ---------- sync: local log <-> account ----------
   var sync = (function () {
-    var PK = 'form.sync.v1', pend = { w: {}, wd: {}, r: {}, rd: {} }, timer = null, busy = false, doneFor = null, retry = 0, hasSL = false;
+    var PK = 'form.sync.v1', EMPTY = function () { return { w: {}, wd: {}, r: {}, rd: {}, re: {} }; }, pend = EMPTY(), timer = null, busy = false, merging = false, doneFor = null, lastFull = 0, retry = 0, hasSL = false, queued = false;
     try { var saved = JSON.parse(localStorage.getItem(PK)); if (saved) pend = Object.assign(pend, saved); } catch (e) {}
     function keep() { try { localStorage.setItem(PK, JSON.stringify(pend)); } catch (e) {} }
     function on() { return social.client() && social.me(); }
-    function later() { keep(); clearTimeout(timer); if (on()) timer = setTimeout(flush, 800); }
+    // many changes in one go (an import) are written to storage once
+    function later() { if (!queued) { queued = true; Promise.resolve().then(function () { queued = false; keep(); }); } clearTimeout(timer); if (on()) timer = setTimeout(flush, 800); }
     function toRow(w) {
       var row = { id: w.id, user_id: social.me().id, name: w.name, type: w.type, sets: w.sets == null ? null : w.sets, reps: w.reps == null ? null : w.reps,
         weight_kg: w.weightKg == null ? null : w.weightKg, duration_min: w.durationMin == null ? null : w.durationMin, distance_km: w.distanceKm == null ? null : w.distanceKm,
@@ -2150,15 +2246,24 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     }
     function rToRow(r) { return { id: r.id, user_id: social.me().id, name: r.name, days: r.days, exercises: r.exercises, updated_at: new Date(r.updatedAt || Date.now()).toISOString() }; }
     function rFromRow(r) { return cleanR({ id: r.id, name: r.name, days: r.days || [], exercises: r.exercises || [], updatedAt: +new Date(r.updated_at) }) || { id: 'bad-' + String(r.id).slice(0, 20), name: 'Routine', days: [], exercises: [], updatedAt: 0 }; }
+    var RLS = /row-level security/i;
     async function upRows(sb, table, rows, keyMap) {
       for (var i = 0; i < rows.length; i += 200) {
         var chunk = rows.slice(i, i + 200), stamps = chunk.map(function (x) { return keyMap[x.id]; });
         var res = await sb.from(table).upsert(chunk);
         if (!res.error) { chunk.forEach(function (x, j) { if (keyMap[x.id] === stamps[j]) delete keyMap[x.id]; }); continue; }
         var BAD = /violates (check|not-null|foreign)|invalid input|out of range|too long|malformed/i;
-        if (!navigator.onLine || !BAD.test(res.error.message || '')) return false;
+        if (!navigator.onLine || !(BAD.test(res.error.message || '') || RLS.test(res.error.message || ''))) return false;
         for (var k = 0; k < chunk.length; k++) {
           var one = await sb.from(table).upsert([chunk[k]]);
+          // this id already belongs to another account (a backup restored into a new one): save it as a new entry
+          if (one.error && RLS.test(one.error.message || '')) {
+            var oldId = chunk[k].id, obj = (table === 'workouts' ? workouts : routines).filter(function (x) { return x.id === oldId; })[0], fresh = uid();
+            chunk[k].id = fresh; one = await sb.from(table).upsert([chunk[k]]);
+            if (one.error) return false;
+            if (obj) obj.id = fresh; if (keyMap[oldId] !== stamps[k]) keyMap[fresh] = keyMap[oldId]; delete keyMap[oldId];
+            save(); saveRoutines(); continue;
+          }
           if (one.error && !BAD.test(one.error.message || '')) return false;
           if (keyMap[chunk[k].id] === stamps[k]) delete keyMap[chunk[k].id];
         }
@@ -2166,14 +2271,14 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       return true;
     }
     async function flush() {
-      if (!on() || busy) return; busy = true;
+      if (!on() || busy || merging) return; if (doneFor !== social.me().id) return full(); busy = true;
       var sb = social.client();
       try {
         var wl = workouts.filter(function (w) { return pend.w[w.id]; });
-        Object.keys(pend.w).forEach(function (i) { if (!wl.some(function (w) { return w.id === i; })) delete pend.w[i]; });
+        var have = {}; wl.forEach(function (w) { have[w.id] = 1; }); Object.keys(pend.w).forEach(function (i) { if (!have[i]) delete pend.w[i]; });
         if (!(await upRows(sb, 'workouts', wl.map(toRow), pend.w))) throw 0;
         var del = Object.keys(pend.wd);
-        if (del.length) { var b = await sb.from('workouts').delete().in('id', del); if (!b.error) del.forEach(function (i) { delete pend.wd[i]; }); }
+        for (var di = 0; di < del.length; di += 100) { var part = del.slice(di, di + 100), b = await sb.from('workouts').delete().in('id', part); if (!b.error) part.forEach(function (i) { delete pend.wd[i]; }); }
         var rl = routines.filter(function (r) { return pend.r[r.id]; });
         Object.keys(pend.r).forEach(function (i) { if (!rl.some(function (r) { return r.id === i; })) delete pend.r[i]; });
         if (!(await upRows(sb, 'routines', rl.map(rToRow), pend.r))) throw 0;
@@ -2183,19 +2288,36 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       busy = false; keep();
       if (Object.keys(pend.w).length + Object.keys(pend.r).length && navigator.onLine) { retry = Math.min(retry ? retry * 2 : 30000, 900000); clearTimeout(timer); timer = setTimeout(flush, retry); } else retry = 0;
     }
-    // first sign-in on a device: merge both ways, newest edit wins
+    // everything on this phone that belongs to one person
+    var PRIVATE = ['form.name.v1', 'form.body.v1', 'form.live.v1', 'form.exnotes.v1', 'form.rest.v1', 'form.sessdraft.v1', 'form.goal.v1', 'form.blocknames.v1'], LOGS = [KEY, 'form.routines.v1', PK];
+    // a different person signed in: put the last person's things away and bring this person's back, in one step with no waiting in between
+    function switchOwner(owner, meId) {
+      var L = localStorage, keys = {}, raw = null, mine = {};
+      PRIVATE.forEach(function (k) { var v = L.getItem(k); if (v != null) keys[k] = v; });
+      try { L.setItem('form.backup.' + owner, JSON.stringify({ workouts: workouts, routines: routines, pending: pend, keys: keys })); } catch (e) { notice(FULL); return false; }
+      try { raw = L.getItem('form.backup.' + meId); mine = JSON.parse(raw) || {}; } catch (e) { mine = {}; }
+      try {
+        PRIVATE.concat(LOGS).forEach(function (k) { L.removeItem(k); }); L.removeItem('form.backup.' + meId);
+        L.setItem(KEY, JSON.stringify(mine.workouts || [])); L.setItem('form.routines.v1', JSON.stringify(mine.routines || [])); L.setItem(PK, JSON.stringify(Object.assign(EMPTY(), mine.pending || {})));
+        Object.keys(mine.keys || {}).forEach(function (k) { if (PRIVATE.indexOf(k) !== -1) L.setItem(k, mine.keys[k]); });
+        L.setItem('form.owner.v1', meId);
+      } catch (e) { try { if (raw) L.setItem('form.backup.' + meId, raw); } catch (e2) {} notice(FULL); return false; }
+      return L.getItem('form.owner.v1') === meId;
+    }
     async function full() {
-      if (!on()) return;
+      if (!on() || merging) return;
+      if (doneFor === social.me().id) return flush();
+      merging = true; var ok = false;
+      try { ok = await merge(); } catch (e) {}
+      merging = false;
+      if (ok) flush(); else if (on() && navigator.onLine) { clearTimeout(timer); timer = setTimeout(full, 60000); }
+    }
+    // merge both ways, newest edit wins
+    async function merge() {
       var sb = social.client(), meId = social.me().id;
-      if (doneFor === meId) return flush();
       // this phone's log belongs to whoever synced it first; a different person signing in starts from their own account
-      var owner = getS('form.owner.v1', '');
-      if (owner && owner !== meId) {
-        try { localStorage.setItem('form.backup.' + owner, JSON.stringify({ workouts: workouts, routines: routines, pending: pend })); } catch (e) {}
-        workouts = []; routines = []; pend = { w: {}, wd: {}, r: {}, rd: {} };
-        try { var mine = JSON.parse(localStorage.getItem('form.backup.' + meId)); if (mine) { workouts = mine.workouts || []; routines = mine.routines || []; pend = Object.assign(pend, mine.pending || {}); localStorage.removeItem('form.backup.' + meId); } } catch (e) {}
-        keep();
-      }
+      var owner = getS('form.owner.v1', ''), first = !owner;
+      if (owner && owner !== meId) { if (switchOwner(owner, meId)) location.reload(); return false; }
       setS('form.owner.v1', meId);
       async function all(table) {
         var out = [];
@@ -2208,11 +2330,15 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       try { var pr = await sb.from('workouts').select('set_list').limit(1); hasSL = !!pr && !pr.error; } catch (e) { hasSL = false; }
       var aw = await all('workouts'), br = await all('routines');
       var gone = await sb.from('deleted_items').select('kind,id').eq('user_id', meId);
-      if (!aw || !br || gone.error) return;
+      if (!aw || !br || gone.error || !on() || social.me().id !== meId) return false;
       var a = { data: aw }, b = { data: br }, dead = { workout: {}, routine: {} };
       (gone.data || []).forEach(function (g) { dead[g.kind][g.id] = 1; });
-      workouts = workouts.filter(function (w) { if (dead.workout[w.id]) { delete pend.w[w.id]; return false; } return true; });
-      routines = routines.filter(function (r) { if (dead.routine[r.id]) { delete pend.r[r.id]; return false; } return true; });
+      // deleted on another phone: remove here too, unless it was just restored from a backup (then it becomes a new entry)
+      function alive(kind, map) { return function (x) { if (!dead[kind][x.id]) return true; var back = pend.re[x.id]; delete map[x.id]; if (!back) return false; x.id = uid(); map[x.id] = 1; return true; }; }
+      workouts = workouts.filter(alive('workout', pend.w)); routines = routines.filter(alive('routine', pend.r));
+      // an untouched starter plan from setup never replaces the plan already in the account
+      if (first && br.some(function (r) { return (r.days || []).length; })) routines = routines.filter(function (r) { if (!isStarter(r)) return true; delete pend.r[r.id]; return false; });
+      pend.re = {};
       var byId = {}; workouts.forEach(function (w) { byId[w.id] = w; });
       var seen = {};
       a.data.forEach(function (r) {
@@ -2232,30 +2358,36 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         if (!l) routines.push(rr); else if (rr.updatedAt > (l.updatedAt || 0)) Object.assign(l, rr); else if ((l.updatedAt || 0) > rr.updatedAt) pend.r[l.id] = pend.r[l.id] || 1;
       });
       routines.forEach(function (r) { if (!rseen[r.id]) pend.r[r.id] = pend.r[r.id] || 1; });
+      var stampOf = {}; routines.forEach(function (r) { stampOf[r.id] = r.updatedAt || 0; });
       for (var dd = 0; dd < 7; dd++) {
-        var claim = routines.filter(function (r) { return r.days.indexOf(dd) !== -1; }).sort(function (x, y) { return (y.updatedAt || 0) - (x.updatedAt || 0); });
+        var claim = routines.filter(function (r) { return r.days.indexOf(dd) !== -1; }).sort(function (x, y) { return stampOf[y.id] - stampOf[x.id]; });
         claim.slice(1).forEach(function (r) { r.days = r.days.filter(function (x) { return x !== dd; }); r.updatedAt = Date.now(); pend.r[r.id] = Date.now(); });
       }
       workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
       recomputePBs(); save(); saveRoutines(); renderAll();
-      doneFor = meId; keep(); flush();
+      doneFor = meId; lastFull = Date.now(); keep(); return true;
     }
     return {
       w: function (id) { pend.w[id] = Date.now() + Math.random(); delete pend.wd[id]; later(); },
       wDel: function (id) { delete pend.w[id]; pend.wd[id] = 1; later(); },
       r: function (id) { pend.r[id] = Date.now() + Math.random(); delete pend.rd[id]; later(); },
-      reset: function () { pend = { w: {}, wd: {}, r: {}, rd: {} }; doneFor = null; keep(); },
+      restored: function (ws, rs) { ws.concat(rs).forEach(function (x) { pend.re[x.id] = 1; }); doneFor = null; later(); },
+      // the app came back to the front: pick up changes made on other phones
+      refresh: function () { if (!on()) return; if (Date.now() - lastFull > 300000) doneFor = null; flush(); },
+      waiting: function () { return ['w', 'wd', 'r', 'rd'].reduce(function (n, k) { return n + Object.keys(pend[k]).length; }, 0); },
+      // after deleting an account: clear this person's things from the phone
+      wipe: function (id) { pend = EMPTY(); workouts = []; routines = []; PRIVATE.concat(LOGS, ['form.owner.v1', 'form.backup.' + id]).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); try { indexedDB.deleteDatabase('form-photos'); } catch (e) {} },
       rDel: function (id) { delete pend.r[id]; pend.rd[id] = 1; later(); },
       full: full, flush: flush, fromRow: fromRow, rFromRow: rFromRow
     };
   })();
-  window.addEventListener('online', function () { sync.flush(); });
+  window.addEventListener('online', function () { social.reconnect(); sync.flush(); });
 
   // ---------- routines (saved workouts / weekly split) ----------
   var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   var routines = [];
   try { routines = (JSON.parse(localStorage.getItem('form.routines.v1')) || []).map(cleanR).filter(Boolean); } catch (e) { routines = []; }
-  function saveRoutines() { try { localStorage.setItem('form.routines.v1', JSON.stringify(routines)); } catch (e) {} }
+  function saveRoutines() { try { localStorage.setItem('form.routines.v1', JSON.stringify(routines)); return true; } catch (e) { notice(FULL); return false; } }
   function todayIdx() { return (new Date().getDay() + 6) % 7; }
   function exLine(x) {
     if (x.type === 'strength') return fmt(x.sets || 0) + ' × ' + fmt(x.reps || 0) + (x.weightKg ? ' · ' + fmt(toDisp(x.weightKg)) + ' ' + U() : '');
@@ -2940,16 +3072,18 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     return { list: out };
   }
   function importCSV(text, unit) {
-    var r = readCSV(text, unit); if (!r) return 'That file isn’t a Form backup, or a Strong or Hevy export.'; if (r.ask) return r;
+    var r = readCSV(text, unit); if (!r) return 'That file isn’t a FitKada backup, or a Strong or Hevy export.'; if (r.ask) return r;
     var have = {}, n = 0, min = function (t) { return Math.floor(+new Date(t) / 60000); };
     workouts.forEach(function (w) { have[norm(w.name) + '|' + min(w.loggedAt)] = 1; });
     r.list.forEach(function (w) { var k = norm(w.name) + '|' + min(w.loggedAt); if (have[k]) return; have[k] = 1; var c = cleanW(w); if (!c) return; workouts.push(c); sync.w(c.id); n++; });
     workouts.sort(function (x, y) { return new Date(y.loggedAt) - new Date(x.loggedAt); });
-    recomputePBs(); save(); renderAll();
+    recomputePBs(); var kept = save(); renderAll();
+    if (!kept) return FULL;
     return n ? 'Brought in ' + n + ' exercise ' + (n === 1 ? 'entry' : 'entries') + '. Your last numbers will show when you train.' : 'Nothing new in that file.';
   }
 
   // ---------- profiles (Me tab and friends) ----------
+  function trainDays(list) { var d = {}; list.forEach(function (w) { d[dayKey(w.loggedAt)] = 1; }); return Object.keys(d).length; }
   function streakOf(list) {
     var days = {}; list.forEach(function (w) { days[dayKey(w.loggedAt)] = 1; });
     var d = startOfDay(new Date());
@@ -2968,7 +3102,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   }
   function profileHead(p) {
     return '<section class="fm-card"><div class="fm-prof"><span class="fm-av fm-av-lg">' + esc((p.name || '?').charAt(0)) + '</span><div class="fm-who"><b>' + esc(p.name || 'You') + '</b><span>' + (p.username ? '@' + esc(p.username) + (p.sub ? ' · ' + esc(p.sub) : '') : esc(p.sub || '')) + '</span></div></div>' +
-      (p.private ? '' : '<div class="fm-profstats"><div><b>' + streakOf(p.workouts) + '</b><span>day streak</span></div><div><b>' + p.workouts.length + '</b><span>workouts</span></div><div><b>' + p.workouts.filter(function (w) { return w.isPB; }).length + '</b><span>personal bests</span></div></div>') + '</section>';
+      (p.private ? '' : '<div class="fm-profstats"><div><b>' + streakOf(p.workouts) + '</b><span>day streak</span></div><div><b>' + trainDays(p.workouts) + '</b><span>' + (trainDays(p.workouts) === 1 ? 'workout day' : 'workout days') + '</span></div><div><b>' + p.workouts.filter(function (w) { return w.isPB; }).length + '</b><span>personal bests</span></div></div>') + '</section>';
   }
   function splitHTML(list, mine) {
     if (!list.length) return mine ? '' : '';
@@ -3003,9 +3137,13 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     var sb = social.client(), m = social.me();
     if (!sb || !m) { el.innerHTML = '<div class="fm-card fm-empty"><b>Sign in on the Friends tab to see profiles</b></div>'; return; }
     var p = await sb.from('profiles').select('id,username,display_name,share_log').eq('username', username).maybeSingle();
+    var lost = '<div class="fm-card fm-empty"><b>Could not load this profile</b><span>Check your connection and try again.</span></div>';
+    if (p.error) { el.innerHTML = lost; return; }
     if (!p.data) { el.innerHTML = '<div class="fm-card fm-empty"><b>Profile not found</b></div>'; return; }
     var who = p.data, isMe = who.id === m.id;
-    var fr = isMe || (await sb.from('friendships').select('id').eq('status', 'accepted').or('and(requester.eq.' + m.id + ',addressee.eq.' + who.id + '),and(requester.eq.' + who.id + ',addressee.eq.' + m.id + ')')).data.length > 0;
+    var fq = isMe ? { data: [1] } : await sb.from('friendships').select('id').eq('status', 'accepted').or('and(requester.eq.' + m.id + ',addressee.eq.' + who.id + '),and(requester.eq.' + who.id + ',addressee.eq.' + m.id + ')');
+    if (fq.error) { el.innerHTML = lost; return; }
+    var fr = fq.data.length > 0;
     if (!fr) { el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: [], private: true }) + '<section class="fm-card fm-empty"><b>Only friends can see ' + esc(who.display_name) + '\'s workouts</b><span>Send a friend request from People.</span></section>'; return; }
     var open = who.share_log || isMe, list = [], rl = [];
     if (open) {
@@ -3089,8 +3227,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       var bg = css('bg'), sf = css('surface'), raised = css('surface-raised'), ink = css('ink'), muted = css('ink-muted'), acc = css('lime'), onacc = css('on-lime'), gold = css('gold');
       c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920);
       c.fillStyle = acc; roundRect(c, 90, 120, 72, 72, 20); c.fill();
-      c.fillStyle = onacc; c.font = '800 44px ' + F; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('F', 126, 158);
-      c.textAlign = 'left'; c.fillStyle = ink; c.font = '700 40px ' + F; c.fillText('Form', 186, 158);
+      c.fillStyle = onacc; c.textBaseline = 'middle'; c.save(); c.translate(126 - 50.75 * .5, 156 - 50.5 * .5); c.scale(.5, .5); c.fill(new Path2D('M17 87V37A21 21 0 0 1 38 16H56V35H43A7 7 0 0 0 36 42V48H50V67H36V87Z')); [[73.5, 25.5], [67.5, 57.5]].forEach(function (d) { c.beginPath(); c.arc(d[0], d[1], 11.5, 0, 7); c.fill(); }); c.restore();
+      c.textAlign = 'left'; c.fillStyle = ink; c.font = '700 40px ' + F; c.fillText('FitKada', 186, 158);
       c.fillStyle = muted; c.font = '500 38px ' + F; c.fillText(new Date().toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long' }), 90, 290);
       c.fillStyle = ink; c.font = '800 96px ' + F; c.fillText(fit(c, (userName ? userName + '’s' : 'Today’s') + ' training', 900), 90, 390);
       var lifted = 0, mins = 0, pbs = 0;
@@ -3112,7 +3250,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         y += 156;
       });
       if (list.length > 7) { c.fillStyle = muted; c.font = '500 34px ' + F; c.fillText('+ ' + (list.length - 7) + ' more', 90, y + 30); }
-      c.fillStyle = muted; c.font = '500 32px ' + F; c.fillText(pbs ? pbs + (pbs === 1 ? ' personal best today' : ' personal bests today') : 'Logged with Form', 90, 1820);
+      c.fillStyle = muted; c.font = '500 32px ' + F; c.fillText(pbs ? pbs + (pbs === 1 ? ' personal best today' : ' personal bests today') : 'Logged with FitKada', 90, 1820);
       return cv;
     }
     function openCard() {
@@ -3120,11 +3258,11 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       var cv = drawCard(), url = cv.toDataURL('image/png');
       modal('Today’s card', 'Save it or share it to your story', '<img class="fm-cardimg" alt="Summary card of today’s workouts" src="' + url + '">' +
         '<div class="fm-row"><button class="fm-btn fm-btn-primary" style="flex:1" type="button" id="cd-share">' + ico('share') + 'Share</button><button class="fm-btn" style="flex:1" type="button" id="cd-save">Save image</button></div><p class="fm-note" id="cd-msg"></p>');
-      if (native.on) { $('#cd-save').hidden = true; $('#cd-share').onclick = function () { native.shareImage(url, 'form-today.png').catch(function () { $('#cd-msg').textContent = 'Could not open sharing.'; }); }; return; }
-      $('#cd-save').onclick = function () { var a = document.createElement('a'); a.href = url; a.download = 'form-today.png'; document.body.appendChild(a); a.click(); a.remove(); $('#cd-msg').textContent = 'Saved to your downloads.'; };
+      if (native.on) { $('#cd-save').hidden = true; $('#cd-share').onclick = function () { native.shareImage(url, 'fitkada-today.png').catch(function () { $('#cd-msg').textContent = 'Could not open sharing.'; }); }; return; }
+      $('#cd-save').onclick = function () { var a = document.createElement('a'); a.href = url; a.download = 'fitkada-today.png'; document.body.appendChild(a); a.click(); a.remove(); $('#cd-msg').textContent = 'Saved to your downloads.'; };
       $('#cd-share').onclick = function () {
         cv.toBlob(async function (b) {
-          var f = new File([b], 'form-today.png', { type: 'image/png' });
+          var f = new File([b], 'fitkada-today.png', { type: 'image/png' });
           try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'My training today' }); return; } } catch (e) { return; }
           $('#cd-save').click();
         }, 'image/png');
@@ -3135,7 +3273,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     // ---------- 15 body tracking (private, on this phone) ----------
     var BODY_KEY = 'form.body.v1', body = [];
     try { body = JSON.parse(localStorage.getItem(BODY_KEY)) || []; } catch (e) { body = []; }
-    function saveBody() { try { localStorage.setItem(BODY_KEY, JSON.stringify(body)); } catch (e) {} }
+    function saveBody() { try { localStorage.setItem(BODY_KEY, JSON.stringify(body)); } catch (e) { notice(FULL); } }
     var idb = null;
     function db() {
       return new Promise(function (ok, bad) {
@@ -3235,6 +3373,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       }));
       var today = localDT(new Date()).slice(0, 10);
       var n = await sb.from('nudges').select('id,from_user,to_user,day,answered_at,f:profiles!nudges_from_user_fkey(display_name),t:profiles!nudges_to_user_fkey(display_name)').gte('day', today);
+      if (!social.me() || social.me().id !== me.id) return;
       nudgesIn = (n.data || []).filter(function (x) { return x.to_user === me.id; });
       nudgesOut = (n.data || []).filter(function (x) { return x.from_user === me.id; });
       paintSocial();
@@ -3397,7 +3536,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (n) saveBody();
       return n;
     }
-    return { exportBody: exportBody, importBody: importBody, openProgress: openProgress, renderMeExtra: renderMeExtra, loadSocial: loadSocial, paintSocial: paintSocial, logged: logged, friendActions: friendActions, todays: todays };
+    function clearSocial() { crews = []; invites = []; duels = []; nudgesIn = []; nudgesOut = []; paintSocial(); }
+    return { clearSocial: clearSocial, exportBody: exportBody, importBody: importBody, openProgress: openProgress, renderMeExtra: renderMeExtra, loadSocial: loadSocial, paintSocial: paintSocial, logged: logged, friendActions: friendActions, todays: todays };
   })();
 
   document.addEventListener('click', function (e) {
@@ -3430,7 +3570,9 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     if (p === 'me') { renderDash(); renderMe(); }
     window.scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', route);
+  // going back closes a sheet that was already open (a sheet opened together with the page change stays)
+  var sheetAt = 0, sheetEl = null; new MutationObserver(function () { var el = $('#modal-root .fm-scrim'); if (el !== sheetEl) { sheetEl = el; sheetAt = el ? Date.now() : 0; } }).observe($('#modal-root'), { childList: true });
+  window.addEventListener('hashchange', function () { if (sheetAt && Date.now() - sheetAt > 500) { lastFocus = null; closeModal(); } route(); });
 
   // drag left or right: the next page follows your finger; let go past a quarter (or flick) to switch
   (function () {
@@ -3520,7 +3662,10 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   $('#prof-back').onclick = function () { if (history.length > 1) history.back(); else location.hash = '#feed'; };
 
   recomputePBs(); renderGreeting(); renderFields(); renderAll(); social.init(); timer.init(); live.init(); route(); welcome(); setTimeout(swipeHint, 1500);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && social.ready) social.refreshIfStale(); });
+  var shownDay = dayKey(new Date());
+  function newDay() { var k = dayKey(new Date()), a = document.activeElement; if (k === shownDay || document.hidden || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; shownDay = k; renderAll(); }
+  setInterval(newDay, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (document.activeElement && dayKey(new Date()) !== shownDay) document.activeElement.blur(); newDay(); if (social.ready) { social.refreshIfStale(); social.reconnect(); sync.refresh(); } });
   native.init();
   if ('serviceWorker' in navigator && !native.on) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

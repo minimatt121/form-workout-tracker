@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Form</string>
+        <string>FitKada</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -48,10 +48,10 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Form uses the camera so you can take photos and videos of your workouts to share with friends, or progress photos that stay on your phone.</string>
+	<string>FitKada uses the camera so you can take photos and videos of your workouts to share with friends, or progress photos that stay on your phone.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Form lets you choose photos and videos to share with friends, set a background picture, or add progress photos.</string>
+	<string>FitKada lets you choose photos and videos to share with friends, set a background picture, or add progress photos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Form can save your workout summary card to your photos.</string>
+	<string>FitKada can save your workout summary card to your photos.</string>
 </dict>
 </plist>

@@ -1,12 +1,12 @@
 {
-  "appId": "com.peterdelafuente.form",
-  "appName": "Form",
+  "appId": "com.peterdelafuente.fitkada",
+  "appName": "FitKada",
   "webDir": "www",
-  "backgroundColor": "#0b0d0c",
+  "backgroundColor": "#081420",
   "android": { "allowMixedContent": false },
   "ios": { "contentInset": "never" },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#0b0d0c", "showSpinner": false },
-    "StatusBar": { "style": "DARK", "backgroundColor": "#0b0d0c", "overlaysWebView": false }
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#081420", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#081420", "overlaysWebView": false }
   }
 }

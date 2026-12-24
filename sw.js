@@ -1,17 +1,30 @@
-// Network first, so every update shows up on the next open. Only the app's own files are cached
+// Network first, so every update shows up on the next open; on a weak signal the saved copy opens after a few seconds. Only the app's own files are cached
 // (never Supabase data or photos), and old caches are deleted when a new version arrives.
-const CACHE = 'form-v27';
-const CORE = ['./', 'index.html', 'supabase.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'privacy.html', 'support.html',
+const CACHE = 'fitkada-v28';
+const CORE = ['./', 'index.html', 'supabase.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png', 'privacy.html', 'support.html',
   'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-500-normal.woff2', 'fonts/inter-latin-600-normal.woff2', 'fonts/inter-latin-700-normal.woff2', 'fonts/inter-latin-800-normal.woff2'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); });
+const WAIT = 3000;
+let weakUntil = 0; // after one slow answer, the rest of the page comes straight from the saved copy
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  // one missing file must not stop the rest from being saved
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))));
+});
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && /^(form|fitkada)-/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || req.headers.has('range')) return;
-  e.respondWith(fetch(req).then(r => {
+  const saved = () => caches.open(CACHE).then(c => c.match(req, { ignoreSearch: req.mode === 'navigate' }));
+  const net = fetch(req).then(r => {
     if (r.ok && r.status === 200 && r.type === 'basic') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return r;
-  }).catch(() => caches.match(req).then(m => m || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
+  });
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith((async () => {
+    const hit = await saved();
+    try { return await (hit ? Promise.race([net, new Promise(ok => setTimeout(() => { weakUntil = Date.now() + 15000; ok(hit); }, Date.now() < weakUntil ? 150 : WAIT))]) : net); }
+    catch (err) { return hit || (req.mode === 'navigate' && await caches.open(CACHE).then(c => c.match('index.html'))) || Response.error(); }
+  })());
 });

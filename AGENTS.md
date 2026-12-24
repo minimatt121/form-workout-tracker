@@ -1,16 +1,16 @@
-# Form — handoff for AI assistants (ChatGPT, Codex, Claude)
+# FitKada — handoff for AI assistants (ChatGPT, Codex, Claude)
 
 Read this first. It tells you how the project works so you can change it safely.
 
 ## What it is
-"Form" is a friends-first workout tracker (working names: Kinlift / Ironkin). Owner: Peter Dela Fuente (NZ). Goal: App Store + Google Play release. Users are beginners, so keep every screen simple.
+"FitKada" (fit + barkada; called "Form" before 3.2) is a friends-first workout tracker. Owner: Peter Dela Fuente (NZ). Goal: App Store + Google Play release. Users are beginners, so keep every screen simple.
 
 - Live app: https://minimatt121.github.io/form-workout-tracker/
 - Repo: https://github.com/minimatt121/form-workout-tracker (public, branch `main`; pushing deploys via GitHub Pages)
 
 ## Stack
 - **One file app**: `index.html` (~3000 lines, vanilla HTML/CSS/JS in one IIFE). No framework, no bundler.
-- `sw.js` service worker: **bump `CACHE` name (e.g. `form-v27` → `form-v28`) on every release** or phones keep the old version.
+- `sw.js` service worker: **bump `CACHE` name (e.g. `fitkada-v28` → `fitkada-v29`) on every release** or phones keep the old version.
 - `supabase.js` (vendored client), backend = Supabase project `vbzvwvtgdbpndrowrwsh` (auth, feed, friends, crews, comments, storage). Only the public anon key is in the code; RLS protects data.
 - Capacitor 8 wraps it for Android (`android/`) and iOS (`ios/`). `npm run build` copies to `www/`; `npm run sync` = build + `npx cap sync`.
 - `privacy.html`, `support.html`, `store/` = store listing material.
@@ -27,7 +27,10 @@ Read this first. It tells you how the project works so you can change it safely.
 - **Timer**: modes rest, interval, EMOM, stopwatch; presets; beeps, vibrate, wake lock; floating chip on other pages.
 - **Themes**: 16, gradient vars `--grad-bg`, `--grad-acc`, patterns in `PAT`. Default Midnight.
 - **Social**: feed, friends, comments, crews, block/report.
-- Data lives in `localStorage` keys `form.*.v1`, synced to Supabase when signed in.
+- Data lives in `localStorage` keys `form.*.v1`, synced to Supabase when signed in. **Never rename these keys, the `form-photos` database or `app: 'form'` in backups**: friends would lose their data.
+- **Account switching**: `sync.switchOwner` swaps everything personal (`PRIVATE` + `LOGS`) in one step, then reloads. Add any new personal storage key to `PRIVATE`.
+- **Logo**: `assets/logo/` (mark + wordmark, dark/light/one colour). An F whose two arms end in round heads: two friends side by side. In the app it is `.fm-brand-mark` and follows the theme.
+- **Tests**: `bash dev/setup.sh`, then `python3 /tmp/bh/t/t26.py` (prints ok/FAIL; needs `pip install playwright`). Run t7 to t26 before a release.
 
 ## Rules
 1. Keep it one file and dependency-free unless asked.
@@ -41,4 +44,5 @@ Read this first. It tells you how the project works so you can change it safely.
 - Supabase: add nullable `set_list jsonb` to `workouts` (needs owner approval). The app detects it; until then per-set detail stays on the phone and only the summary syncs.
 - Supabase `report_and_block` migration + database privacy test (needs owner approval).
 - Support email for Apple listing.
-- Final app name + logo.
+- Password-reset emails to friends need an email service (custom SMTP) in Supabase.
+- GitHub secrets `TEST_KEYSTORE_BASE64` and `TEST_KEYSTORE_PASSWORD`, so test APKs can update without uninstalling.
