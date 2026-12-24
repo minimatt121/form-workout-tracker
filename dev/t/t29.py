@@ -43,7 +43,7 @@ def update():
     d=tempfile.mkdtemp(); shutil.copytree('/tmp/bh/app',d+'/a'); H=type('H',(http.server.SimpleHTTPRequestHandler,),{'log_message':lambda *a:None})
     s=http.server.ThreadingHTTPServer(('localhost',8766),functools.partial(H,directory=d+'/a')); threading.Thread(target=s.serve_forever,daemon=True).start()
     with sync_playwright() as p:
-        b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); c=b.new_context(); pg=c.new_page(); pg.add_init_script("localStorage.setItem('form.onboarded.v1','1');localStorage.setItem('form.toured.v1','1')")
+        b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); c=b.new_context(viewport={'width':390,'height':844}); pg=c.new_page(); pg.add_init_script("localStorage.setItem('form.onboarded.v1','1');localStorage.setItem('form.toured.v1','1')")
         pg.goto('http://localhost:8766/index.html'); pg.wait_for_timeout(2500); ck('no prompt on first visit',not pg.query_selector('#fm-upd'))
         f=d+'/a/sw.js'; t=open(f).read(); open(f,'w').write(t+'\n// new'); pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())"); pg.wait_for_timeout(2500); ck('prompt when a new version lands',pg.is_visible('#fm-upd'))
         pg.click('#fm-upd'); pg.wait_for_timeout(1200); ck('refreshes and goes away',not pg.query_selector('#fm-upd')); b.close()

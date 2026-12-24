@@ -44,6 +44,18 @@ const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify
  r=await C.sb.from('crews').select('id');ok('stranger sees no crew',r.data?.length===0,r);
  r=await A.sb.from('nudges').insert({from_user:A.id,to_user:B.id,day:new Date().toISOString().slice(0,10)});ok('nudge',!r.error,r.error);
  for(const m of h.matchAll(/from\('(\w+)'\)\.select\('([^']*)'\)/g)){r=await B.sb.from(m[1]).select(m[2]).limit(5);ok('app query '+m[1]+' '+m[2].slice(0,30)+' rows '+(r.data||[]).length,!r.error,r.error)}
+ // reminders: a made-up phone address, so Google answers "gone" and the row is removed
+ const ec=require('crypto').createECDH('prime256v1');ec.generateKeys();const now=new Date(Date.now()-60000).toISOString().slice(11,16),all=Object.fromEntries([0,1,2,3,4,5,6].map(i=>[i,'Push']));
+ const rem=(x,o)=>Object.assign({endpoint:'https://fcm.googleapis.com/fcm/send/fitkada-test-'+x+s,p256dh:ec.getPublicKey('base64url'),auth:require('crypto').randomBytes(16).toString('base64url'),tz:'UTC',at:now,days:all},o),up=(u,v)=>u.sb.from('reminders').upsert(v,{onConflict:'endpoint'});
+ r=await up(B,rem('b'));ok('reminder saved',!r.error,r.error);r=await up(B,rem('b',{days:{...all,9:'x'}}));ok('reminder changed',!r.error,r.error);
+ r=await up(A,rem('b'));ok('cannot take over a phone',r.error?.code==='42501',r);r=await up(A,rem('a'));ok('second reminder',!r.error,r.error);
+ r=await A.sb.from('reminders').select('endpoint');ok('sees only own reminder',r.data?.length===1,r);
+ r=await up(C,rem('c',{tz:'Mars/Base'}));ok('unknown time zone refused',!!r.error);r=await up(C,rem('c',{endpoint:'https://evil.test/x'}));ok('unknown push host refused',!!r.error);
+ r=await A.sb.from('push_keys').select('private_key');ok('signing key unreadable',!!r.error);r=await A.sb.rpc('reminders_claim');ok('cannot claim reminders',!!r.error);
+ const key1=await (await fetch(url+'/functions/v1/remind')).json();ok('app has the right push key',h.includes(key1.key),key1);
+ r=await (await fetch(url+'/functions/v1/remind',{method:'POST'})).json();console.log('     sender says',JSON.stringify(r));
+ r=await B.sb.from('reminders').select('endpoint,last_sent');ok('due phone was contacted, dead address removed',r.data?.length===0,r);
+ r=await A.sb.from('reminders').select('last_sent');ok('trained today: not reminded',r.data?.length===1&&r.data[0].last_sent===null,r);
  r=await A.sb.from('reports').insert({reporter:A.id,target_user:B.id,post_id:null,comment_id:cid,reason:'spam',details:null});ok('report sends',!r.error,r.error);
  r=await B.sb.from('reports').select('id');ok('reports unreadable',!!r.error);
  r=await A.sb.from('blocks').insert({blocker:A.id,blocked:B.id});ok('block works',!r.error,r.error);

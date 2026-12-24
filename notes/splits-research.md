@@ -2,6 +2,9 @@
 
 **Bottom line:** no split is best for everyone. When weekly sets match, split and full-body training build similar muscle and strength. Choose by days available, then preference. If one default is needed: **Full Body (3 days)**, or **Upper / Lower** for people with four days.
 
+## Since 3.5 (owner's choice)
+Ready-made plans use 2 or 3 sets per exercise and 6 to 8 reps on big lifts, and sessions are fitted to the time people have. The weekly set table below describes 3.3 and 3.4; current weekly sets are lower. 6 to 8 reps suits strength and is time-efficient, but the load finding below still holds: growth is similar across rep ranges when sets are hard. Session times are estimates: 5 min warm-up, 4 sec per rep, planned rests, 2 min per exercise for setting up.
+
 ## Findings
 
 - **Split vs full body:** no significant difference in strength or growth at equal volume ([Ramos-Campo 2024](https://pubmed.ncbi.nlm.nih.gov/38595233/)).

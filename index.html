@@ -396,7 +396,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
 .fm-pr .fm-btn-icon,.fm-modal .fm-pr .fm-btn-icon,.fm-modal .fm-exrow .fm-pr .fm-btn-icon{width:44px;height:44px;margin:0;border:0;background:none;color:var(--ink-muted)}
 .fm-exrow>.fm-row:first-child{gap:0}.fm-exrow .fm-input{padding:0 8px}.fm-exrow .fm-num{padding:0 6px}.fm-exrow [data-f=reps],.fm-exlab span:nth-child(3):not(:last-child){flex-grow:1.35}.fm-exrow select{min-width:92px}.fm-exrow .fm-row,.fm-exlab{gap:8px}
 .fm-welcome-top{place-items:start center}.fm-setup-nav .fm-btn:disabled{opacity:.45;cursor:default}.fm-box .fm-link{margin-bottom:-10px}
-.fm-tpl .fm-rec,.fm-rec{font-size:11px;font-weight:700;color:var(--on-lime);background:var(--lime);padding:1px 6px;border-radius:999px;margin-left:4px}
+.fm-tpl .fm-rec,.fm-rec{font-size:12px;font-weight:700;color:var(--on-lime);background:var(--lime);padding:1px 6px;border-radius:999px;margin-left:4px}
 .fm-bgprev{height:120px;border-radius:var(--radius-md);background-size:cover;background-position:center;margin-bottom:var(--space-2)}
 .fm-goal{font-size:12px;color:var(--ink-muted)}.fm-goal-ok{color:var(--acc-t,var(--lime));font-weight:600}
 .fm-welcome .fm-week .fm-wd{cursor:pointer}
@@ -420,6 +420,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}
   .fm-legend-val{font-size:17px}
 }
 @media (max-width:760px){.framed .fm-main{padding-top:52px}}
+.in-phone{--phone-top:44px;scrollbar-width:none}.in-phone .fm-main{padding-top:58px}.in-phone .fm-welcome{padding-top:52px}.in-phone .lv{padding-top:44px}
 @media (prefers-reduced-motion:reduce){
   .fm-hist-glow,.fm-modal,.fm-scrim{animation:none}
   .fm-bar{transition:none}
@@ -547,6 +548,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
 .fm-modal .fm-exrow .fm-btn-icon{width:44px;height:44px;margin:0;touch-action:manipulation}
 .fm-sg .lv-pick{max-height:240px}.fm-sg .lv-pills{margin:4px 0}.fm-undo{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:8px;padding:8px 14px;border:0;border-radius:var(--radius-md);background:var(--surface-raised);color:var(--ink);font:inherit;font-size:14px;text-align:left}.fm-undo[hidden]{display:none}.fm-undo em{font-style:normal;font-weight:700;color:var(--acc-t,var(--lime))}
 .fm-day small.fm-day-ok{color:var(--acc-t,var(--lime));font-weight:600}.fm-day-ck{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--lime)}.fm-day .fm-day-ck .fm-ico{width:16px;height:16px;color:var(--on-lime,#04211b)}
+.fm-mins{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}.fm-mins .fm-pill{justify-content:center;min-height:44px;padding-inline:6px}.fm-tmins{display:flex;align-items:center;gap:8px;min-height:44px;margin:-10px 0 -6px;color:var(--ink-muted);font-weight:500}.fm-tmins b{color:var(--acc-t,var(--lime))}.fm-tmins .fm-ico{width:18px;height:18px}.fm-wkset{margin-top:14px}.fm-wkset button{min-height:48px;font:inherit;font-size:15px}.fm-steps-l{margin:0;padding-left:22px;display:grid;gap:12px;font-size:16px}
 .fm-exhd{display:flex;align-items:center;margin:-8px -10px -8px 0}.fm-exhd span{flex:1;font-size:12px;color:var(--ink-muted)}.fm-exhd [disabled]{opacity:.3}
 .fm-exrow .fm-error,#r-err{margin:0;font-size:14px}#r-err:empty{display:none}.fm-exrow [aria-invalid=true]{border-color:var(--danger)}
 /* a long sheet scrolls; its buttons never get squashed to make room */
@@ -567,6 +569,8 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
 .lv-shut.fm-card{padding:0}.fm-tm-laps:empty{display:none}
 #friends-btn{width:auto;padding:0 10px;color:var(--acc-t,var(--lime));font-size:15px;font-weight:600}#friends-btn span{position:static;width:auto;height:auto;clip-path:none}
 .lv-in{border-color:var(--line)}.fm-seg,#tm-modes{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 60%,transparent)}
+/* thumb-sized targets on phones; small round buttons keep their look but take taps around them */
+@media (pointer:coarse),(max-width:760px){.fm-pill{min-height:44px}.fm-pill-sm{min-height:40px}#form-tog,.fm-foldd>summary{min-height:44px}.fm-round,.fm-tip button,.fm-switch{position:relative}.fm-round::before,.fm-tip button::before,.fm-switch::before{content:"";position:absolute;inset:-6px}.fm-tip button::before{inset:-12px}}
 @media (max-width:360px){#tm-modes .fm-pill,.fm-seg .fm-pill{font-size:12px}}
 .lv-ex{scroll-margin:12px 0 104px}.lv-ex:focus{outline:none}
 .fm-who b{overflow-wrap:anywhere}.fm-prof .fm-who{min-width:0}
@@ -574,7 +578,10 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
 </style>
 </head>
 <body>
-<script>try{if(window.top!==window)document.documentElement.classList.add('framed')}catch(e){document.documentElement.classList.add('framed')}</script>
+<script>// on a computer the app opens inside a phone (phone.html)
+if(window.top===window&&!window.Capacitor&&!navigator.standalone&&/^https?:$/.test(location.protocol)&&matchMedia('(min-width:900px) and (pointer:fine) and (display-mode:browser)').matches&&!/[?&]wide/.test(location.search))location.replace('phone.html'+location.search+location.hash);
+if(window.name==='fitkada-phone')document.documentElement.classList.add('in-phone');
+else try{if(window.top!==window)document.documentElement.classList.add('framed')}catch(e){document.documentElement.classList.add('framed')}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-log" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
@@ -756,6 +763,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         return P.Share.share({ title: 'My training today', files: [w.uri], dialogTitle: 'Share your card' });
       },
       statusBar: function (bg, dark) { if (!P.StatusBar) return; safe(function () { return P.StatusBar.setBackgroundColor({ color: bg }); }); safe(function () { return P.StatusBar.setStyle({ style: dark ? 'DARK' : 'LIGHT' }); }); },
+      notes: function () { return P.LocalNotifications || null; },
       init: function () {
         if (!on) return;
         document.documentElement.classList.add('native');
@@ -1385,12 +1393,14 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       '<details class="fm-foldd fm-set"><summary><b>Backup and import</b>' + ico('chev') + '</summary>' +
       '<div class="fm-links"><button type="button" id="s-exp">Save a backup file' + ico('chev') + '</button><button type="button" id="s-imp">Restore from a backup file' + ico('chev') + '</button><button type="button" id="s-csv">Bring my history from Strong or Hevy' + ico('chev') + '</button></div>' +
       '<input type="file" id="s-file" accept=".json,.csv,application/json,text/csv" hidden><p class="fm-note" id="s-msg">Your workouts live on this phone. Save a backup now and then.</p>' + '</details>' +
+      '<div class="fm-links fm-set"><button type="button" id="s-rem">Workout reminders<span class="fm-muted">' + remind.label() + '</span></button>' + (remind.canInstall() ? '<button type="button" data-install>Put FitKada on your home screen' + ico('chev') + '</button>' : '') + '</div>' +
       social.accountHTML() +
       '<details class="fm-foldd fm-set"><summary><b>Help and about</b>' + ico('chev') + '</summary>' +
       '<div class="fm-links"><button type="button" id="s-tour">Show me around again' + ico('chev') + '</button><button type="button" id="s-redo">Redo the setup steps' + ico('chev') + '</button><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a></div>' + '</details>' +
-      '<p class="fm-note">FitKada · version 3.4.0</p></div></div>';
+      '<p class="fm-note">FitKada · version 3.5.0</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
+    $('#s-rem').onclick = remind.open;
     $('#s-name').addEventListener('input', function () { userName = this.value.trim().slice(0, 40); setS('form.name.v1', userName); renderGreeting(); });
     $('#s-units').addEventListener('click', function (e) {
       var b = e.target.closest('.fm-pill'); if (!b) return;
@@ -1577,68 +1587,68 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   };
   var SPLITS = [
     { id: 'full-body-2', name: 'Full Body', n: 2, level: 'Beginner to intermediate', good: 'Busy weeks. Two sessions that cover every major muscle.', tag: '', week: [
-      'Full Body A|Squat,4,6-8,150;Bench press,4,6-8,120;Seated cable row,4,8-10,90;Lying leg curl,3,10-12,75;Lateral raise,3,12-15,60;Standing calf raise,3,10-15,60;Plank,3,40s,45',
+      'Full Body A|Squat,3,6-8,150;Bench press,3,6-8,120;Seated cable row,3,6-8,120;Lying leg curl,3,10-12,75;Lateral raise,3,12-15,60;Standing calf raise,3,10-15,60;Plank,3,40s,45',
       '',
       '',
-      'Full Body B|Romanian deadlift,4,6-8,150;Incline dumbbell press,4,8-10,120;Lat pulldown,4,8-10,90;Leg press,3,10-12,120;Face pull,3,12-15,60;Seated calf raise,3,12-15,60;Cable crunch,3,10-15,45',
+      'Full Body B|Romanian deadlift,3,6-8,150;Incline dumbbell press,3,6-8,120;Lat pulldown,3,6-8,120;Leg press,3,6-8,120;Face pull,3,12-15,60;Seated calf raise,3,12-15,60;Cable crunch,3,10-15,45',
       '',
       '',
       ''] },
     { id: 'full-body-3', name: 'Full Body', n: 3, level: 'Beginner to intermediate', good: 'New lifters, or anyone with three days a week. Our pick for most people.', tag: '', week: [
-      'Full Body A|Squat,4,6-8,150;Bench press,4,6-8,150;Seated cable row,4,8-10,90;Lying leg curl,3,10-12,75;Lateral raise,3,12-15,60;Plank,3,40s,45',
+      'Full Body A|Squat,3,6-8,150;Bench press,3,6-8,150;Seated cable row,3,6-8,120;Lying leg curl,3,10-12,75;Lateral raise,3,12-15,60;Plank,3,40s,45',
       '',
-      'Full Body B|Romanian deadlift,3,6-8,150;Overhead press,3,6-8,120;Lat pulldown,4,8-10,90;Walking lunge,3,10-12,90,e;Tricep pushdown,2,10-15,60;Standing calf raise,4,10-15,60;Cable crunch,3,10-15,45',
+      'Full Body B|Romanian deadlift,3,6-8,150;Overhead press,3,6-8,120;Lat pulldown,3,6-8,120;Walking lunge,3,6-8,120,e;Tricep pushdown,2,10-15,60;Standing calf raise,3,10-15,60;Cable crunch,3,10-15,45',
       '',
-      'Full Body C|Leg press,4,8-12,120;Incline dumbbell press,4,8-10,120;Chest supported row,3,8-12,90;Seated leg curl,3,10-12,75;Face pull,3,12-15,60;Dumbbell curl,2,10-12,60;Cable lateral raise,2,12-15,60;Seated calf raise,3,12-15,60',
+      'Full Body C|Leg press,3,6-8,120;Incline dumbbell press,3,6-8,120;Chest supported row,3,6-8,120;Seated leg curl,3,10-12,75;Face pull,3,12-15,60;Dumbbell curl,2,10-12,60;Cable lateral raise,2,12-15,60;Seated calf raise,3,12-15,60',
       '',
       ''] },
     { id: 'dumbbell-full-body-3', name: 'Dumbbell Full Body', n: 3, level: 'Beginner to intermediate', good: 'Training at home with a pair of dumbbells. No bench needed.', tag: 'Home, dumbbells only', week: [
-      'Dumbbell A|Goblet squat,4,8-12,90;Dumbbell floor press,4,8-12,90;Dumbbell row,4,8-12,75,e;Dumbbell Romanian deadlift,3,8-12,90;Lateral raise,3,12-15,60;Dumbbell calf raise,3,12-20,45;Plank,3,40s,45',
+      'Dumbbell A|Goblet squat,3,6-8,120;Dumbbell floor press,3,6-8,120;Dumbbell row,3,6-8,120,e;Dumbbell Romanian deadlift,3,6-8,120;Lateral raise,3,12-15,60;Dumbbell calf raise,3,12-20,45;Plank,3,40s,45',
       '',
-      'Dumbbell B|Reverse lunge,3,8-12,90,e;Standing dumbbell shoulder press,3,8-12,90;Dumbbell pullover,3,10-15,75;Sliding leg curl,3,8-12,75;Push up,3,8-15,75;Hammer curl,3,10-12,60;Rear delt fly,3,12-15,60;Dead bug,3,8-12,45',
+      'Dumbbell B|Reverse lunge,3,6-8,120,e;Standing dumbbell shoulder press,3,6-8,120;Dumbbell pullover,3,10-15,75;Sliding leg curl,3,8-12,75;Push up,3,8-15,75;Hammer curl,3,10-12,60;Rear delt fly,3,12-15,60;Dead bug,3,8-12,45',
       '',
-      'Dumbbell C|Single leg Romanian deadlift,3,8-12,90,e;Dumbbell split squat,3,8-12,90,e;Bent over dumbbell row,4,8-12,90;Close grip push up,3,8-15,75;Dumbbell hip thrust,3,10-15,75;Lateral raise,3,12-15,60;Dumbbell calf raise,3,12-20,45;Side plank,2,30s,45,e',
+      'Dumbbell C|Single leg Romanian deadlift,3,6-8,120,e;Dumbbell split squat,3,6-8,120,e;Bent over dumbbell row,3,6-8,120;Close grip push up,3,8-15,75;Dumbbell hip thrust,3,6-8,120;Lateral raise,3,12-15,60;Dumbbell calf raise,3,12-20,45;Side plank,2,30s,45,e',
       '',
       ''] },
     { id: 'push-pull-legs-3', name: 'Push / Pull / Legs', n: 3, level: 'Intermediate', good: 'Three days a week if you like one focus per session.', tag: '', week: [
-      'Push|Bench press,4,6-8,150;Incline dumbbell press,3,8-10,120;Overhead press,3,8-10,120;Cable fly,2,12-15,60;Lateral raise,5,12-15,60;Tricep pushdown,3,10-12,60',
+      'Push|Bench press,3,6-8,150;Incline dumbbell press,3,6-8,120;Overhead press,3,6-8,120;Cable fly,2,12-15,60;Lateral raise,3,12-15,60;Tricep pushdown,3,10-12,60',
       '',
-      'Pull|Lat pulldown,4,8-10,120;Barbell row,4,6-8,150;Chest supported row,2,10-12,90;Face pull,4,12-15,60;Barbell curl,3,8-12,60;Hanging knee raise,3,10-15,60',
+      'Pull|Lat pulldown,3,6-8,120;Barbell row,3,6-8,150;Chest supported row,2,6-8,120;Face pull,3,12-15,60;Barbell curl,3,8-12,60;Hanging knee raise,3,10-15,60',
       '',
-      'Legs|Squat,4,6-8,150;Romanian deadlift,4,8-10,120;Leg press,3,10-12,120;Seated leg curl,4,10-12,75;Standing calf raise,3,10-15,60;Seated calf raise,3,12-15,60;Cable crunch,3,10-15,45',
+      'Legs|Squat,3,6-8,150;Romanian deadlift,3,6-8,120;Leg press,3,6-8,120;Seated leg curl,3,10-12,75;Standing calf raise,3,10-15,60;Seated calf raise,3,12-15,60;Cable crunch,3,10-15,45',
       '',
       ''] },
     { id: 'upper-lower', name: 'Upper / Lower', n: 4, level: 'Beginner to intermediate', good: 'Four days a week. Every muscle twice, with three rest days.', tag: '', week: [
-      'Upper A|Bench press,4,6-8,150;Barbell row,4,6-8,120;Overhead press,3,8-10,120;Lat pulldown,3,8-10,90;Lateral raise,3,12-15,60;Tricep pushdown,2,10-12,60;Dumbbell curl,2,10-12,60',
-      'Lower A|Squat,4,5-8,150;Romanian deadlift,4,8-10,120;Leg press,3,10-12,120;Lying leg curl,3,10-12,75;Standing calf raise,4,10-15,60;Plank,3,45s,45',
+      'Upper A|Bench press,3,6-8,150;Barbell row,3,6-8,120;Overhead press,3,6-8,120;Lat pulldown,3,6-8,120;Lateral raise,3,12-15,60;Tricep pushdown,2,10-12,60;Dumbbell curl,2,10-12,60',
+      'Lower A|Squat,3,6-8,150;Romanian deadlift,3,6-8,120;Leg press,3,6-8,120;Lying leg curl,3,10-12,75;Standing calf raise,3,10-15,60;Plank,3,45s,45',
       '',
-      'Upper B|Incline dumbbell press,4,8-10,120;Neutral grip lat pulldown,4,8-12,90;Cable fly,3,12-15,60;Chest supported row,3,10-12,90;Cable lateral raise,3,12-15,60;Face pull,3,12-15,60;Overhead tricep extension,2,10-12,60;Hammer curl,2,10-12,60',
-      'Lower B|Deadlift,3,4-6,180;Bulgarian split squat,3,8-10,90,e;Seated leg curl,3,10-12,75;Leg extension,3,12-15,60;Seated calf raise,4,12-15,60;Cable crunch,3,10-15,45',
+      'Upper B|Incline dumbbell press,3,6-8,120;Neutral grip lat pulldown,3,6-8,120;Cable fly,3,12-15,60;Chest supported row,3,6-8,120;Cable lateral raise,3,12-15,60;Face pull,3,12-15,60;Overhead tricep extension,2,10-12,60;Hammer curl,2,10-12,60',
+      'Lower B|Deadlift,3,6-8,180;Bulgarian split squat,3,6-8,120,e;Seated leg curl,3,10-12,75;Leg extension,3,12-15,60;Seated calf raise,3,12-15,60;Cable crunch,3,10-15,45',
       '',
       ''] },
     { id: 'anterior-posterior', name: 'Anterior / Posterior', n: 4, level: 'Intermediate', good: 'Four days, front of the body one day and back of the body the next.', tag: '', week: [
-      'Anterior A|Squat,4,6-8,150;Bench press,4,6-8,150;Leg extension,3,12-15,60;Overhead press,3,8-10,120;Lateral raise,3,12-15,60;Hanging knee raise,3,10-15,60',
-      'Posterior A|Romanian deadlift,4,6-8,150;Chest supported row,3,8-10,120;Lat pulldown,4,8-10,90;Lying leg curl,3,10-12,75;Face pull,3,12-15,60;Barbell curl,3,8-12,60;Standing calf raise,3,10-15,60',
+      'Anterior A|Squat,3,6-8,150;Bench press,3,6-8,150;Leg extension,3,12-15,60;Overhead press,3,6-8,120;Lateral raise,3,12-15,60;Hanging knee raise,3,10-15,60',
+      'Posterior A|Romanian deadlift,3,6-8,150;Chest supported row,3,6-8,120;Lat pulldown,3,6-8,120;Lying leg curl,3,10-12,75;Face pull,3,12-15,60;Barbell curl,3,8-12,60;Standing calf raise,3,10-15,60',
       '',
-      'Anterior B|Incline dumbbell press,4,8-10,120;Leg press,4,10-12,120;Cable fly,3,12-15,60;Cable lateral raise,4,12-15,60;Overhead tricep extension,3,10-12,60;Cable crunch,3,10-15,45',
-      'Posterior B|Hip thrust,3,8-12,120;Seated leg curl,4,10-12,75;Pull up,3,6-10,120;Seated cable row,4,10-12,90;Reverse pec deck,3,12-15,60;Hammer curl,2,10-12,60;Seated calf raise,4,12-15,60',
+      'Anterior B|Incline dumbbell press,3,6-8,120;Leg press,3,6-8,120;Cable fly,3,12-15,60;Cable lateral raise,3,12-15,60;Overhead tricep extension,3,10-12,60;Cable crunch,3,10-15,45',
+      'Posterior B|Hip thrust,3,6-8,120;Seated leg curl,3,10-12,75;Pull up,3,6-8,120;Seated cable row,3,6-8,120;Reverse pec deck,3,12-15,60;Hammer curl,2,10-12,60;Seated calf raise,3,12-15,60',
       '',
       ''] },
     { id: 'upper-lower-ppl', name: 'Upper / Lower / Push / Pull / Legs', n: 5, level: 'Intermediate', good: 'Five days a week. Every muscle twice, with a midweek break.', tag: '', week: [
-      'Upper|Bench press,4,6-8,150;Barbell row,4,6-8,120;Overhead press,3,8-10,120;Lat pulldown,3,8-10,90;Lateral raise,3,12-15,60;Tricep pushdown,2,10-12,60;Dumbbell curl,2,10-12,60',
-      'Lower|Squat,4,5-8,150;Romanian deadlift,4,8-10,120;Leg press,3,10-12,120;Lying leg curl,3,10-12,75;Standing calf raise,4,10-15,60;Plank,3,45s,45',
+      'Upper|Bench press,3,6-8,150;Barbell row,3,6-8,120;Overhead press,3,6-8,120;Lat pulldown,3,6-8,120;Lateral raise,3,12-15,60;Tricep pushdown,2,10-12,60;Dumbbell curl,2,10-12,60',
+      'Lower|Squat,3,6-8,150;Romanian deadlift,3,6-8,120;Leg press,3,6-8,120;Lying leg curl,3,10-12,75;Standing calf raise,3,10-15,60;Plank,3,45s,45',
       '',
-      'Push|Incline bench press,4,8-10,120;Dumbbell shoulder press,3,8-10,120;Machine chest press,3,10-12,90;Cable fly,2,12-15,60;Cable lateral raise,4,12-15,60;Overhead tricep extension,3,10-12,60',
-      'Pull|Pull up,4,6-10,120;Seated cable row,3,8-12,90;Straight arm pulldown,2,12-15,60;Face pull,4,12-15,60;Incline curl,3,10-12,60;Hanging knee raise,3,10-15,60',
-      'Legs|Hack squat,4,8-10,120;Hip thrust,3,8-12,120;Seated leg curl,4,10-12,75;Leg extension,3,12-15,60;Seated calf raise,4,12-15,60;Cable crunch,3,10-15,45',
+      'Push|Incline bench press,3,6-8,120;Dumbbell shoulder press,3,6-8,120;Machine chest press,3,6-8,120;Cable fly,2,12-15,60;Cable lateral raise,3,12-15,60;Overhead tricep extension,3,10-12,60',
+      'Pull|Pull up,3,6-8,120;Seated cable row,3,6-8,120;Straight arm pulldown,2,12-15,60;Face pull,3,12-15,60;Incline curl,3,10-12,60;Hanging knee raise,3,10-15,60',
+      'Legs|Hack squat,3,6-8,120;Hip thrust,3,6-8,120;Seated leg curl,3,10-12,75;Leg extension,3,12-15,60;Seated calf raise,3,12-15,60;Cable crunch,3,10-15,45',
       ''] },
     { id: 'push-pull-legs-6', name: 'Push / Pull / Legs', n: 6, level: 'Intermediate to advanced', good: 'Experienced lifters who enjoy training six days and recover well.', tag: 'For experienced lifters', week: [
-      'Push A|Bench press,4,5-8,150;Overhead press,3,6-8,120;Incline dumbbell press,3,8-10,120;Lateral raise,4,12-15,60;Tricep pushdown,3,10-12,60',
-      'Pull A|Barbell row,4,6-8,150;Lat pulldown,4,8-10,90;Straight arm pulldown,2,12-15,60;Face pull,3,12-15,60;Barbell curl,3,8-10,75;Hanging knee raise,3,10-15,60',
-      'Legs A|Squat,4,5-8,150;Romanian deadlift,4,8-10,120;Leg press,3,10-12,120;Lying leg curl,3,10-12,75;Standing calf raise,4,10-15,60;Plank,3,45s,45',
-      'Push B|Incline bench press,4,8-10,120;Machine chest press,3,10-12,90;Cable fly,3,12-15,60;Cable lateral raise,4,12-15,60;Overhead tricep extension,3,10-12,60;Ab wheel,3,8-12,60',
-      'Pull B|Pull up,4,6-10,120;Chest supported row,4,10-12,90;Reverse pec deck,3,12-15,60;Hammer curl,3,10-12,60;Reverse crunch,3,10-15,45;Neutral grip lat pulldown,2,10-12,90',
-      'Legs B|Hack squat,4,8-10,120;Hip thrust,3,8-12,120;Seated leg curl,4,10-12,75;Leg extension,3,12-15,60;Seated calf raise,4,12-15,60',
+      'Push A|Bench press,3,6-8,150;Overhead press,3,6-8,120;Incline dumbbell press,3,6-8,120;Lateral raise,3,12-15,60;Tricep pushdown,3,10-12,60',
+      'Pull A|Barbell row,3,6-8,150;Lat pulldown,3,6-8,120;Straight arm pulldown,2,12-15,60;Face pull,3,12-15,60;Barbell curl,3,8-10,75;Hanging knee raise,3,10-15,60',
+      'Legs A|Squat,3,6-8,150;Romanian deadlift,3,6-8,120;Leg press,3,6-8,120;Lying leg curl,3,10-12,75;Standing calf raise,3,10-15,60;Plank,3,45s,45',
+      'Push B|Incline bench press,3,6-8,120;Machine chest press,3,6-8,120;Cable fly,3,12-15,60;Cable lateral raise,3,12-15,60;Overhead tricep extension,3,10-12,60;Ab wheel,3,8-12,60',
+      'Pull B|Pull up,3,6-8,120;Chest supported row,3,6-8,120;Reverse pec deck,3,12-15,60;Hammer curl,3,10-12,60;Reverse crunch,3,10-15,45;Neutral grip lat pulldown,2,6-8,120',
+      'Legs B|Hack squat,3,6-8,120;Hip thrust,3,6-8,120;Seated leg curl,3,10-12,75;Leg extension,3,12-15,60;Seated calf raise,3,12-15,60',
       ''] }
   ];
   // "Squat,4,6-8,150" = sets, reps, rest in seconds; "40s" = a timed hold; a last "e" = each side
@@ -1654,6 +1664,43 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     });
   });
   // the first plan listed for a number of days is the recommended one
+  // ---------- how long people have: 2 or 3 sets each, fewer exercises when time is short ----------
+  var MINS = [[30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '1½ hours'], [120, '2 hours']];
+  function minsName(m) { var x = MINS.filter(function (o) { return o[0] === m; })[0]; return x ? x[1] : m + ' min'; }
+  // extra exercises for people with more time, by kind of day
+  var MORE = { full: 'Reverse pec deck,Dumbbell curl,Tricep pushdown', dumbbell: 'Hammer curl,Overhead tricep extension,Glute bridge', upper: 'Reverse pec deck,Skull crusher,Preacher curl', lower: 'Leg extension,Hanging knee raise,Hip abduction',
+    push: 'Pec deck,Skull crusher,Reverse pec deck', pull: 'Back extension,Hammer curl,Straight arm pulldown', legs: 'Leg extension,Hanging knee raise,Hip abduction', anterior: 'Pec deck,Tricep pushdown,Leg extension', posterior: 'Straight arm pulldown,Back extension,Dumbbell curl' };
+  function isBig(x) { return x.type === 'strength' && (x.repsMax || x.reps || 99) <= 8; }
+  function exSecs(x) {
+    if (x.type !== 'strength' && !x.holdSec) return (Number(x.durationMin) || 0) * 60 + 60;
+    var n = x.sets || 3, rest = x.restSec || 90, work = (x.holdSec || (x.repsMax || x.reps || 10) * 4) * (x.each ? 2 : 1);
+    return 120 + n * work + (n - 1) * rest;
+  }
+  // five minutes to warm up, then every set, rest and change of exercise
+  function sessMins(list) { return Math.max(5, Math.round((300 + list.reduce(function (a, x) { return a + exSecs(x); }, 0)) / 300) * 5); }
+  function fitEx(list, m, more) {
+    var out = JSON.parse(JSON.stringify(list)), i;
+    function over() { return sessMins(out) > m; }
+    function sets(x, n) { if (x.setList) { fromSL(x, x.setList.filter(function (q) { return !q.u; }).slice(0, n)); return; } x.sets = n; if (x.holdSec) x.durationMin = n * x.holdSec / 60; }
+    if (m >= 90 && more) {
+      out.forEach(function (x) { if (isBig(x) && x.restSec) x.restSec = 180; });
+      var seen = {}, add = 0; out.forEach(function (x) { seen[norm(x.name)] = 1; });
+      more.forEach(function (n) { if (seen[norm(n)] || add >= (m >= 120 ? 3 : 1)) return; var x = { name: n, type: 'strength', sets: 3, reps: 10, repsMax: 15, restSec: 60 }; out.push(x); if (over()) out.pop(); else add++; });
+      return out;
+    }
+    if (!over()) return out;
+    // less rest first when time is short, then two sets, then fewer exercises; the big lifts go last
+    if (m <= 45) out.forEach(function (x) { if (x.type === 'strength' || x.holdSec) x.restSec = Math.min(x.restSec || 90, isBig(x) ? 90 : 60); });
+    [false, true].forEach(function (big) { for (i = out.length - 1; i >= 0 && over(); i--) if (isBig(out[i]) === big && out[i].sets > 2) sets(out[i], 2); });
+    if (m <= 30 && over()) out.forEach(function (x) { if (x.sets > 2) sets(x, 2); });
+    while (out.length > 1 && over()) { for (i = out.length - 1; i > 0 && isBig(out[i]); i--); out.splice(i || out.length - 1, 1); }
+    // a set back on the first lifts if there is room
+    for (i = 0; i < out.length; i++) { var was = out[i], full = list.filter(function (x) { return x.name === was.name; })[0]; if (!(full.sets > was.sets)) continue; out[i] = Object.assign({}, was, { sets: Math.min(3, full.sets) }); if (full.setList) out[i].setList = full.setList.slice(0, out[i].sets); if (full.holdSec) out[i].durationMin = out[i].sets * full.holdSec / 60; if (m <= 30 || over()) { out[i] = was; break; } }
+    return out;
+  }
+  function planEx(s, m) { return fitEx(s.exercises, m, (MORE[s.name.split(' ')[0].toLowerCase()] || '').split(',')); }
+  // the usual time, chosen with the plan
+  function myMins() { var v = +getS('form.mins.v1', '0'); return MINS.some(function (o) { return o[0] === v; }) ? v : 60; }
   function splitsFor(n) { return SPLITS.filter(function (p) { return p.n === n; }).sort(function (a, b) { return !!REC[b.id] - !!REC[a.id]; }); }
   var REC = { 'full-body-2': 1, 'full-body-3': 1, 'upper-lower': 1, 'upper-lower-ppl': 1, 'push-pull-legs-6': 1 };
   function progTip() { return 'When you reach the top of the rep range on every set, add a little weight next time (about ' + (units === 'lb' ? '5 lb' : '2.5 kg') + ').'; }
@@ -1661,15 +1708,49 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     return d[1].map(function (x) { var type = x[4] || (x[3] ? 'misc' : 'strength'); return type === 'strength' ? { name: x[0], type: type, sets: x[1], reps: x[2] } : { name: x[0], type: type, durationMin: x[3] }; });
   }
   // a starter routine that nobody has changed yet, from these plans or the older ones
-  function isStarter(r) {
-    if (!r.tpl) return false;
+  function isStarter(r) { return !!starterOf(r); }
+  // plans from 3.3 and 3.4 (up to 4 or 5 sets): signature -> plan.session
+  var OLD_PLANS = {'9l1e17':'0.0','1hd9g6i':'0.1',gw3q8m:'1.0',p3auju:'1.1',tad1rz:'1.2','1dsrgfv':'2.0',jsz8ih:'2.1','1lwvruz':'2.2',lh1syy:'3.0',i53uct:'3.1',o7v34h:'3.2','196xfxd':'4.0','19rflqv':'4.1',c4v2r3:'4.2','1ntwf3f':'4.3','1yy9vgu':'5.0','1xoh2yh':'5.1',cwzwq2:'5.2','1ijxoaw':'5.3',s28o3k:'6.0','16ersc6':'6.1','4tebtx':'6.2','1p4nk4m':'6.3','11ca182':'6.4',ztcspu:'7.0','1hcxcmw':'7.1','1hp2omz':'7.2',rot6ce:'7.3','1do81cj':'7.4','1lg20wd':'7.5'};
+  // which ready-made session a routine is, if nobody has changed it: { s: session, old: from an earlier version }
+  function starterOf(r) {
+    if (!r.tpl) return null;
     var sig = function (n, l) { return n + JSON.stringify(l.map(function (x) { return [x.name, x.type, x.sets || 0, x.reps || 0, x.repsMax || 0, Math.round((x.durationMin || 0) * 60), x.weightKg || 0, x.setList ? 1 : 0]; })); };
-    if (!isStarter.all) {
-      isStarter.all = {};
-      Object.keys(TEMPLATES).forEach(function (k) { TEMPLATES[k].days.forEach(function (d) { isStarter.all[sig(d[0], starterEx(d))] = 1; }); });
-      SPLITS.forEach(function (p) { p.s.forEach(function (s) { isStarter.all[sig(s.name, s.exercises)] = 1; }); });
+    if (!starterOf.all) {
+      starterOf.all = {};
+      Object.keys(TEMPLATES).forEach(function (k) { TEMPLATES[k].days.forEach(function (d) { starterOf.all[sig(d[0], starterEx(d))] = {}; }); });
+      SPLITS.forEach(function (p) { p.s.forEach(function (s) { MINS.forEach(function (m) { starterOf.all[sig(s.name, planEx(s, m[0]))] = { s: s }; }); }); });
     }
-    return !!isStarter.all[sig(r.name, r.exercises)];
+    var q = sig(r.name, r.exercises), h = 0; if (starterOf.all[q]) return starterOf.all[q];
+    for (var i = 0; i < q.length; i++) h = (h * 31 + q.charCodeAt(i)) | 0;
+    var o = OLD_PLANS[(h >>> 0).toString(36)]; if (!o) return null; o = o.split('.'); return { s: SPLITS[o[0]].s[o[1]], old: true };
+  }
+  // changes how long the ready-made sessions are; days people edited stay as they are
+  function setMins(m) {
+    setS('form.mins.v1', String(m)); var n = 0;
+    routines.forEach(function (r) { var o = starterOf(r); if (!o || !o.s) return; r.exercises = planEx(o.s, m); r.updatedAt = Date.now(); sync.r(r.id); n++; });
+    if (n) saveRoutines(); renderRoutines(); return n;
+  }
+  function minPills(id, cur) { return '<div class="fm-pills fm-mins" id="' + id + '">' + MINS.map(function (o) { return '<button type="button" class="fm-pill fm-pill-solid" data-m="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
+  function minsSheet() {
+    var ready = routines.some(function (r) { var o = starterOf(r); return o && o.s; }), own = routines.some(function (r) { return r.days.length && !isStarter(r); });
+    var el = live.sheet('How long is a workout?', 'Your usual time in the gym', minPills('mn-p', ready ? myMins() : 0) + '<p class="fm-note" style="margin:0">' + (ready ? 'Less time means fewer sets and exercises. The big lifts are the last to go.' + (own ? ' Days you made or changed yourself stay as they are.' : '') : 'Your days are your own, so this doesn’t change them. Short on time? Tap the time on today’s workout to trim just that day.') + '</p>');
+    el.querySelector('#mn-p').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; setMins(+b.dataset.m); closeModal(); });
+  }
+  // a different amount of time just for today
+  function todayMins(id) { try { var t = JSON.parse(getS('form.today.v1', 'null')); return t && t.day === dayKey(new Date()) && t.r === id ? +t.m || 0 : 0; } catch (e) { return 0; } }
+  // a routine as it will be trained now
+  function sessOf(id) {
+    var r = routines.filter(function (x) { return x.id === id; })[0], m = r && todayMins(id); if (!m) return r;
+    var o = starterOf(r); return Object.assign({}, r, { exercises: o && o.s ? planEx(o.s, m) : fitEx(r.exercises, m) });
+  }
+  function todaySheet(id) {
+    var r = sessOf(id), cur = todayMins(id), base = routines.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    var el = live.sheet('How long do you have today?', 'Only changes today’s ' + esc(r.name), minPills('td-p', cur) + (cur ? '<button type="button" class="fm-btn fm-btn-block" data-m="0">Back to my usual (about ' + sessMins(base.exercises) + ' min)</button>' : '<p class="fm-note" style="margin:0">We’ll trim the sets and exercises to fit. The big lifts are the last to go.</p>'));
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-m]'); if (!b) return; var m = +b.dataset.m;
+      if (m) setS('form.today.v1', JSON.stringify({ day: dayKey(new Date()), r: id, m: m })); else try { localStorage.removeItem('form.today.v1'); } catch (x) {}
+      closeModal(); renderAll();
+    });
   }
   // puts one session on each chosen day; the old week is kept as "Other routines", except starters nobody changed
   function applyPlan(p, days) {
@@ -1682,7 +1763,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     days.slice().sort().forEach(function (d, i) {
       var s = p.s[i % p.s.length], had = made.filter(function (r) { return r.src === s; })[0];
       if (had) return had.r.days.push(d);
-      made.push({ src: s, r: { id: uid(), name: s.name, days: [d], tpl: true, updatedAt: Date.now(), exercises: JSON.parse(JSON.stringify(s.exercises)) } });
+      made.push({ src: s, r: { id: uid(), name: s.name, days: [d], tpl: true, updatedAt: Date.now(), exercises: planEx(s, myMins()) } });
     });
     made.forEach(function (m) { routines.push(m.r); sync.r(m.r.id); });
     setTodo([]); setS('form.goal.v1', String(days.length)); saveRoutines();
@@ -1740,15 +1821,16 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       }
       if (st.v === 'list') {
         return '<h2 id="wt">How many days a week?</h2><div class="fm-dc" id="w-n">' + [2, 3, 4, 5, 6].map(function (n) { return '<button type="button" class="fm-pill fm-pill-solid" data-n="' + n + '" aria-pressed="' + (n === st.n) + '" aria-label="' + n + ' days">' + n + '</button>'; }).join('') + '</div>' +
+          '<div class="fm-field"><span class="fm-label">How long do you have each time?</span>' + minPills('w-min', myMins()) + '</div>' +
           '<div class="fm-stack" style="gap:8px" id="w-tpl">' + splitsFor(st.n).map(function (p, i) { return '<button type="button" class="fm-tpl" data-s="' + p.id + '"><b>' + p.name + (i ? '' : ' <span class="fm-rec">Recommended</span>') + '</b><span>' + p.good + '</span>' + (p.tag ? '<span class="fm-tag">' + p.tag + '</span>' : '') + '</button>'; }).join('') + '</div>' + nav('');
       }
       if (st.v === 'show') {
         var p = st.p, days = st.days.slice().sort(), gap = p.n - days.length, old = routines.filter(function (r) { return r.days.length && !isStarter(r); });
-        h = '<h2 id="wt">' + p.name + '</h2><p class="fm-setup-p">' + p.level + '. Tap a day to see its exercises.</p><div class="fm-plan-l" id="w-prev">' + DAYS.map(function (d, i) {
-          var k = days.indexOf(i), s = p.s[k];
+        h = '<h2 id="wt">' + p.name + '</h2><p class="fm-setup-p">' + p.level + '. Tap a day to see its exercises.</p>' + minPills('w-min', myMins()) + '<div class="fm-plan-l" id="w-prev">' + DAYS.map(function (d, i) {
+          var k = days.indexOf(i), s = p.s[k], xs = s && planEx(s, myMins());
           if (k === -1) return '<div class="fm-pd-r"><span>' + d + '</span>Rest</div>';
           if (!s) return '<div class="fm-pd-r"><span>' + d + '</span>No session left for this day</div>';
-          return '<details class="fm-pd" data-d="' + i + '"' + (st.open === i ? ' open' : '') + '><summary><span>' + d + '</span><div><b>' + esc(s.name) + '</b><small>' + exCount(s.exercises.length) + '</small></div>' + ico('chev') + '</summary><ul>' + s.exercises.map(function (x) { return '<li><b>' + esc(x.name) + '</b><span>' + exLine(x) + '</span></li>'; }).join('') + '</ul></details>';
+          return '<details class="fm-pd" data-d="' + i + '"' + (st.open === i ? ' open' : '') + '><summary><span>' + d + '</span><div><b>' + esc(s.name) + '</b><small>' + exCount(xs.length) + ' · about ' + sessMins(xs) + ' min</small></div>' + ico('chev') + '</summary><ul>' + xs.map(function (x) { return '<li><b>' + esc(x.name) + '</b><span>' + exLine(x) + '</span></li>'; }).join('') + '</ul></details>';
         }).join('') + '</div>';
         if (st.move) h += '<div class="fm-field"><span class="fm-label">Tap to turn a day off, then tap the day you want instead</span>' + strip(days) + '</div>';
         else h += '<button type="button" class="fm-link" id="w-move" style="align-self:flex-start">Move training days</button>';
@@ -1832,7 +1914,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
           '<ul><li><span>' + ico('plus') + '</span>' + (pd.length ? 'On a training day, tap Start and add your weights as you go.' : 'Log a workout from the Log screen in seconds.') + '</li>' +
           '<li><span>' + ico('trophy') + '</span>' + (st.made ? progTip() : 'Beat your best weight or reps to earn a gold badge.') + '</li>' +
           '<li><span>' + ico('feed') + '</span>Want to train with friends? Open the Friends tab whenever you’re ready.</li></ul>' +
-          nav('Let’s go');
+          (pd.length ? '<button type="button" class="fm-btn fm-btn-block" id="w-rem">' + ico('timer') + 'Remind me on training days</button>' : '') + nav('Let’s go');
       }
       var y = st.shown === st.step + st.v ? el.scrollTop : 0; st.shown = st.step + st.v;
       el.classList.toggle('fm-welcome-top', st.step === 2); el.innerHTML = h + '</form>'; el.scrollTop = y;
@@ -1869,6 +1951,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       // plan step
       el.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
       g('#w-n', function (b) { st.n = +b.dataset.n; st.fit = null; paint(); el.querySelector('#w-n [data-n="' + st.n + '"]').focus(); });
+      var wm = el.querySelector('#w-min'); if (wm) wm.onclick = function (e) { var b = e.target.closest('[data-m]'); if (!b) return; setS('form.mins.v1', b.dataset.m); st.sure = false; paint(); el.querySelector('#w-min [data-m="' + b.dataset.m + '"]').focus({ preventScroll: true }); };
       g('#w-tpl', function (b) { st.p = SPLITS.filter(function (p) { return p.id === b.dataset.s; })[0]; st.days = (st.fit && st.fit.length === st.p.n ? st.fit : st.p.days).slice(); st.move = false; st.open = null; go('show'); });
       g('#w-days', function (b) {
         var d = +b.dataset.d, i = st.days.indexOf(d);
@@ -1878,6 +1961,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       $e('#w-move', function () { st.move = true; paint(); });
       $e('#w-std', function () { st.days = st.p.days.slice(); paint(); });
       $e('#w-fit', function () { st.fit = st.days.slice(); st.n = st.fit.length; go('list'); });
+      $e('#w-rem', function () { remind.open(); });
       $e('#w-later', function () { leaveOwn(); advance(); });
       el.querySelectorAll('.fm-pd').forEach(function (x) { x.addEventListener('toggle', function () { if (x.open) { st.open = +x.dataset.d; el.querySelectorAll('.fm-pd[open]').forEach(function (o) { if (o !== x) o.open = false; }); } else if (st.open === +x.dataset.d) st.open = null; }); });
       el.querySelectorAll('[data-od]').forEach(function (b) { b.onclick = function () { planDay(+b.dataset.od); }; });
@@ -2035,7 +2119,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (seq !== loadSeq) return;
       if (p.error) { state = 'error'; return render(); }
       if (p.data) loadedFor = session.user.id;
-      me = p.data; state = me ? 'in' : 'profile';
+      me = p.data; state = me ? 'in' : 'profile'; if (me) remind.soon();
       if (me && showFriend.wait && location.hash === '#p-' + showFriend.wait) showFriend(showFriend.wait);
       if (!userName && me) { userName = me.display_name.split(' ')[0]; setS('form.name.v1', userName); renderGreeting(); }
       render();
@@ -2488,7 +2572,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         var r = await sb.from('profiles').update({ share_log: v }).eq('id', me.id);
         b.disabled = false; if (!r.error) { me.share_log = v; b.querySelector('b').textContent = v ? 'On' : 'Off'; renderMe(); }
       };
-      if ($('#s-out')) $('#s-out').onclick = async function () { try { await sync.flush(); } catch (e) {} closeModal(); await signOut(); };
+      if ($('#s-out')) $('#s-out').onclick = async function () { try { await sync.flush(); } catch (e) {} closeModal(); await remind.off(); await signOut(); };
       if ($('#s-delacc')) $('#s-delacc').onclick = async function () {
         if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.firstChild.textContent = 'Tap again: deletes your account, posts, photos, and everything saved on this phone (log, plans, notes and body entries) for good'; return; }
         var l = await sb.storage.from('photos').list(me.id, { limit: 1000 });
@@ -2496,7 +2580,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
         if (files.length) await sb.storage.from('photos').remove(files);
         var r = await sb.rpc('delete_my_account');
         if (r.error) { $('#s-accm').textContent = friendly(r.error); return; }
-        sync.wipe(me.id); await signOut(); location.hash = '#log'; location.reload();
+        await remind.off(); sync.wipe(me.id); await signOut(); location.hash = '#log'; location.reload();
       };
     }
 
@@ -2590,7 +2674,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (Object.keys(pend.w).length + Object.keys(pend.r).length && navigator.onLine) { retry = Math.min(retry ? retry * 2 : 30000, 900000); clearTimeout(timer); timer = setTimeout(flush, retry); } else retry = 0;
     }
     // everything on this phone that belongs to one person
-    var PRIVATE = ['form.name.v1', 'form.body.v1', 'form.live.v1', 'form.exnotes.v1', 'form.rest.v1', 'form.sessdraft.v1', 'form.goal.v1', 'form.todo.v1', 'form.blocknames.v1'], LOGS = [KEY, 'form.routines.v1', PK];
+    var PRIVATE = ['form.name.v1', 'form.body.v1', 'form.live.v1', 'form.exnotes.v1', 'form.rest.v1', 'form.sessdraft.v1', 'form.goal.v1', 'form.todo.v1', 'form.mins.v1', 'form.today.v1', 'form.blocknames.v1'], LOGS = [KEY, 'form.routines.v1', PK];
     // a different person signed in: put the last person's things away and bring this person's back, in one step with no waiting in between
     function switchOwner(owner, meId) {
       var L = localStorage, keys = {}, raw = null, mine = {};
@@ -2688,7 +2772,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   var routines = [];
   try { routines = (JSON.parse(localStorage.getItem('form.routines.v1')) || []).map(cleanR).filter(Boolean); } catch (e) { routines = []; }
-  function saveRoutines() { try { localStorage.setItem('form.routines.v1', JSON.stringify(routines)); return true; } catch (e) { notice(FULL); return false; } }
+  function saveRoutines() { remind.soon(); try { localStorage.setItem('form.routines.v1', JSON.stringify(routines)); return true; } catch (e) { notice(FULL); return false; } }
   function todayIdx() { return (new Date().getDay() + 6) % 7; }
   // 2 min, 22.5 min, 2 min 15 sec: never an odd decimal
   function mins(m) { m = Number(m) || 0; if (Math.abs(m * 10 - Math.round(m * 10)) < 1e-6) return fmt(m) + ' min'; var s = Math.round(m * 60); return (s >= 60 ? Math.floor(s / 60) + ' min' : '') + (s >= 60 && s % 60 ? ' ' : '') + (s % 60 ? s % 60 + ' sec' : ''); }
@@ -2733,20 +2817,113 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     el.hidden = false;
     var t = todayIdx(), loose = routines.filter(function (r) { return !r.days.length; });
     var planned = routines.some(function (r) { return r.days.length; }), todo = todoDays();
-    el.innerHTML = (planned ? (routines.some(function (r) { return r.days.length && r.exercises.some(function (x) { return x.repsMax; }); }) ? tipHTML('prog', progTip()) : '') :
+    var stale = routines.some(function (r) { var o = starterOf(r); return r.days.length && o && o.old; });
+    el.innerHTML = (stale ? '<div class="fm-box"><b>Ready-made plans got shorter</b><br>Now 2 or 3 sets each, with 6 to 8 reps on the big lifts.<button class="fm-btn fm-btn-sm fm-btn-block" style="margin-top:10px" type="button" id="wk-up">Update my plan</button></div>' : planned && workouts.length && remind.canInstall() && remind.phone() && !getS('form.tip.home', '') ? tipHTML('home', 'Put FitKada on your home screen so it opens like an app. <a href="#" data-install>Show me how</a>') : planned ? (routines.some(function (r) { return r.days.length && r.exercises.some(function (x) { return x.repsMax; }); }) ? tipHTML('prog', progTip()) : '') :
       '<div class="fm-stack" style="gap:8px"><h2 class="fm-card-title fm-big">Plan your week</h2><button class="fm-btn fm-btn-primary fm-btn-block" type="button" data-plan="list">Ready-made plans</button><button class="fm-btn fm-btn-block" type="button" data-plan="own">Build my own</button></div>') +
       '<div class="fm-days">' + DAYS.map(function (d, i) {
-        var r = dayRoutine(i), on = i === t, n = r && i <= t ? dayDone(r, i) : 0, all = n && n === r.exercises.length;
+        var r = dayRoutine(i), on = i === t; if (on && r) r = sessOf(r.id); var n = r && i <= t ? dayDone(r, i) : 0, all = n && n === r.exercises.length;
         return '<div class="fm-day' + (on ? ' fm-day-t' : '') + (r ? '' : ' fm-day-r') + '"><button type="button" data-day="' + i + '" aria-label="' + DAYS_FULL[i] + (on ? ', today' : '') + ': ' + (r ? esc(r.name) : 'rest') + '. Tap to plan"><span>' + d + '</span><div><b>' + (r ? esc(r.name) : 'Rest') + '</b>' + (r ? '<small' + (n ? ' class="fm-day-ok">' + (all ? 'Done' : n + ' of ' + r.exercises.length + ' done') : '>' + exCount(r.exercises.length)) + '</small>' : '') + '</div>' + (all ? '<i class="fm-day-ck">' + ico('check') + '</i>' : on && r ? '' : ico(r ? 'chev' : 'plus')) + '</button>' +
           (on && r && !all ? '<button class="fm-btn fm-btn-primary fm-btn-sm" type="button" data-rs="' + r.id + '">' + (live.active() ? 'Resume' : 'Start') + '</button>' : '') + '</div>';
       }).join('') + '</div>' +
       (loose.length ? '<div class="fm-rlist"><span class="fm-label">Other routines</span>' + loose.map(function (r) {
         return '<div class="fm-rrow"><button type="button" class="fm-rname" data-re="' + r.id + '"><b>' + esc(r.name) + '</b><span>Any day · ' + exCount(r.exercises.length) + '</span></button><button class="fm-btn fm-btn-sm" type="button" data-rs="' + r.id + '">Start</button></div>';
       }).join('') + '</div>' : '') +
+      (planned ? '<div class="fm-links fm-wkset"><button type="button" id="wk-mins">Time per workout<span class="fm-muted">' + (routines.some(function (r) { var o = starterOf(r); return o && o.s; }) ? minsName(myMins()) : 'Your own') + '</span></button><button type="button" id="wk-rem">Reminders<span class="fm-muted">' + remind.label() + '</span></button></div>' : '') +
       (todo.length ? '<button class="fm-link" type="button" data-plan="own">Still to plan: ' + todo.map(function (d) { return DAYS[d]; }).join(', ') + '</button>' : '') +
       (planned ? '<button class="fm-link fm-center" type="button" data-plan="pick">Change plan</button>' : '');
     goalFollow(); if (setup.repaint) setup.repaint();
   }
+  document.addEventListener('click', function (e) { if (e.target.closest('#wk-mins,#wk-up')) minsSheet(); else if (e.target.closest('#wk-rem')) remind.open(); });
+  // ---------- workout reminders: phone notifications on training days, or a calendar file ----------
+  var remind = (function () {
+    var K = 'form.remind.v1', PUSH_KEY = 'BF9WGR7WPWq4yeVMExi8giTMrZpu8gMLI10r3-QT253wnA81YleB1Pe3yN0tBrnrVWGOMPWIIWY95S8wdgWXLkY';
+    var last = '', timer = 0, busy = false;
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    function home() { return !!navigator.standalone || matchMedia('(display-mode: standalone)').matches; }
+    function cfg() { var c = {}; try { c = JSON.parse(getS(K, '{}')) || {}; } catch (e) {} return { on: !!c.on, at: /^([01]\d|2[0-3]):[0-5]\d$/.test(c.at) ? c.at : '17:00' }; }
+    function keep(c) { setS(K, JSON.stringify(c)); var l = $('#wk-rem .fm-muted'); if (l) l.textContent = label(); }
+    function clock(at) { var p = at.split(':'); return new Date(2024, 0, 1, +p[0], +p[1]).toLocaleTimeString('en-NZ', { hour: 'numeric', minute: '2-digit' }); }
+    function label() { var c = cfg(); return c.on ? clock(c.at) : 'Off'; }
+    function canPush() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+    function bytes(k) { var b = atob((k + '===='.slice(k.length % 4 || 4)).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+    function names() { var d = {}; planDays().forEach(function (i) { d[i] = dayRoutine(i).name; }); return d; }
+    // the phone app plans its own notifications for the next four weeks, and again each time it opens
+    async function local(c) {
+      var N = native.notes(), old = await N.getPending(), list = [], now = new Date(), t = c.at.split(':');
+      if (old.notifications.length) await N.cancel({ notifications: old.notifications.map(function (n) { return { id: n.id }; }) });
+      if (!c.on) return;
+      for (var k = 0; k < 28; k++) {
+        var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k, +t[0], +t[1]), r = dayRoutine((d.getDay() + 6) % 7);
+        if (!r || d <= now || (!k && workouts.some(loggedToday))) continue;
+        list.push({ id: 7000 + k, title: 'Time to train', body: r.name + ' is on today.', schedule: { at: d, allowWhileIdle: true } });
+      }
+      if (list.length) await N.schedule({ notifications: list });
+    }
+    async function push(c, ask) {
+      var sb = social.client(), me = social.me(); if (!sb || !me) return false;
+      var reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if (!sub) { if (!ask && Notification.permission !== 'granted') return false; sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(PUSH_KEY) }); }
+      function row() { var j = sub.toJSON(); return { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Pacific/Auckland', at: c.at, days: names() }; }
+      var v = JSON.stringify(row()) + me.id; if (v === last) return true;
+      var r = await sb.from('reminders').upsert(row(), { onConflict: 'endpoint' });
+      // this phone still belongs to another account: start with a new address
+      if (r.error && r.error.code === '42501') { await sub.unsubscribe(); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(PUSH_KEY) }); r = await sb.from('reminders').upsert(row(), { onConflict: 'endpoint' }); }
+      if (r.error) throw r.error; last = JSON.stringify(row()) + me.id; return true;
+    }
+    // keeps the days and names right after the plan changes
+    function soon() { clearTimeout(timer); timer = setTimeout(function () { var c = cfg(); if (!c.on || busy) return; (native.notes() ? local(c) : canPush() ? push(c) : Promise.resolve()).catch(function () {}); }, 1500); }
+    async function turnOn(at) {
+      var c = { on: true, at: at };
+      if (native.notes()) { var p = await native.notes().requestPermissions(); if (p.display !== 'granted') throw new Error('blocked'); await local(c); }
+      else { if (await Notification.requestPermission() !== 'granted') throw new Error('blocked'); if (!await push(c, true)) throw new Error('signin'); }
+      keep(c);
+    }
+    async function off() {
+      var c = cfg(); clearTimeout(timer); last = ''; if (!c.on) return; keep({ on: false, at: c.at });
+      try {
+        if (native.notes()) return await local({ on: false, at: c.at });
+        var reg = canPush() && await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+        if (sub) { var sb = social.client(); if (sb && social.me()) await sb.from('reminders').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+      } catch (e) {}
+    }
+    // a repeating event for each training day, for any phone calendar
+    function calendar(at) {
+      var BY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'], t = at.replace(':', '') + '00', now = new Date(), out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FitKada//Plan//EN', 'CALSCALE:GREGORIAN'];
+      function ymd(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+      planDays().forEach(function (i) {
+        var r = dayRoutine(i), d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (i - todayIdx() + 7) % 7);
+        out.push('BEGIN:VEVENT', 'UID:fitkada-' + BY[i].toLowerCase() + '-' + r.id + '@fitkada', 'DTSTAMP:' + now.toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART:' + ymd(d) + 'T' + t, 'DURATION:PT' + Math.min(240, sessMins(r.exercises)) + 'M', 'RRULE:FREQ=WEEKLY;BYDAY=' + BY[i], 'SUMMARY:' + ('Train: ' + r.name).replace(/([\\,;])/g, '\\$1').replace(/[\r\n]+/g, ' '), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Time to train', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+      });
+      out.push('END:VCALENDAR'); var u = URL.createObjectURL(new Blob([out.join('\r\n') + '\r\n'], { type: 'text/calendar' })), a = document.createElement('a');
+      a.href = u; a.download = 'fitkada-week.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    }
+    function open(msg) {
+      var c = cfg(), d = planDays(), nat = !!native.notes(), can = nat || canPush(), signed = nat || !!social.me(), blocked = !nat && can && Notification.permission === 'denied';
+      if (!d.length) { live.sheet('Workout reminders', '', '<p class="fm-note" style="margin:0">Plan your week first, then you can be reminded on training days.</p>'); return; }
+      var how = c.on ? '' : blocked ? 'Notifications are blocked for FitKada. Allow them in your phone’s settings, or use your calendar.' : !can ? (ios && !home() ? 'To get notifications on iPhone, first put FitKada on your home screen: tap Share, then Add to Home Screen, and open it from there. Or use your calendar now.' : 'This browser can’t show notifications, but your calendar can remind you.') : !signed ? 'Notifications need a free account. Your calendar works without one.' : 'You won’t be reminded if you’ve already logged a workout that day.';
+      var ask = !c.on && can && !blocked, main = c.on ? '<button type="button" class="fm-btn fm-btn-block" id="rm-off">Turn off</button>' : ask ? '<button type="button" class="fm-btn fm-btn-primary fm-btn-block" id="rm-on">' + (signed ? 'Turn on reminders' : 'Sign in to turn on') + '</button>' : '';
+      var el = live.sheet('Workout reminders', d.map(function (i) { return DAYS[i]; }).join(', '), '<label class="fm-field"><span class="fm-label">Remind me at</span><input class="fm-input" type="time" id="rm-at" value="' + c.at + '" required></label>' +
+        (how ? '<p class="fm-note" style="margin:0">' + how + '</p>' : '') + '<p class="fm-error" id="rm-msg" role="status">' + (msg || '') + '</p>' + main + (nat ? '' : '<button type="button" class="fm-btn fm-btn-block' + (main ? '' : ' fm-btn-primary') + '" id="rm-cal">Add to my calendar</button>'));
+      var at = function () { var v = el.querySelector('#rm-at').value; return /^\d\d:\d\d/.test(v) ? v.slice(0, 5) : c.at; }, on = function (s, f) { var b = el.querySelector(s); if (b) b.onclick = f; };
+      el.querySelector('#rm-at').onchange = async function () { var n = { on: cfg().on, at: at() }; keep(n); if (n.on) { try { await (nat ? local(n) : push(n)); } catch (e) { el.querySelector('#rm-msg').textContent = 'Could not save the new time. Check your connection.'; } } };
+      on('#rm-off', async function () { this.disabled = true; await off(); open(); });
+      on('#rm-cal', function () { calendar(at()); });
+      on('#rm-on', async function () {
+        keep({ on: false, at: at() });
+        if (!signed) { closeModal(); var w = $('.fm-welcome'); if (w) return notice('Finish setting up first, then sign in on the Friends tab.'); social.signInMode(); location.hash = '#feed'; return; }
+        var b = this; b.disabled = true; b.textContent = 'Turning on…'; busy = true;
+        try { await turnOn(at()); busy = false; open(); } catch (e) { busy = false; open(e && e.message === 'blocked' ? '' : 'Could not turn on reminders. Check your connection and try again.'); }
+      });
+    }
+    // ---- putting the app on the home screen
+    var ready = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ready = e; });
+    function install() {
+      if (ready) { ready.prompt(); ready = null; return; }
+      live.sheet('Put FitKada on your home screen', 'It opens full screen, like any other app', '<ol class="fm-steps-l">' + (ios ? '<li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>' : '<li>Open this page in Chrome on your phone.</li><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') + '</ol>');
+    }
+    document.addEventListener('click', function (e) { if (e.target.closest('[data-install]')) { e.preventDefault(); install(); } });
+    return { label: label, open: function () { open(); }, soon: soon, off: off, canInstall: function () { return !native.on && !home(); }, phone: function () { return matchMedia('(pointer:coarse)').matches; } };
+  })();
   // training days chosen in the week builder that have nothing planned yet
   function todoDays() { var a = []; try { a = JSON.parse(getS('form.todo.v1', '[]')); } catch (e) {} return (Array.isArray(a) ? a : []).filter(function (d) { return DAYS[d] && !dayRoutine(d); }); }
   function setTodo(a) { if (a.length) setS('form.todo.v1', JSON.stringify(a)); else try { localStorage.removeItem('form.todo.v1'); } catch (e) {} }
@@ -2983,19 +3160,20 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   function sessRow(x, i, keep, today) {
     var last = lastOf(x.name), prev = last && last.type === x.type ? last : null;
     var hold = x.holdSec && x.type !== 'strength', sl = null;
-    if (x.type === 'strength') { if (keep && keep.sl) sl = keep.sl; else if (!(keep && keep.sl === 0)) sl = varied(prev) ? wSets(prev) : !prev && varied(x) ? wSets(x) : null; }
+    if (x.type === 'strength') { if (keep && keep.sl) sl = keep.sl; else if (!(keep && keep.sl === 0)) sl = varied(prev) ? (x.sets ? wSets(prev).slice(0, x.sets) : wSets(prev)) : !prev && varied(x) ? wSets(x) : null; }
     var f = (hold ? HOLD : FIELDS[x.type]).map(function (fd) {
       var k = fd[0], v = '', kgA = '';
       if (keep && keep[k] != null) v = keep[k];
       else if (hold) v = x[k];
       else if (!prev && k === 'weightKg' && x.weightKg) { kgA = ' data-kg="' + x.weightKg + '"'; v = Math.round(toDisp(x.weightKg) * 100) / 100; kgA += ' data-o="' + v + '"'; }
+      else if (prev && k === 'sets' && x.sets) v = x.sets; // the plan decides how many sets
       else if (prev && prev[k] != null) { v = prev[k]; if (k === 'weightKg') { kgA = ' data-kg="' + v + '"'; v = Math.round(toDisp(v) * 100) / 100; kgA += ' data-o="' + v + '"'; } }
       else if (k === 'sets' && x.sets) v = x.sets;
       var ph = k === 'weightKg' ? 'Bodyweight' : k === 'distanceKm' ? 'Optional' : (!prev && x[k] ? 'e.g. ' + (k === 'reps' ? repsTxt(x) : x[k]) : '0');
       return '<label class="fm-field"><span class="fm-label">' + flab(fd) + '</span><input class="fm-input fm-num" data-k="' + k + '"' + kgA + ' inputmode="' + fd[3] + '" value="' + v + '" placeholder="' + ph + '"></label>';
     }).join('');
     f = '<div class="fm-row" style="flex-wrap:nowrap">' + f + '</div>'; if (x.type === 'strength') f = psHTML(f, sl);
-    var set = !prev && varied(x), note = hold && !today || set ? exLine(x) : prev ? exLine(prev) : x.type !== 'strength' ? 'Add your time' : x.sets && x.reps ? exLine(x) + ' · add your numbers' : 'Add your reps and weight', op = !!sessOpen[i];
+    var set = !prev && varied(x), note = hold && !today || set ? exLine(x) : prev ? exLine(sl ? fromSL({ type: 'strength' }, sl) : x.sets && prev.type === 'strength' ? Object.assign({}, prev, { sets: x.sets, setList: undefined }) : prev) : x.type !== 'strength' ? 'Add your time' : x.sets && x.reps ? exLine(x) + ' · add your numbers' : 'Add your reps and weight', op = !!sessOpen[i];
     return '<div class="fm-check' + (today ? ' fm-check-done' : '') + (op ? ' fm-open' : '') + '" data-i="' + i + '"' + (prev || hold || set ? '' : ' data-new') + '><div class="fm-check-h"><button type="button" class="fm-check-t" data-xo aria-expanded="' + op + '"><span class="fm-hist-name">' + esc(x.name) + '</span><span class="fm-muted">' + esc(note) + '</span></button>' +
       (today ? '<span class="fm-round fm-round-on" role="img" aria-label="Done today">' + ico('check') + '</span>' : '<button type="button" class="fm-round" data-log="' + i + '" aria-label="Log ' + esc(x.name) + '">' + ico('check') + '</button>') + '</div>' +
       '<div class="fm-check-b"' + (op ? '' : ' hidden') + '>' + f + (today ? '<button class="fm-btn fm-btn-sm fm-btn-block" type="button" data-log="' + i + '">Log another</button>' : '') + '</div></div>';
@@ -3027,7 +3205,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   // numbers typed but not logged yet stay on the phone for today, even if the app closes
   var DRAFT = 'form.sessdraft.v1';
   function draftRaw(rid) { try { var d = JSON.parse(localStorage.getItem(DRAFT)); return d && d.day === dayKey(new Date()) && d.r === rid ? d.v || {} : {}; } catch (e) { return {}; } }
-  function draftKeys(rid) { var n = {}, r = routines.filter(function (x) { return x.id === rid; })[0]; return r ? r.exercises.map(function (x) { var k = norm(x.name) + '|' + x.type; n[k] = (n[k] || 0) + 1; return k + '#' + n[k]; }) : []; }
+  function draftKeys(rid) { var n = {}, r = sessOf(rid); return r ? r.exercises.map(function (x) { var k = norm(x.name) + '|' + x.type; n[k] = (n[k] || 0) + 1; return k + '#' + n[k]; }) : []; }
   function draftUnit(d) {
     d = Object.assign({}, d);
     if (d.u && d.u !== units && Array.isArray(d.sl)) d.sl = d.sl.map(function (s) { var q = Number(String(s.t || '').replace(',', '.')); return s.t && q && isFinite(q) ? Object.assign({}, s, { t: String(Math.round((units === 'lb' ? q / LB : q * LB) * 100) / 100) }) : s; });
@@ -3055,13 +3233,14 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       return;
     }
     if (live.active()) { el.hidden = false; el.dataset.r = ''; el.innerHTML = '<div class="fm-card-head" style="margin:0"><h2 class="fm-card-title">' + esc(live.name()) + ' in progress</h2></div><button class="fm-btn fm-btn-primary fm-btn-block" type="button" data-live="">Resume workout</button>'; return; }
+    r = sessOf(r.id); var short = todayMins(r.id);
     var keep = {}, dr = draftGet(r.id), dn = doneRows(r), sig = draftKeys(r.id).join();
     Object.keys(dr).forEach(function (i) { if (+i !== skip && !dn[i]) keep[i] = dr[i]; });
     var done = dn.filter(Boolean).length;
     if (el.dataset.sig !== r.id + sig) sessOpen = {}; el.dataset.sig = r.id + sig; if (skip != null) delete sessOpen[skip];
     el.hidden = false; el.dataset.r = r.id;
     el.innerHTML = '<div class="fm-card-head" style="margin:0"><h2 class="fm-card-title fm-big">' + esc(r.name) + '</h2><span class="fm-muted" style="font-size:12px">' + (done === r.exercises.length ? 'All done 💪' : done + ' of ' + r.exercises.length + ' done') + '</span></div>' +
-      (done < r.exercises.length ? '<button class="fm-btn fm-btn-primary fm-btn-block" type="button" data-live="' + r.id + '">Start workout</button>' : '') +
+      (done < r.exercises.length ? '<button class="fm-link fm-tmins" type="button" data-tmins="' + r.id + '">' + ico('timer') + '<span>About ' + sessMins(r.exercises) + ' min' + (short ? ' today' : '') + '</span><b>Change</b></button><button class="fm-btn fm-btn-primary fm-btn-block" type="button" data-live="' + r.id + '">Start workout</button>' : '') +
       '<div class="fm-checks">' +
       r.exercises.map(function (x, i) { return sessRow(x, i, keep[i], dn[i]); }).join('') + '</div>' +
       (done < r.exercises.length ? '<div class="fm-stack" style="gap:6px"><button class="fm-link fm-center" type="button" id="sess-all"></button><p class="fm-note" id="sess-all-n" style="margin:0;text-align:center"></p></div>' : '');
@@ -3080,7 +3259,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#today-sess')) setTimeout(sessAllLabel, 0); });
   document.addEventListener('click', function (e) {
     if (!e.target.closest('#sess-all')) return;
-    var r = routines.filter(function (x) { return x.id === $('#today-sess').dataset.r; })[0]; if (!r) return;
+    var r = sessOf($('#today-sess').dataset.r); if (!r) return;
     var rows = $$('#today-sess .fm-check:not(.fm-check-done)'), bad = false;
     rows.forEach(function (row) { var ps = psRead(row, true); if (ps && !ps.ok) { bad = true; sessToggle(row, true); } numsOf(row).forEach(function (inp) { var ok = readField(inp).ok; inp.classList.toggle('fm-bad', !ok); if (!ok) { bad = true; sessToggle(row, true); } }); });
     if (bad) { $('#sess-all-n').textContent = 'Fill in the highlighted boxes, then tap again.'; var f = $('#today-sess .fm-bad'); if (f) f.focus(); return; }
@@ -3105,12 +3284,13 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
   document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('fm-sn') && e.target.closest('#today-sess')) sessSets(e.target.closest('.fm-ps')); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('#today-sess [data-log]'); if (!b) return;
-    var r = routines.filter(function (x) { return x.id === $('#today-sess').dataset.r; })[0]; if (!r) return;
+    var r = sessOf($('#today-sess').dataset.r); if (!r) return;
     var i = +b.dataset.log, w = logSessRow(r.exercises[i], b.closest('.fm-check')); if (!w) return;
     draftRow(r.id, i, null); renderAll(i);
     var row = $('#today-sess .fm-check[data-i="' + i + '"]'); if (row) { if (w.isPB) row.querySelector('.fm-muted').textContent = 'Personal best! ' + exLine(w); row.classList.add('fm-just'); row.querySelector('[data-xo]').focus({ preventScroll: true }); }
   });
-  function startRoutine(id) { var r = routines.filter(function (x) { return x.id === id; })[0]; if (r) live.start(r); }
+  function startRoutine(id) { var r = sessOf(id); if (r) live.start(r); }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-tmins]'); if (b) todaySheet(b.dataset.tmins); });
 
   // =====================================================================
   // LIVE WORKOUT: set-by-set logging, auto rest, plates, warm-ups, live bests
@@ -3458,7 +3638,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
       if (q('[data-more]')) return more(i);
     });
     bar.addEventListener('click', function () { unlock(); show(); });
-    document.addEventListener('click', function (e) { var b = e.target.closest('[data-live]'); if (!b) return; var id = b.dataset.live; start(id ? routines.filter(function (r) { return r.id === id; })[0] : null); });
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-live]'); if (!b) return; var id = b.dataset.live; start(id ? sessOf(id) : null); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && open) { wake(true); tickUI(); } });
     window.addEventListener('hashchange', hide);
     return {
@@ -3957,6 +4137,7 @@ body::after{opacity:.55}.fm-has-bg body::after{opacity:1}
     });
     // when you log a workout, any "spot me" you got today counts as answered
     function logged() {
+      remind.soon();
       var sb = social.client(), me = social.me(); if (!sb || !me) return;
       if (nudgesIn.some(function (x) { return !x.answered_at; })) sb.from('nudges').update({ answered_at: new Date().toISOString() }).eq('to_user', me.id).is('answered_at', null).then(function () { loadSocial(); });
     }
