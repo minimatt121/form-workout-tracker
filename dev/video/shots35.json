@@ -1,0 +1,9 @@
+{"shots":[["intro",null,"New in FitKada 3.5","",0],
+["fit","NEW","Plans that fit your time","From 30 minutes to 2 hours. Watch the numbers change.",1.2],
+["sets","CHANGED","2 or 3 sets per exercise","In ready-made plans, with 6 to 8 reps on the big lifts.",1],
+["today","NEW","Short on time today?","Trim just today’s workout. Your plan stays the same.",1],
+["old","CHANGED","Already have a plan?","Update it to the shorter sets in two taps.",1.1],
+["remind","NEW","Workout reminders","On training days, at the time you pick.",1],
+["computer","NEW","On a computer","Try it inside a phone, or scan the code to open it on yours.",0],
+["next","STILL TO DO","What’s next","",0]],
+"next":[["Reminders on a real phone","Tested up to Google’s servers, not on a phone yet"],["“Forgot password” emails","Needs an email service set up"],["App Store and Google Play","Needs the store accounts and signing"]]}

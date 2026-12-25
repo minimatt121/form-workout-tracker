@@ -1,5 +1,5 @@
-# Puts the rec34.py clips into one captioned 1080x1920 video. App served on :8765 (for the fonts). Usage: VID=dir compose34.py out.mp4
-import json, os, subprocess, sys
+# Puts the rec34.py clips into one captioned 1080x1920 video. App served on :8765 (for the fonts). Usage: VID=dir compose34.py out.mp4 [shots.json]
+import base64, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 D = os.environ.get('VID', '/tmp/vid34'); OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else D + '/fitkada.mp4'
@@ -17,12 +17,14 @@ SHOTS = [
     ('next', 'STILL TO IMPROVE', 'What’s next', '', ''),
 ]
 NEXT = [('Test on real iPhones and Androids', 'So far it has only been tested on a computer'), ('Password reset emails', 'Needs an email service set up'), ('Workout reminders', 'A nudge on training days'), ('App Store and Google Play', 'Needs the store accounts and signing')]
+if len(sys.argv) > 2: J = json.load(open(sys.argv[2])); SHOTS, NEXT = J['shots'], J['next']  # texts for a later version
 CSS = ''.join("@font-face{font-family:I;src:url(http://localhost:8765/fonts/inter-latin-%d-normal.woff2) format('woff2');font-weight:%d}" % (w, w) for w in (500, 600, 700, 800)) + """
 *{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:I,sans-serif}
 body{background:radial-gradient(900px 700px at 80% 10%,rgba(45,230,197,.20),transparent 60%),radial-gradient(800px 800px at 0% 100%,rgba(60,110,255,.22),transparent 60%),#081420;color:#f2f5f0}
 .cap{position:absolute;left:70px;right:70px;top:66px}.k{display:inline-block;font-weight:700;font-size:26px;color:#04211b;background:#2de6c5;border-radius:999px;padding:8px 20px}
 h1{margin:18px 0 8px;font-weight:800;font-size:60px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}p{margin:0;font-weight:500;font-size:32px;line-height:1.3;color:#b3bfc0}
 .ph{position:absolute;left:%dpx;top:%dpx;width:%dpx;height:%dpx;border-radius:62px;background:#22313c;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.pc{position:absolute;left:40px;top:560px;width:1000px;border-radius:28px;box-shadow:0 0 0 3px #34464f,0 30px 80px rgba(0,0,0,.6)}
 .mid{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:56px;text-align:center}.mid svg{width:760px;height:auto}.mid h1{font-size:72px;margin:0}
 .nx{position:absolute;left:70px;right:70px;top:430px}.nx div{padding:44px 0;border-top:2px solid rgba(255,255,255,.14)}.nx b{display:block;font-size:48px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
 """.replace('%dpx;top:%dpx;width:%dpx;height:%dpx', '%dpx;top:%dpx;width:%dpx;height:%dpx' % (X - 12, Y - 12, W + 24, H + 24))
@@ -31,7 +33,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); pg = b.new_page(viewport={'width': 1080, 'height': 1920}); pg.goto('http://localhost:8765/privacy.html')
     for n, k, t, sub, _ in SHOTS:
         head = '<div class="cap"><span class="k">%s</span><h1>%s</h1><p>%s</p></div>' % (k, t, sub)
-        body = '<div class="mid">%s<h1>%s</h1></div>' % (LOGO, t) if n == 'intro' else head + '<div class="nx">' + ''.join('<div><b>%s</b><p>%s</p></div>' % x for x in NEXT) + '</div>' if n == 'next' else head + '<div class="ph"></div>'
+        body = '<div class="mid">%s<h1>%s</h1></div>' % (LOGO, t) if n == 'intro' else head + '<div class="nx">' + ''.join('<div><b>%s</b><p>%s</p></div>' % tuple(x) for x in NEXT) + '</div>' if n == 'next' else head + '<img class="pc" src="data:image/png;base64,%s">' % base64.b64encode(open(D + '/computer.png', 'rb').read()).decode() if n == 'computer' else head + '<div class="ph"></div>'
         pg.set_content('<style>' + CSS + '</style>' + body); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(250); pg.screenshot(path='cap_%s.png' % n)
         assert pg.evaluate("[...document.querySelectorAll('h1')].every(e=>e.scrollWidth<=1080-(e.closest('.cap')?140:0))"), t
     pg.set_viewport_size({'width': W, 'height': H}); pg.set_content('<body style="margin:0;background:#000"><div style="width:%dpx;height:%dpx;border-radius:50px;background:#fff"></div>' % (W, H)); pg.screenshot(path='mask.png'); b.close()
@@ -40,7 +42,7 @@ ENC = ['-r', '30', '-c:v', 'libx264', '-crf', '19', '-preset', 'veryfast', '-pix
 def seg(s):
     n, sp = s[0], s[4]; fade = lambda d: 'fade=t=in:st=0:d=0.25:color=0x081420,fade=t=out:st=%.2f:d=0.25:color=0x081420' % (d - .25)
     if not sp:
-        d = 2.6 if n == 'intro' else 7
+        d = 2.6 if n == 'intro' else 7 if n == 'next' else 4.5
         c = ['-loop', '1', '-t', str(d), '-i', 'cap_%s.png' % n, '-vf', 'fps=30,' + fade(d)]
     else:
         j = json.load(open(n + '.json')); f = j['frames']; ts = [t for t, _ in f] + [j['end']]
