@@ -10,7 +10,7 @@ Read this first. It tells you how the project works so you can change it safely.
 
 ## Stack
 - **One file app**: `index.html` (~3000 lines, vanilla HTML/CSS/JS in one IIFE). No framework, no bundler.
-- `sw.js` service worker: **bump `CACHE` name (e.g. `fitkada-v33` → `fitkada-v34`) on every release** or phones keep the old version.
+- `sw.js` service worker: **bump `CACHE` name (e.g. `fitkada-v34` → `fitkada-v35`) on every release** or phones keep the old version.
 - `supabase.js` (vendored client), backend = Supabase project `vbzvwvtgdbpndrowrwsh` (auth, feed, friends, crews, comments, storage). Only the public anon key is in the code; RLS protects data.
 - Capacitor 8 wraps it for Android (`android/`) and iOS (`ios/`). `npm run build` copies to `www/`; `npm run sync` = build + `npx cap sync`.
 - `privacy.html`, `support.html`, `store/` = store listing material.
@@ -26,6 +26,7 @@ Read this first. It tells you how the project works so you can change it safely.
 - **Plan rules (owner's choice)**: ready-made plans use 2 or 3 sets, never more, and 6 to 8 reps on big lifts. `fitEx`/`planEx` fit a session to 30, 45, 60, 90 or 120 minutes (`form.mins.v1`); `sessOf(id)` gives a routine as trained today, including the today-only time (`form.today.v1`). Always use `sessOf` for today's session. `OLD_PLANS` recognises untouched 3.3/3.4 plans.
 - **Reminders** (`remind`): web push through the `remind` Edge Function (called by pg_cron every 5 minutes, table `reminders`), local notifications in the phone apps, or a calendar file without an account. The signing key lives only in `push_keys`; do not delete that row, or every phone must turn reminders on again.
 - **Phone first**: on a computer `index.html` sends people to `phone.html`, which shows the app inside a phone with a QR code (`?wide` skips it). Keep touch targets 44px. `dev/shots.py` makes the phone mockups to send the owner with the link.
+- **Profile pictures** (`face`): a drawn face made on Me, stored as a short code (`profiles.avatar`, `form.avatar.v1`), never a photo or free text. Show people with `face.av(code, name)`, which falls back to their first letter. The order of the digits and of every list in `face` must not change, only grow, or saved faces change.
 - **Weight per set**: one shared helper (`psHTML`, `psRead`) used by the plan editor, Edit workout, quick form and today's session.
 - **Plan editor**: a refused save must never change `draft` without repainting; the name is always optional. Exercises come from one shared list (`exList`), inline under an empty name.
 - **Streak**: `streakOf(workouts, routines)`; planned rest days never break it.
@@ -37,7 +38,7 @@ Read this first. It tells you how the project works so you can change it safely.
 - Data lives in `localStorage` keys `form.*.v1`, synced to Supabase when signed in. **Never rename these keys, the `form-photos` database or `app: 'form'` in backups**: friends would lose their data.
 - **Account switching**: `sync.switchOwner` swaps everything personal (`PRIVATE` + `LOGS`) in one step, then reloads. Add any new personal storage key to `PRIVATE`.
 - **Logo**: `assets/logo/` (mark + wordmark, dark/light/one colour). An F whose two arms end in round heads: two friends side by side. In the app it is `.fm-brand-mark` and follows the theme.
-- **Tests**: `bash dev/setup.sh`, then `python3 /tmp/bh/t/t26.py` (prints ok/FAIL; needs `pip install playwright`). Run t7 to t30 before a release.
+- **Tests**: `bash dev/setup.sh`, then `python3 /tmp/bh/t/t26.py` (prints ok/FAIL; needs `pip install playwright`). Run t7 to t31 before a release.
 
 ## Rules
 1. Keep it one file and dependency-free unless asked.

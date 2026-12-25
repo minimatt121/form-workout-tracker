@@ -280,6 +280,12 @@ textarea.fm-input{height:auto;min-height:84px;padding:10px var(--space-3);resize
 .fm-check{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md)}
 .fm-check-done{border-color:var(--lime);opacity:.75}
 .fm-prof{display:flex;align-items:center;gap:var(--space-4)}
+.fm-av-p{overflow:hidden;background:none}.fm-av-p svg{width:100%;height:100%;display:block}
+.fm-av-b{position:relative;border:0;background:none;padding:0;cursor:pointer;flex:none;border-radius:50%}.fm-av-b .fm-av-lg{width:64px;height:64px;font-size:24px}.fm-av-b i{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--on-lime);display:grid;place-items:center}.fm-av-b i .fm-ico{width:14px;height:14px}
+#fc-r{white-space:nowrap;flex:none}@media (max-width:360px){#fc-big .fm-av{width:88px!important;height:88px!important}.fm-face-top{gap:14px!important}#fc-o{min-height:180px}}
+.fm-face-top{display:flex;align-items:center;justify-content:center;gap:20px}#fc-big .fm-av{width:112px;height:112px}
+#fc-o{min-height:196px;display:flex;flex-direction:column;gap:14px}.fm-faces{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.fm-faces button{padding:0;border:3px solid transparent;border-radius:50%;background:none;overflow:hidden;cursor:pointer;aspect-ratio:1}.fm-faces svg{width:100%;height:100%;display:block;border-radius:50%}
+.fm-hues{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}.fm-hues button{min-width:0;padding:0;border:0;background:none;height:44px;display:grid;place-items:center;cursor:pointer}.fm-hues i{width:min(30px,84%);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-strong)}.fm-faces [aria-pressed=true]{border-color:var(--lime)}.fm-hues [aria-pressed=true] i{outline:3px solid var(--lime);outline-offset:2px}
 .fm-av-lg{width:56px;height:56px;font-size:22px}
 .fm-prof .fm-who b{font-size:20px;line-height:26px}
 .fm-profstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
@@ -1397,7 +1403,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
       social.accountHTML() +
       '<details class="fm-foldd fm-set"><summary><b>Help and about</b>' + ico('chev') + '</summary>' +
       '<div class="fm-links"><button type="button" id="s-tour">Show me around again' + ico('chev') + '</button><button type="button" id="s-redo">Redo the setup steps' + ico('chev') + '</button><a href="support.html" target="_blank" rel="noopener">Help and support' + ico('chev') + '</a><a href="privacy.html" target="_blank" rel="noopener">Privacy policy' + ico('chev') + '</a></div>' + '</details>' +
-      '<p class="fm-note">FitKada · version 3.5.0</p></div></div>';
+      '<p class="fm-note">FitKada · version 3.6.0</p></div></div>';
     $('#mclose').focus();
     $('#mclose').onclick = closeModal;
     $('#s-rem').onclick = remind.open;
@@ -2115,11 +2121,11 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
       if (!session) return signedOut();
       if (recovering) { state = 'recover'; return render(); }
       if (!force && loadedFor === session.user.id && me) return;
-      var p = await sb.from('profiles').select('id,username,display_name,share_log').eq('id', session.user.id).maybeSingle();
+      var p = await sb.from('profiles').select('id,username,display_name,share_log,avatar').eq('id', session.user.id).maybeSingle();
       if (seq !== loadSeq) return;
       if (p.error) { state = 'error'; return render(); }
       if (p.data) loadedFor = session.user.id;
-      me = p.data; state = me ? 'in' : 'profile'; if (me) remind.soon();
+      me = p.data; state = me ? 'in' : 'profile'; if (me) { remind.soon(); face.sync(me); }
       if (me && showFriend.wait && location.hash === '#p-' + showFriend.wait) showFriend(showFriend.wait);
       if (!userName && me) { userName = me.display_name.split(' ')[0]; setS('form.name.v1', userName); renderGreeting(); }
       render();
@@ -2200,7 +2206,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
     // --- feed ---
     async function loadFeed() {
       if (!me || loadingFeed) return; loadingFeed = true; var asked = me.id;
-      var r = await sb.from('posts').select('id,user_id,workout,caption,photo_path,media,tagged,created_at,profiles!posts_user_id_fkey(username,display_name),likes(user_id,kind),comments(count)').order('created_at', { ascending: false }).limit(40);
+      var r = await sb.from('posts').select('id,user_id,workout,caption,photo_path,media,tagged,created_at,profiles!posts_user_id_fkey(username,display_name,avatar),likes(user_id,kind),comments(count)').order('created_at', { ascending: false }).limit(40);
       loadingFeed = false; if (!me || me.id !== asked) return;
       if (r.error) { if (posts.length) return; state = 'error'; return render(); }
       await loadBlocks(); if (!me || me.id !== asked) return;
@@ -2230,7 +2236,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
       var tags = (p.tagged || []).map(function (t) { return t === me.id ? 'you' : nameOf(t); }).filter(Boolean);
       var nc = (p.comments && p.comments[0] && p.comments[0].count) || 0;
       return '<article class="fm-post" data-post="' + p.id + '">' +
-        '<div class="fm-post-head"><span class="fm-av">' + initial(who.display_name) + '</span><a class="fm-who" href="#p-' + esc(who.username || '') + '"><b>' + esc(who.display_name || '') + '</b><span>@' + esc(who.username || '') + ' · ' + ago(p.created_at) + '</span></a>' +
+        '<div class="fm-post-head">' + face.av(mine ? face.mine() : who.avatar, who.display_name) + '<a class="fm-who" href="#p-' + esc(who.username || '') + '"><b>' + esc(who.display_name || '') + '</b><span>@' + esc(who.username || '') + ' · ' + ago(p.created_at) + '</span></a>' +
         (mine ? '<button class="fm-act" data-act="del" aria-label="Delete post">' + ico('trash') + '</button>' : '<button class="fm-act" data-act="more" aria-label="Report or block">⋯</button>') + '</div>' +
         '<div class="fm-post-body"><div class="fm-post-wk"><div class="fm-hist-top"><span class="fm-hist-name">' + esc(w.name || 'Workout') + '</span>' + (w.isPB ? '<span class="fm-pb">' + ico('trophy') + 'Personal best</span>' : '') + '</div>' +
         '<div class="fm-hist-meta">' + (TYPE_NAME[w.type] ? meta(w) : '') + '</div>' +
@@ -2486,7 +2492,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
     // --- friends ---
     async function loadLinks() {
       if (!me) return;
-      var r = await sb.from('friendships').select('id,requester,addressee,status,req:profiles!friendships_requester_fkey(id,username,display_name),add:profiles!friendships_addressee_fkey(id,username,display_name)');
+      var r = await sb.from('friendships').select('id,requester,addressee,status,req:profiles!friendships_requester_fkey(id,username,display_name,avatar),add:profiles!friendships_addressee_fkey(id,username,display_name,avatar)');
       if (!me || r.error) return; // keep the list we have when the signal drops
       links = r.data || [];
       extra.loadSocial();
@@ -2495,7 +2501,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
     }
     function paintBadge(n) { var b = $('#req-badge'); if (!b) return; b.hidden = !n; b.textContent = n; }
     function other(l) { return l.requester === me.id ? l.add : l.req; }
-    function person(p, buttons) { return '<div class="fm-person"><span class="fm-av">' + initial(p.display_name) + '</span><a class="fm-who" href="#p-' + esc(p.username) + '"><b>' + esc(p.display_name) + '</b><span>@' + esc(p.username) + '</span></a>' + buttons + '</div>'; }
+    function person(p, buttons) { return '<div class="fm-person">' + face.av(p.avatar, p.display_name) + '<a class="fm-who" href="#p-' + esc(p.username) + '"><b>' + esc(p.display_name) + '</b><span>@' + esc(p.username) + '</span></a>' + buttons + '</div>'; }
     function paintPeople() {
       var inc = links.filter(function (l) { return l.status === 'pending' && l.addressee === me.id; });
       var out = links.filter(function (l) { return l.status === 'pending' && l.requester === me.id; });
@@ -2602,7 +2608,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
       refreshIfStale: function () { if (me && Object.keys(urls).some(function (k) { return urls[k].exp < Date.now() + 600000; })) loadFeed(); },
       share: function (id) { if (!me) { location.hash = '#feed'; return; } share(id); },
       reportUser: function (id, name) { if (me) reportOrBlock({ user: id, name: name }); },
-      client: function () { return sb; }, me: function () { return me; }, friends: function () { return me ? friendList() : []; },
+      client: function () { return sb; }, repaint: function () { if (me && state === 'in') loadFeed(); }, me: function () { return me; }, friends: function () { return me ? friendList() : []; },
       accountHTML: accountHTML, bindAccount: bindAccount
     };
   })();
@@ -2674,7 +2680,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
       if (Object.keys(pend.w).length + Object.keys(pend.r).length && navigator.onLine) { retry = Math.min(retry ? retry * 2 : 30000, 900000); clearTimeout(timer); timer = setTimeout(flush, retry); } else retry = 0;
     }
     // everything on this phone that belongs to one person
-    var PRIVATE = ['form.name.v1', 'form.body.v1', 'form.live.v1', 'form.exnotes.v1', 'form.rest.v1', 'form.sessdraft.v1', 'form.goal.v1', 'form.todo.v1', 'form.mins.v1', 'form.today.v1', 'form.blocknames.v1'], LOGS = [KEY, 'form.routines.v1', PK];
+    var PRIVATE = ['form.name.v1', 'form.avatar.v1', 'form.body.v1', 'form.live.v1', 'form.exnotes.v1', 'form.rest.v1', 'form.sessdraft.v1', 'form.goal.v1', 'form.todo.v1', 'form.mins.v1', 'form.today.v1', 'form.blocknames.v1'], LOGS = [KEY, 'form.routines.v1', PK];
     // a different person signed in: put the last person's things away and bring this person's back, in one step with no waiting in between
     function switchOwner(owner, meId) {
       var L = localStorage, keys = {}, raw = null, mine = {};
@@ -3719,8 +3725,82 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
     });
     return Object.keys(best).map(function (k) { return best[k]; }).sort(function (a, b) { return b.weightKg - a.weightKg; });
   }
+  // ---- profile pictures: a face drawn from a short code, 'a' + skin, hair, hair colour, top, background, extras, beard
+  var face = (function () {
+    var OK = /^a[0-9]{7}$/, AK = 'form.avatar.v1', C = {
+      skin: ['#f7d7bd', '#f0c29c', '#d99f74', '#b97a50', '#8d5a3a', '#5f3b28'], hair: ['#1c1420', '#3b2417', '#8a4b24', '#c98a3c', '#e9c46a', '#b4b4bd', '#d6336c', '#3a6ea5'],
+      top: ['#1fae9c', '#24344f', '#ff5d8f', '#3d8f5f', '#e76f51', '#6c5ce7', '#f1f1f1', '#222831'], bg: ['#ff9d7a', '#5aa9ff', '#c79bff', '#ffd166', '#2de6c5', '#ff8fab', '#b8e986', '#94a3b8'] };
+    var CAP = 'M57 90c-1-34 17-52 43-52s44 18 43 52c-8-14-18-24-43-26-24 2-35 12-43 26z', LONG = '<path d="M48 96c-4-44 22-64 52-64s56 20 52 64c-1 32 8 52 2 70H46c-6-18 3-38 2-70z"/>';
+    // [name, behind the head, in front]
+    var HAIR = [
+      ['Bun', '<circle cx="100" cy="34" r="20"/>', '<path d="M57 92c-3-36 17-54 43-54s46 18 43 54c-5-16-13-27-24-31-16 9-42 9-54 6-4 7-7 14-8 25z"/>'],
+      ['Swept', '', '<path d="M58 86c-6-34 20-50 46-48 28 1 44 20 38 48-4-11-8-17-14-20-20 4-38 0-50-8-10 6-17 14-20 28z"/>'],
+      ['Long', LONG, '<path d="' + CAP + '"/>'],
+      ['Curly', '', '<circle cx="66" cy="66" r="17"/><circle cx="84" cy="50" r="19"/><circle cx="106" cy="46" r="20"/><circle cx="127" cy="56" r="18"/><circle cx="138" cy="74" r="13"/><circle cx="96" cy="60" r="15"/>'],
+      ['Short', '', '<path d="M59 84c-2-30 16-43 41-43s43 13 41 43c-4-13-12-21-41-21s-37 8-41 21z"/>'],
+      ['Bob', '<path d="M48 92c-3-40 22-60 52-60s55 20 52 60c0 16 2 30-4 42H52c-6-12-4-26-4-42z"/>', '<path d="M58 88c-2-32 16-50 42-50s44 18 42 50c-2-6-4-10-6-12H64c-3 3-5 7-6 12z"/>'],
+      ['Headscarf', '<path d="M44 100c-4-46 24-72 56-72s60 26 56 72c-1 26 6 40 10 66H34c4-26 11-40 10-66z"/>', '<path fill-rule="evenodd" d="M52 100c-4-42 18-66 48-66s52 24 48 66c-2 34-20 58-48 58s-46-24-48-58zm12-6c0 28 14 46 36 46s36-18 36-46c0-22-12-36-36-36S64 72 64 94z"/>'],
+      ['Ponytail', '<path d="M132 52c30-4 38 24 30 50-3 14-2 26 4 38-20-4-30-20-28-44z"/>', '<path d="' + CAP + '"/>'],
+      ['Shaved', '', ''],
+      ['Afro', '<circle cx="100" cy="76" r="58"/>', '<path d="M58 92c-4-32 14-48 42-48s46 16 42 48c-4-14-10-22-18-25-14 5-34 5-48 0-8 3-14 11-18 25z"/>']];
+    var EXTRA = ['None', 'Glasses', 'Headband', 'Glasses and headband'], BEARD = ['No beard', 'Moustache', 'Beard'];
+    function svg(code) {
+      var d = code.slice(1).split('').map(Number), sk = C.skin[d[0]] || C.skin[2], h = HAIR[d[1]], hc = C.hair[d[2]] || C.hair[0], top = C.top[d[3]] || C.top[0], bg = C.bg[d[4]] || C.bg[0], scarf = d[1] === 6, hair = scarf ? top : hc;
+      return '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="' + bg + '"/><g fill="' + hair + '">' + h[1] + '</g><path d="M34 214c0-44 28-62 66-62s66 18 66 62z" fill="' + top + '"/>' +
+        '<path d="M84 128h32v26c0 9-7 15-16 15s-16-6-16-15z" fill="' + sk + '"/><path d="M84 136c8 8 24 8 32 0v8c-8 7-24 7-32 0z" opacity=".13"/><circle cx="60" cy="98" r="9" fill="' + sk + '"/><circle cx="140" cy="98" r="9" fill="' + sk + '"/><path d="M60 88c0-28 17-44 40-44s40 16 40 44c0 32-17 54-40 54S60 120 60 88z" fill="' + sk + '"/>' +
+        (d[6] === 2 ? '<path d="M60 98c2 32 18 48 40 48s38-16 40-48c-6 14-14 14-22 11-10-4-26-4-36 0-8 3-16 3-22-11z" fill="' + hc + '"/><path d="M83 111q17-7 34 0v11q-17 12-34 0z" fill="' + sk + '"/>' : d[6] === 1 ? '<path d="M82 112q9-9 18-3 9-6 18 3-9 3-18 0-9 3-18 0z" fill="' + hc + '"/>' : '') +
+        '<g fill="#23161a"><ellipse cx="84" cy="95" rx="5" ry="6.4"/><ellipse cx="116" cy="95" rx="5" ry="6.4"/></g><path d="M76 82q8-6 15-2M109 80q7-4 15 2" stroke="' + hc + '" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#ff6b6b" opacity=".25"><circle cx="74" cy="110" r="7"/><circle cx="126" cy="110" r="7"/></g><path d="M87 117q13 11 26 0" stroke="#5a2226" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+        '<g fill="' + hair + '">' + h[2] + '</g>' + (d[5] & 2 && !scarf ? '<path d="M58 74q42-26 84 0" stroke="' + (d[3] === 0 ? '#ffd166' : C.top[0]) + '" stroke-width="10" fill="none"/>' : '') + (d[5] & 1 ? '<g fill="none" stroke="#1b2a33" stroke-width="4"><circle cx="83" cy="96" r="14"/><circle cx="117" cy="96" r="14"/><path d="M97 95h6"/></g>' : '') + '</svg>';
+    }
+    function get() { try { var a = JSON.parse(getS(AK, 'null')); return a && (a.c === '' || OK.test(a.c)) ? a : null; } catch (e) { return null; } }
+    function mine() { var a = get(); return a ? a.c : ''; }
+    function av(code, name, lg) { var c = 'fm-av' + (lg ? ' fm-av-lg' : ''); return OK.test(code || '') ? '<span class="' + c + ' fm-av-p">' + svg(code) + '</span>' : '<span class="' + c + '">' + esc((name || '?').trim().charAt(0) || '?') + '</span>'; }
+    async function push(m) {
+      var a = get(); if (!a || !a.p || !m) return true;
+      var r = await social.client().from('profiles').update({ avatar: a.c || null }).eq('id', m.id), now = get();
+      if (!r.error && now && now.c === a.c) { m.avatar = a.c || null; setS(AK, JSON.stringify({ c: a.c })); }
+      return !r.error;
+    }
+    // the picture chosen last wins: one made on this phone is sent, otherwise the saved one is shown
+    function sync(m) { var a = get(); if (a && a.p) push(m); else if (mine() !== (m.avatar || '')) setS(AK, JSON.stringify({ c: OK.test(m.avatar || '') ? m.avatar : '' })); }
+    function set(code) {
+      setS(AK, JSON.stringify({ c: code, p: 1 })); renderMe();
+      var m = social.me(); if (m) push(m).then(function (ok) { if (ok) social.repaint(); else notice('Your picture is saved on this phone. We’ll share it when you’re back online.'); });
+    }
+    function random() { var r = function (n) { return Math.floor(Math.random() * n); }; return 'a' + r(6) + r(10) + r(6) + r(8) + r(8) + (r(3) ? 0 : 1 + r(2)) + 0; }
+    function edit() {
+      var had = mine(), cur = (had || random()).slice(1).split(''), tab = 'hair';
+      // [title, position in the code, how many, colour list or names]
+      var TABS = { hair: ['Hair', [[1, 10, HAIR.map(function (h) { return h[0]; })], [2, 8, 0, 'hair', 'Hair colour']]], skin: ['Face', [[0, 6, 0, 'skin', 'Skin tone'], [6, 3, BEARD]]], extra: ['Extras', [[5, 4, EXTRA]]], look: ['Colours', [[3, 8, 0, 'top', 'Top colour'], [4, 8, 0, 'bg', 'Background colour']]] };
+      var el = live.sheet('Your picture', social.me() ? 'Friends see this next to your name' : 'Friends will see this once you join', '<div class="fm-face-top"><div id="fc-big"></div><button type="button" class="fm-btn fm-btn-sm" id="fc-r">' + ico('refresh') + 'Surprise me</button></div>' +
+        '<div class="fm-seg" id="fc-t">' + Object.keys(TABS).map(function (k) { return '<button type="button" class="fm-pill fm-pill-solid" data-t="' + k + '">' + TABS[k][0] + '</button>'; }).join('') + '</div><div id="fc-o"></div><button type="button" class="fm-btn fm-btn-primary fm-btn-block" id="fc-s">Save</button>' + (had ? '<button type="button" class="fm-link" id="fc-x" style="align-self:center">Use my letter instead</button>' : ''));
+      function code() { return 'a' + cur.join(''); }
+      function paint() {
+        el.querySelector('#fc-big').innerHTML = '<span class="fm-av fm-av-p">' + svg(code()) + '</span>';
+        [].forEach.call(el.querySelectorAll('#fc-t button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === tab)); });
+        el.querySelector('#fc-o').innerHTML = TABS[tab][1].map(function (g) {
+          var h = '<div class="' + (g[2] ? 'fm-faces' : 'fm-hues') + '">';
+          for (var i = 0; i < g[1]; i++) {
+            var on = +cur[g[0]] === i, c = cur.slice(); c[g[0]] = i;
+            h += '<button type="button" data-p="' + g[0] + '" data-v="' + i + '" aria-pressed="' + on + '" aria-label="' + (g[2] ? g[2][i] : g[4] + ' ' + (i + 1)) + '">' + (g[2] ? svg('a' + c.join('')) : '<i style="background:' + C[g[3]][i] + '"></i>') + '</button>';
+          }
+          return h + '</div>';
+        }).join('');
+      }
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.t) { tab = b.dataset.t; return paint(); }
+        if (b.dataset.p) { cur[b.dataset.p] = b.dataset.v; paint(); return el.querySelector('[data-p="' + b.dataset.p + '"][data-v="' + b.dataset.v + '"]').focus(); }
+        if (b.id === 'fc-r') { cur = random().slice(1).split(''); return paint(); }
+        if (b.id === 'fc-s') { set(code()); return closeModal(); }
+        if (b.id === 'fc-x') { set(''); return closeModal(); }
+      });
+      paint();
+    }
+    return { av: av, mine: mine, sync: sync, edit: edit, random: random, svg: svg };
+  })();
   function profileHead(p) {
-    return '<section class="fm-card"><div class="fm-prof"><span class="fm-av fm-av-lg">' + esc((p.name || '?').charAt(0)) + '</span><div class="fm-who"><b>' + esc(p.name || 'You') + '</b><span>' + (p.username ? '@' + esc(p.username) + (p.sub ? ' · ' + esc(p.sub) : '') : esc(p.sub || '')) + '</span></div></div>' +
+    return '<section class="fm-card"><div class="fm-prof">' + (p.edit ? '<button type="button" class="fm-av-b" id="me-face" aria-label="' + (p.avatar ? 'Change your picture' : 'Make your picture') + '">' + face.av(p.avatar, p.name, true) + '<i>' + ico(p.avatar ? 'palette' : 'plus') + '</i></button>' : face.av(p.avatar, p.name, true)) + '<div class="fm-who"><b>' + esc(p.name || 'You') + '</b><span>' + (p.username ? '@' + esc(p.username) + (p.sub ? ' · ' + esc(p.sub) : '') : esc(p.sub || '')) + '</span></div></div>' +
       (p.private ? '' : '<div class="fm-profstats"><div><b>' + streakOf(p.workouts, p.routines) + '</b><span>day streak</span></div><div><b>' + trainDays(p.workouts) + '</b><span>' + (trainDays(p.workouts) === 1 ? 'workout day' : 'workout days') + '</span></div><div><b>' + p.workouts.filter(function (w) { return w.isPB; }).length + '</b><span>personal bests</span></div></div>') + '</section>';
   }
   function splitHTML(list, mine) {
@@ -3746,7 +3826,8 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
   function renderMe() {
     var el = $('#me-top'); if (!el) return;
     var m = social.me();
-    el.innerHTML = profileHead({ name: (m && m.display_name) || userName || 'You', username: m && m.username, sub: m ? (m.share_log ? 'friends can see this' : 'only you can see this') : 'Join on the Friends tab to share', workouts: workouts, routines: routines });
+    el.innerHTML = profileHead({ name: (m && m.display_name) || userName || 'You', avatar: face.mine(), edit: true, username: m && m.username, sub: m ? (m.share_log ? 'friends can see this' : 'only you can see this') : 'Join on the Friends tab to share', workouts: workouts, routines: routines });
+    $('#me-face').onclick = face.edit;
     $('#me-more').innerHTML = musclesHTML() + bestsHTML(workouts, true);
     extra.renderMeExtra();
   }
@@ -3756,7 +3837,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
     var sb = social.client(), m = social.me();
     showFriend.wait = sb && m ? '' : username; // opened before sign-in was restored: shown as soon as it is
     if (!sb || !m) { el.innerHTML = '<div class="fm-card fm-empty"><b>Sign in on the Friends tab to see profiles</b></div>'; return; }
-    var p = await sb.from('profiles').select('id,username,display_name,share_log').eq('username', username).maybeSingle();
+    var p = await sb.from('profiles').select('id,username,display_name,share_log,avatar').eq('username', username).maybeSingle();
     var lost = '<div class="fm-card fm-empty"><b>Could not load this profile</b><span>Check your connection and try again.</span></div>';
     if (p.error) { el.innerHTML = lost; return; }
     if (!p.data) { el.innerHTML = '<div class="fm-card fm-empty"><b>Profile not found</b></div>'; return; }
@@ -3764,14 +3845,14 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
     var fq = isMe ? { data: [1] } : await sb.from('friendships').select('id').eq('status', 'accepted').or('and(requester.eq.' + m.id + ',addressee.eq.' + who.id + '),and(requester.eq.' + who.id + ',addressee.eq.' + m.id + ')');
     if (fq.error) { el.innerHTML = lost; return; }
     var fr = fq.data.length > 0;
-    if (!fr) { el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: [], private: true }) + '<section class="fm-card fm-empty"><b>Only friends can see ' + esc(who.display_name) + '\'s workouts</b><span>Send a friend request from People.</span></section>'; return; }
+    if (!fr) { el.innerHTML = profileHead({ name: who.display_name, avatar: isMe ? face.mine() : who.avatar, username: who.username, workouts: [], private: true }) + '<section class="fm-card fm-empty"><b>Only friends can see ' + esc(who.display_name) + '\'s workouts</b><span>Send a friend request from People.</span></section>'; return; }
     var open = who.share_log || isMe, list = [], rl = [];
     if (open) {
       var ws = await sb.from('workouts').select('*').eq('user_id', who.id).eq('hidden', false).order('logged_at', { ascending: false }).limit(500);
       var rs = await sb.from('routines').select('*').eq('user_id', who.id);
       list = (ws.data || []).map(sync.fromRow).filter(Boolean); rl = (rs.data || []).map(sync.rFromRow);
     }
-    el.innerHTML = profileHead({ name: who.display_name, username: who.username, workouts: list, routines: rl, private: !open }) + (isMe ? '' : extra.friendActions(who)) +
+    el.innerHTML = profileHead({ name: who.display_name, avatar: isMe ? face.mine() : who.avatar, username: who.username, workouts: list, routines: rl, private: !open }) + (isMe ? '' : extra.friendActions(who)) +
       (who.share_log || isMe ? splitHTML(rl, false) + bestsHTML(list) + historyHTML(list)
         : '<section class="fm-card fm-empty"><b>' + esc(who.display_name) + ' keeps their workout log private</b><span>You can still see the workouts they share in the feed.</span></section>');
   }
@@ -3977,7 +4058,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
     function weekStart(d) { return dayKey(startOfWeek(d)); }
     async function loadSocial() {
       var sb = social.client(), me = social.me(); if (!sb || !me) return;
-      var c = await sb.from('crews').select('id,name,goal_per_week,created_by,created_at,crew_members(user_id,joined_at,status,profiles(username,display_name))').order('created_at');
+      var c = await sb.from('crews').select('id,name,goal_per_week,created_by,created_at,crew_members(user_id,joined_at,status,profiles(username,display_name,avatar))').order('created_at');
       var allCrews = (c.data || []).filter(function (cr) { return cr && /^[A-Za-z0-9_-]{1,64}$/.test(String(cr.id)); });
       invites = allCrews.filter(function (cr) { return (cr.crew_members || []).some(function (m) { return m.user_id === me.id && m.status === 'invited'; }); });
       allCrews.forEach(function (cr) { cr.goal_per_week = Math.min(7, Math.max(1, parseInt(cr.goal_per_week, 10) || 3)); });
@@ -4083,7 +4164,7 @@ else try{if(window.top!==window)document.documentElement.classList.add('framed')
       modal(esc(cr.name), crewStreak(cr) + '-week streak · goal ' + cr.goal_per_week + ' days a week',
         '<div>' + (cr.crew_members || []).map(function (m) {
           var dn = (cr.prog[m.user_id] || {})[cur] || 0, p = m.profiles || {};
-          return '<div class="fm-person"><span class="fm-av">' + esc((p.display_name || '?').charAt(0)) + '</span><a class="fm-who" href="#p-' + esc(p.username || '') + '"><b>' + esc(m.user_id === me.id ? 'You' : p.display_name) + '</b><span>' + (m.status === 'invited' ? 'Invited' : dn + ' of ' + cr.goal_per_week + ' days this week' + (dn >= cr.goal_per_week ? ' ✓' : '')) + '</span></a>' +
+          return '<div class="fm-person">' + face.av(m.user_id === me.id ? face.mine() : p.avatar, p.display_name) + '<a class="fm-who" href="#p-' + esc(p.username || '') + '"><b>' + esc(m.user_id === me.id ? 'You' : p.display_name) + '</b><span>' + (m.status === 'invited' ? 'Invited' : dn + ' of ' + cr.goal_per_week + ' days this week' + (dn >= cr.goal_per_week ? ' ✓' : '')) + '</span></a>' +
             (m.user_id !== me.id ? '<button class="fm-btn fm-btn-sm" data-spot="' + m.user_id + '">Spot</button>' : '') + '</div>';
         }).join('') + '</div>' +
         (addable.length ? '<div class="fm-field"><span class="fm-label">Add a friend</span><div class="fm-row" style="flex-wrap:nowrap"><select class="fm-input" id="cr-add">' + addable.map(function (f) { return '<option value="' + f.id + '">' + esc(f.display_name) + '</option>'; }).join('') + '</select><button class="fm-btn fm-btn-sm" type="button" id="cr-addb">Add</button></div></div>' : '') +

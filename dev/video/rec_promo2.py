@@ -7,12 +7,13 @@ from playwright.sync_api import sync_playwright
 ID = {n: '00000000-0000-0000-0000-00000000000%s' % c for n, c in (('Mia', 'a'), ('Ben', 'b'), ('Ana', 'c'), ('Leo', 'd'))}
 mon = (r.now - dt.timedelta(days=r.today)).date(); iso = lambda days: (r.now + dt.timedelta(days=days)).isoformat()
 r.MOCK += """;(()=>{const c=window.supabase.createClient;window.__mine=2;window.__sc=[0,0];window.supabase.createClient=function(){const o=c(),R=o.rpc;o.rpc=(n,a)=>{const P=window.__promo;if(n==='crew_progress')return Promise.resolve({data:P.prog.map(x=>x.me&&x.now?Object.assign({},x,{days:window.__mine}):x),error:null});if(n==='duel_scores')return Promise.resolve({data:P.duel.map((u,i)=>({user_id:u,score:window.__sc[i]})),error:null});return R(n,a)};return o}})();"""
-def me(n, **k): return dict(q.ME, **{'form.name.v1': n, 'form.owner.v1': ID[n]}, **k)
-prof = lambda n: dict(id=ID[n], username=n.lower(), display_name=n, share_log=True)
+def me(n, **k): return dict(q.ME, **{'form.name.v1': n, 'form.owner.v1': ID[n], 'form.avatar.v1': {'c': PIC[n]}}, **k)
+PIC = dict(Mia='a3000000', Ben='a1121102', Ana='a2202220', Leo='a2303310')
+prof = lambda n: dict(id=ID[n], username=n.lower(), display_name=n, share_log=True, avatar=PIC[n])
 def world(n, posts, crews=(), duels=()):
     fr = [dict(id=i, requester=ID[n], addressee=ID[x], status='accepted', req=prof(n), add=prof(x)) for i, x in enumerate(ID) if x != n]
     return dict(session=ID[n], profiles=[prof(x) for x in ID], friendships=fr, posts=posts, crews=list(crews), duels=list(duels))
-def post(i, n, mins, cap, w, likes, c): return dict(q.post(i, ID[n], n, n.lower(), mins, cap, w, [], c), tagged=[], likes=[dict(user_id=ID[x], kind=k) for x, k in likes])
+def post(i, n, mins, cap, w, likes, c): return dict(q.post(i, ID[n], n, n.lower(), mins, cap, w, [], c), tagged=[], profiles=prof(n), likes=[dict(user_id=ID[x], kind=k) for x, k in likes])
 BP = dict(name='Bench press', type='strength', sets=3, reps=8, weightKg=62.5, isPB=True)
 P1 = post(1, 'Ben', 4, 'Finally got it!!', BP, [('Leo', 'fire')], 3); P2 = post(2, 'Leo', 80, 'Squats before sunrise', dict(name='Squat', type='strength', sets=3, reps=6, weightKg=90), [('Mia', 'muscle'), ('Ben', 'fire')], 2)
 CREW = dict(id='cr1', name='Sunday Crew', goal_per_week=3, created_by=ID['Mia'], created_at=iso(-38), crew_members=[dict(user_id=ID[x], joined_at=iso(-38), status='joined', profiles=prof(x)) for x in ('Ana', 'Mia', 'Ben', 'Leo')])
@@ -31,9 +32,13 @@ def duel(pg, tap, typ, w):
 def crew(pg, tap, typ, w):
     mark('go'); w(500); pg.evaluate('window.__mine=3'); mark('done'); pg.evaluate("document.querySelector('.fm-feed .fm-row button:nth-child(2)').click()"); w(1500); tp(pg, '[data-crew]', 'open', 1800)
 def react(pg, tap, typ, w): mark('go'); tp(pg, '[data-act=react]', 'react', 500); tp(pg, '[data-act=rk][data-k=muscle]', 'muscle', 1600)
+def face(pg, tap, typ, w):
+    mark('go'); tp(pg, '#me-face', 'open', 500)
+    for n, v in (('h1', 2), ('h2', 9), ('h3', 3)): tp(pg, f'#fc-o [data-p="1"][data-v="{v}"]', n, 260)
+    tp(pg, '#fc-t [data-t=extra]', 'tab', 260); tp(pg, '#fc-o [data-p="5"][data-v="1"]', 'glasses', 600); tp(pg, '#fc-s', 'save', 1500)
 T = {'form.tip.live': '1', 'form.tip.home': '1'}
 SC = {'today': (me('Mia', **T), '#log', today, world('Mia', [])), 'bench': (me('Ben', **T), '#log', bench, world('Ben', [])),
-      'duel': (me('Ana', **T), '#feed', duel, world('Ana', [P2, P1], duels=[DUEL])), 'crew': (me('Ana', **T), '#feed', crew, world('Ana', [P1, P2], crews=[CREW])), 'react': (me('Mia', **T), '#feed', react, world('Mia', [P1, P2]))}
+      'duel': (me('Ana', **T), '#feed', duel, world('Ana', [P2, P1], duels=[DUEL])), 'crew': (me('Ana', **T), '#feed', crew, world('Ana', [P1, P2], crews=[CREW])), 'face': (dict(me('Leo', **T), **{'form.avatar.v1': {'c': 'a2003300'}}), '#me', face, dict(world('Leo', []), profiles=[dict(prof(x), avatar='a2003300' if x == 'Leo' else PIC[x]) for x in ID])), 'react': (me('Mia', **T), '#feed', react, world('Mia', [P1, P2]))}
 r.SC = SC; r.MOCK = 'window.__promo=%s;' % json.dumps(dict(prog=PROG, duel=[ID['Ana'], ID['Leo']])) + r.MOCK
 THEMES = ('midnight', 'sunrise', 'steel', 'lagoon', 'grape', 'inferno')
 def one(k):

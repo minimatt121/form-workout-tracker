@@ -17,7 +17,9 @@ const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify
  await C.sb.from('workouts').insert(W('c',{user_id:C.id}));
  r=await B.sb.from('workouts').select('id').eq('user_id',A.id);ok('stranger sees no workouts',r.data?.length===0,r);
  r=await B.sb.from('workouts').insert(W('x',{user_id:A.id}));ok('cannot write as someone else',!!r.error);
- r=await A.sb.rpc('search_profiles',{q:B.u});ok('search finds B',r.data?.length===1,r);
+ r=await B.sb.from('profiles').update({avatar:'a3000000'}).eq('id',B.id);ok('picture saved',!r.error,r.error);r=await B.sb.from('profiles').update({avatar:'<b>'}).eq('id',B.id);ok('bad picture code refused',!!r.error);
+ r=await A.sb.from('profiles').update({avatar:'a1111111'}).eq('id',B.id).select();ok('cannot change someone else’s picture',r.error||r.data.length===0,r);
+ r=await A.sb.rpc('search_profiles',{q:B.u});ok('search finds B with picture',r.data?.length===1&&r.data[0].avatar==='a3000000',r);
  r=await A.sb.from('friendships').insert({requester:A.id,addressee:B.id});ok('A requests B',!r.error,r.error);
  r=await A.sb.from('friendships').update({status:'accepted'}).eq('requester',A.id).select();ok('sender cannot self-accept',r.error||r.data.length===0,r);
  r=await B.sb.from('friendships').update({requester:C.id,status:'accepted'}).eq('addressee',B.id);ok('forged friendship refused',!!r.error,r);
