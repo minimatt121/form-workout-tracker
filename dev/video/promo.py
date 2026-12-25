@@ -89,7 +89,7 @@ def music(path):  # 120 beats a minute, so every scene change lands on a beat
         d = T(.5); n = rng.standard_normal(len(d)); add(C, a - .4, (lp(n, 6) - lp(n, 60)) * (d / .5) ** 2 * np.minimum(1, (.5 - d) / .1), .3)
     from PIL import Image  # a chime when the set is ticked and the personal best shows
     for x, p in FR['live']:
-        im = Image.open(os.path.join(D, p)).convert('RGB'); w, g = im.size; on = any(q[1] > 190 and q[0] < 120 for q in (im.getpixel((int(w * u), int(g * v / 100))) for u in (.81, .87) for v in range(18, 40)))
+        im = Image.open(os.path.join(D, p)).convert('RGB'); w, g = im.size; z = np.asarray(im, int)[int(g * .2):int(g * .34), int(w * .8):int(w * .89)]; on = ((z[..., 1] > 190) & (z[..., 0] < 120)).mean() > .15  # the filled tick, not green text
         if on and x - FR['live'][0][0] > 2.0:
             tk = 7 + x - FR['live'][0][0] - 2.0; print('chime at %.2f' % tk)
             for j, m in enumerate((76, 81, 88)): d = T(.9); add(C, tk + j * .08, np.sin(2 * np.pi * f(m) * d) * np.exp(-d * 6), .2)
